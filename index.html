@@ -106,6 +106,7 @@
         <header class="h-20 bg-white border-b px-6 flex items-center justify-between no-print">
             <h1 id="tab-title" class="text-lg font-black text-slate-800 uppercase tracking-widest italic">Executive Board</h1>
             <div class="flex gap-2">
+                <button id="sync-pill" onclick="openSyncModal()" class="flex items-center gap-2 bg-slate-100 text-slate-600 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border" title="Google Sheet sync"><span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="sync-pill-text">Sheet: Off</span></button>
                 <div class="relative group">
                     <button class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">Data Tools</button>
                     <div class="absolute right-0 mt-2 w-48 bg-white border rounded-2xl shadow-xl hidden group-hover:block z-[60]">
@@ -160,13 +161,87 @@
                     </div>
                 </div>
                 
+                <!-- MULTI-UNIT SELECTION BAR -->
+                <div id="unit-sel-bar" class="bg-blue-50 border border-blue-200 p-4 rounded-3xl mb-6 flex flex-wrap gap-3 items-center justify-between no-print">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="check-square" class="w-5 h-5 text-blue-600"></i>
+                        <div>
+                            <p class="text-[10px] font-black uppercase text-blue-700">Collated Statement of Account</p>
+                            <p id="unit-sel-count" class="text-xs font-bold text-slate-500">No units selected. Tick the boxes below to combine units into one statement.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="toggleAllUnits(true)" class="bg-white text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">Select All</button>
+                        <button onclick="toggleAllUnits(false)" class="bg-white text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">Clear</button>
+                        <button id="btn-collated-soa" onclick="printCollatedStatement()" class="bg-blue-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg flex items-center gap-2 opacity-50 pointer-events-none"><i data-lucide="printer" class="w-4 h-4"></i> Generate Collated SOA</button>
+                    </div>
+                </div>
+
+                <!-- STATEMENT ADJUSTMENTS (TAX / ADDITIONS / DEDUCTIONS) -->
+                <details id="soa-adj-panel" class="bg-white border rounded-3xl shadow-sm mb-6 no-print">
+                    <summary class="cursor-pointer p-5 flex items-center justify-between gap-3 select-none list-none [&::-webkit-details-marker]:hidden">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-600"></i>
+                            <div>
+                                <p class="text-[10px] font-black uppercase text-indigo-700">Statement Adjustments</p>
+                                <p class="text-xs font-bold text-slate-500">Tax, additional charges and deductions shown at the bottom of the collated SOA. Click to edit.</p>
+                            </div>
+                        </div>
+                        <span id="adj-badge" class="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-3 py-1 rounded-full whitespace-nowrap">None set</span>
+                    </summary>
+                    <div class="px-5 pb-5 grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2"><p class="text-[10px] font-black uppercase text-slate-500">Taxes</p><button onclick="adjAdd('taxes')" class="text-[10px] font-black uppercase bg-indigo-600 text-white px-3 py-1.5 rounded-lg">+ Add Tax</button></div>
+                            <div id="adj-taxes" class="space-y-2"></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-2"><p class="text-[10px] font-black uppercase text-slate-500">Additional Charges <span class="text-red-500 normal-case">(deducted)</span></p><button onclick="adjAdd('adds')" class="text-[10px] font-black uppercase bg-red-600 text-white px-3 py-1.5 rounded-lg">+ Add Charge</button></div>
+                            <div id="adj-adds" class="space-y-2"></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-2"><p class="text-[10px] font-black uppercase text-slate-500">Adjustments (+ / −)</p><button onclick="adjAdd('adjs')" class="text-[10px] font-black uppercase bg-amber-600 text-white px-3 py-1.5 rounded-lg">+ Add Adjustment</button></div>
+                            <div id="adj-adjs" class="space-y-2"></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-2"><p class="text-[10px] font-black uppercase text-slate-500">Deductions</p><button onclick="adjAdd('deds')" class="text-[10px] font-black uppercase bg-red-600 text-white px-3 py-1.5 rounded-lg">+ Add Deduction</button></div>
+                            <div id="adj-deds" class="space-y-2"></div>
+                        </div>
+                    </div>
+                    <p class="px-5 pb-5 text-[10px] font-bold text-slate-400">Entries are saved on this device and applied to every collated statement. Rows left blank or at zero are left out of the printout.</p>
+                </details>
+
                 <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
                     <table class="w-full text-left">
                         <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400">
-                            <tr><th class="p-6">Unit ID / Timestamp</th><th class="p-6">Income</th><th class="p-6">Expense/Maint</th><th class="p-6">Personnel</th><th class="p-6">Net</th><th class="p-6 text-center no-print">Actions</th></tr>
+                            <tr><th class="p-6 w-12 no-print"><input type="checkbox" id="unit-select-all" onchange="toggleAllUnits(this.checked)" class="w-5 h-5 cursor-pointer accent-blue-600" title="Select all units"></th><th class="p-6">Unit ID / Timestamp</th><th class="p-6">Income</th><th class="p-6">Expense/Maint</th><th class="p-6">Personnel</th><th class="p-6">Net</th><th class="p-6 text-center no-print">Actions</th></tr>
                         </thead>
                         <tbody id="list-fleet" class="divide-y text-sm font-bold"></tbody>
                     </table>
+                </div>
+
+                <!-- COLLATED SOA LEDGER -->
+                <div class="bg-white rounded-3xl border shadow-sm overflow-hidden mt-6 no-print">
+                    <div class="p-5 flex flex-wrap items-center justify-between gap-3 border-b">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="book-open" class="w-5 h-5 text-slate-700"></i>
+                            <div>
+                                <p class="text-[10px] font-black uppercase text-slate-700">Collated SOA Ledger</p>
+                                <p class="text-xs font-bold text-slate-500">Every printed collated statement is recorded here. View, reprint or reload its settings anytime.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="soa-ledger-search" oninput="renderSoaLedger()" placeholder="Search ref, unit, user..." class="p-3 rounded-xl bg-slate-50 font-bold text-xs">
+                            <span id="soa-ledger-count" class="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-3 py-1 rounded-full whitespace-nowrap">0 records</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400">
+                                <tr><th class="p-4">Ref No.</th><th class="p-4">Generated</th><th class="p-4">Units</th><th class="p-4">Coverage</th><th class="p-4 text-right">Net Perf.</th><th class="p-4 text-right">Final Balance</th><th class="p-4 text-center">Actions</th></tr>
+                            </thead>
+                            <tbody id="list-soa-ledger" class="divide-y text-xs font-bold"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -1130,8 +1205,11 @@
                 const uCost = validFinance.filter(x => x.unitId === f.id && x.type === 'COST').reduce((a,b) => a + b.amount, 0);
                 const uLabor = db.staff.filter(s => s.unitId === f.id).reduce((a,b) => a + b.rate, 0);
                 const net = uRev - (uCost + uLabor);
-                return `<tr><td class="p-6 uppercase"><span class="block">${f.id}</span><span class="text-[9px] text-slate-400 font-bold block">${f.name}</span></td><td class="p-6 text-green-600">${php(uRev)}</td><td class="p-6 text-red-600">${php(uCost)}</td><td class="p-6 text-indigo-600">${php(uLabor)}</td><td class="p-6 font-black ${net >= 0 ? 'text-blue-600' : 'text-orange-600'}">${php(net)}</td><td class="p-6 text-center no-print space-x-2"><button onclick="printUnitStatement('${f.id}')" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('fleet', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('fleet', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`;
+                return `<tr class="${selectedUnits.has(f.id) ? 'bg-blue-50/60' : ''}"><td class="p-6 no-print"><input type="checkbox" class="unit-check w-5 h-5 cursor-pointer accent-blue-600" value="${f.id}" ${selectedUnits.has(f.id) ? 'checked' : ''} onchange="toggleUnit('${f.id}', this.checked)"></td><td class="p-6 uppercase"><span class="block">${f.id}</span><span class="text-[9px] text-slate-400 font-bold block">${f.name}</span></td><td class="p-6 text-green-600">${php(uRev)}</td><td class="p-6 text-red-600">${php(uCost)}</td><td class="p-6 text-indigo-600">${php(uLabor)}</td><td class="p-6 font-black ${net >= 0 ? 'text-blue-600' : 'text-orange-600'}">${php(net)}</td><td class="p-6 text-center no-print space-x-2"><button onclick="printUnitStatement('${f.id}')" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('fleet', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('fleet', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`;
             }).join('');
+
+            updateUnitSelBar();
+            renderSoaLedger();
 
             document.getElementById('list-staff').innerHTML = db.staff.map((s, i) => `<tr><td class="p-6"><span class="block font-black uppercase">${s.name}</span><span class="text-[9px] text-indigo-600 font-bold italic tracking-tight">${s.dept || 'N/A'}</span></td><td class="p-6"><span class="px-2 py-1 bg-slate-100 rounded text-[10px] font-black">${s.role}</span></td><td class="p-6 font-mono text-xs font-black italic text-indigo-600">${s.unitId}</td><td class="p-6">${php(s.rate)}</td><td class="p-6 text-center no-print space-x-2"><button onclick="printStaffSlip(${i})" class="text-indigo-600 hover:text-indigo-900"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('staff', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('staff', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).join('');
 
@@ -1179,6 +1257,432 @@
             w.document.write(`<html><head><style>body { font-family: sans-serif; padding: 20px; } .receipt-print-only { width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; }</style></head><body>${html}</body></html>`);
             w.document.close();
             setTimeout(() => { w.print(); w.close(); }, 500);
+        }
+
+        // ---------- MULTI-UNIT SELECTION + COLLATED SOA ----------
+        let selectedUnits = new Set();
+
+        function toggleUnit(id, checked) {
+            if (checked) selectedUnits.add(id); else selectedUnits.delete(id);
+            refresh();
+        }
+
+        function toggleAllUnits(checked) {
+            selectedUnits = checked ? new Set(db.fleet.map(f => f.id)) : new Set();
+            refresh();
+        }
+
+        function updateUnitSelBar() {
+            // drop any selected ids that no longer exist (deleted / restored backup)
+            const valid = new Set(db.fleet.map(f => f.id));
+            selectedUnits.forEach(id => { if (!valid.has(id)) selectedUnits.delete(id); });
+
+            const n = selectedUnits.size;
+            const cnt = document.getElementById('unit-sel-count');
+            const btn = document.getElementById('btn-collated-soa');
+            const all = document.getElementById('unit-select-all');
+            if (!cnt) return;
+            cnt.innerText = n === 0
+                ? 'No units selected. Tick the boxes below to combine units into one statement.'
+                : `${n} unit${n > 1 ? 's' : ''} selected: ${[...selectedUnits].join(', ')}`;
+            btn.classList.toggle('opacity-50', n === 0);
+            btn.classList.toggle('pointer-events-none', n === 0);
+            all.checked = n > 0 && n === db.fleet.length;
+            all.indeterminate = n > 0 && n < db.fleet.length;
+        }
+
+        function parseTxDate(dateStr) {
+            try {
+                const parts = dateStr.split(', ');
+                const d = parts[0].split('/');
+                const t = parts[1].split(' ');
+                const hms = t[0].split(':');
+                let h = parseInt(hms[0]);
+                if (t[1] === 'PM' && h < 12) h += 12;
+                if (t[1] === 'AM' && h === 12) h = 0;
+                return new Date(d[2], d[0] - 1, d[1], h, hms[1], hms[2] || 0).getTime();
+            } catch (e) { return 0; }
+        }
+
+        function fmtFilterDate(v) {
+            if (!v) return '';
+            return new Date(v).toLocaleString('en-PH', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        // ---------- STATEMENT ADJUSTMENTS (tax / additions / deductions) ----------
+        let soaAdj = { taxes: [], adds: [], deds: [], adjs: [] };
+        try {
+            const sv = JSON.parse(localStorage.getItem('ULLSWATER_SOA_ADJ'));
+            if (sv && Array.isArray(sv.taxes) && Array.isArray(sv.adds) && Array.isArray(sv.deds)) soaAdj = { adjs: [], ...sv };
+        } catch (e) {}
+
+        const attrEsc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+        function adjSave() {
+            try { localStorage.setItem('ULLSWATER_SOA_ADJ', JSON.stringify(soaAdj)); } catch (e) {}
+            const n = soaAdj.taxes.filter(x => x.rate).length + soaAdj.adds.filter(x => x.amount).length + soaAdj.deds.filter(x => x.amount).length + soaAdj.adjs.filter(x => x.amount).length;
+            const b = document.getElementById('adj-badge');
+            if (b) {
+                b.innerText = n ? `${n} active` : 'None set';
+                b.className = 'text-[10px] font-black uppercase px-3 py-1 rounded-full whitespace-nowrap ' + (n ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500');
+            }
+        }
+
+        function adjAdd(kind) {
+            soaAdj[kind].push(kind === 'taxes' ? { label: '', rate: 0, base: 'adj', effect: 'add' } : kind === 'adjs' ? { label: '', amount: 0, effect: 'add' } : { label: '', amount: 0 });
+            adjSave(); renderAdj();
+        }
+        function adjRemove(kind, i) { soaAdj[kind].splice(i, 1); adjSave(); renderAdj(); }
+        function adjSet(kind, i, field, val) {
+            soaAdj[kind][i][field] = (field === 'rate' || field === 'amount') ? (parseFloat(val) || 0) : val;
+            adjSave();
+        }
+
+        function renderAdj() {
+            const inp = 'w-full p-2.5 rounded-lg bg-white font-bold text-xs';
+            const del = (k, i) => `<button onclick="adjRemove('${k}', ${i})" class="text-red-400 hover:text-red-600 shrink-0 px-1" title="Remove"><i data-lucide="x" class="w-4 h-4"></i></button>`;
+            const amtRow = (k, list, ph) => list.map((x, i) => `
+                <div class="flex items-center gap-2 bg-slate-50 rounded-xl p-2">
+                    <input type="text" value="${attrEsc(x.label)}" placeholder="${ph}" oninput="adjSet('${k}', ${i}, 'label', this.value)" class="${inp}">
+                    <input type="number" step="0.01" value="${x.amount || ''}" placeholder="0.00" oninput="adjSet('${k}', ${i}, 'amount', this.value)" class="${inp} !w-28 text-right">
+                    ${del(k, i)}
+                </div>`).join('') || '<p class="text-[10px] font-bold text-slate-300 italic p-2">Nothing added</p>';
+
+            document.getElementById('adj-adds').innerHTML = amtRow('adds', soaAdj.adds, 'e.g. Admin fee');
+            document.getElementById('adj-deds').innerHTML = amtRow('deds', soaAdj.deds, 'e.g. Cash advance');
+            document.getElementById('adj-adjs').innerHTML = soaAdj.adjs.map((x, i) => `
+                <div class="bg-slate-50 rounded-xl p-2 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${attrEsc(x.label)}" placeholder="e.g. Rate correction / Rounding" oninput="adjSet('adjs', ${i}, 'label', this.value)" class="${inp}">
+                        ${del('adjs', i)}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select onchange="adjSet('adjs', ${i}, 'effect', this.value)" class="${inp}">
+                            <option value="add" ${x.effect !== 'ded' ? 'selected' : ''}>Add (+)</option>
+                            <option value="ded" ${x.effect === 'ded' ? 'selected' : ''}>Deduct (−)</option>
+                        </select>
+                        <input type="number" step="0.01" value="${x.amount || ''}" placeholder="0.00" oninput="adjSet('adjs', ${i}, 'amount', this.value)" class="${inp} text-right">
+                    </div>
+                </div>`).join('') || '<p class="text-[10px] font-bold text-slate-300 italic p-2">Nothing added</p>';
+            document.getElementById('adj-taxes').innerHTML = soaAdj.taxes.map((x, i) => `
+                <div class="bg-slate-50 rounded-xl p-2 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${attrEsc(x.label)}" placeholder="e.g. VAT / Withholding Tax" oninput="adjSet('taxes', ${i}, 'label', this.value)" class="${inp}">
+                        ${del('taxes', i)}
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="relative"><input type="number" step="0.01" value="${x.rate || ''}" placeholder="Rate" oninput="adjSet('taxes', ${i}, 'rate', this.value)" class="${inp} pr-7"><span class="absolute right-2.5 top-2.5 text-xs font-black text-slate-400">%</span></div>
+                        <select onchange="adjSet('taxes', ${i}, 'base', this.value)" class="${inp}">
+                            <option value="adj" ${x.base === 'adj' ? 'selected' : ''}>On Adjusted</option>
+                            <option value="net" ${x.base === 'net' ? 'selected' : ''}>On Net</option>
+                            <option value="rev" ${x.base === 'rev' ? 'selected' : ''}>On Revenue</option>
+                        </select>
+                        <select onchange="adjSet('taxes', ${i}, 'effect', this.value)" class="${inp}">
+                            <option value="add" ${x.effect === 'add' ? 'selected' : ''}>Add (+)</option>
+                            <option value="ded" ${x.effect === 'ded' ? 'selected' : ''}>Deduct (−)</option>
+                        </select>
+                    </div>
+                </div>`).join('') || '<p class="text-[10px] font-bold text-slate-300 italic p-2">Nothing added</p>';
+            adjSave();
+            if (window.lucide) lucide.createIcons();
+        }
+        renderAdj();
+
+        // ---------- COLLATED SOA LEDGER (record / retrieve printed statements) ----------
+        function soaRecs() {
+            if (!db.soaLedger || !Array.isArray(db.soaLedger.records)) db.soaLedger = { records: [] };
+            return db.soaLedger.records;
+        }
+
+        function renderSoaLedger() {
+            const body = document.getElementById('list-soa-ledger');
+            if (!body) return;
+            const all = soaRecs();
+            const q = (document.getElementById('soa-ledger-search').value || '').toLowerCase().trim();
+            const list = all.filter(e => !q || [e.ref, e.user, e.units.join(' '), e.periodText].join(' ').toLowerCase().includes(q)).slice().reverse();
+            document.getElementById('soa-ledger-count').innerText = `${all.length} record${all.length === 1 ? '' : 's'}`;
+            const isAdmin = activeUser && activeUser.role === 'admin';
+            body.innerHTML = list.map(e => `<tr>
+                <td class="p-4 font-black text-blue-600 whitespace-nowrap">${attrEsc(e.ref)}</td>
+                <td class="p-4 whitespace-nowrap"><span class="block">${attrEsc(e.generated)}</span><span class="text-[9px] text-slate-400 uppercase">by ${attrEsc(e.user)}</span></td>
+                <td class="p-4"><div class="flex flex-wrap gap-1">${e.units.map(u => `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[9px] font-black">${attrEsc(u)}</span>`).join('')}</div></td>
+                <td class="p-4 text-slate-500">${attrEsc(e.periodText)}</td>
+                <td class="p-4 text-right whitespace-nowrap">${php(e.net)}</td>
+                <td class="p-4 text-right font-black whitespace-nowrap ${e.finalBal < 0 ? 'text-orange-600' : 'text-slate-900'}">${php(e.finalBal)}</td>
+                <td class="p-4 text-center whitespace-nowrap space-x-2">
+                    <button onclick="openSoa('${e.id}', false)" class="text-slate-600 hover:text-blue-600" title="View"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                    <button onclick="openSoa('${e.id}', true)" class="text-slate-600 hover:text-blue-600" title="Reprint"><i data-lucide="printer" class="w-4 h-4"></i></button>
+                    <button onclick="loadSoa('${e.id}')" class="text-indigo-500 hover:text-indigo-700" title="Reload selection, period and adjustments"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+                    ${isAdmin ? `<button onclick="deleteSoa('${e.id}')" class="text-red-400 hover:text-red-600" title="Delete record"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                </td></tr>`).join('') || `<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">${all.length ? 'No records match your search.' : 'No collated statements printed yet.'}</td></tr>`;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openSoa(id, doPrint) {
+            const e = soaRecs().find(x => x.id === id);
+            if (!e) return;
+            const w = window.open('', '_blank');
+            if (!w) return alert("Pop-up blocked. Please allow pop-ups for this page.");
+            const extra = `.reprint { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:9px; letter-spacing:1px; text-transform:uppercase; font-weight:700; padding:5px 10px; margin-bottom:12px; border-radius:4px; text-align:center; } @media print { .reprint { display:none; } }`;
+            w.document.write(`<html><head><meta charset="UTF-8"><title>${attrEsc(e.ref)} - Collated SOA</title><style>${e.css} ${extra}</style></head><body><div class="reprint">Copy from ledger &middot; originally generated ${attrEsc(e.generated)} by ${attrEsc(e.user)}</div>${e.html}</body></html>`);
+            w.document.close();
+            if (doPrint) setTimeout(() => { w.print(); w.close(); }, 500);
+        }
+
+        function loadSoa(id) {
+            const e = soaRecs().find(x => x.id === id);
+            if (!e) return;
+            selectedUnits = new Set(e.units.filter(u => db.fleet.some(f => f.id === u)));
+            document.getElementById('fleet-filter-from').value = e.from || '';
+            document.getElementById('fleet-filter-to').value = e.to || '';
+            soaAdj = { adjs: [], ...JSON.parse(JSON.stringify(e.adj || {})) };
+            ['taxes', 'adds', 'deds', 'adjs'].forEach(k => { if (!Array.isArray(soaAdj[k])) soaAdj[k] = []; });
+            adjSave(); renderAdj(); refresh();
+            const missing = e.units.filter(u => !db.fleet.some(f => f.id === u));
+            alert(`${e.ref} reloaded: ${selectedUnits.size} unit(s), coverage period and adjustments restored. Click "Generate Collated SOA" to print it again with current data.` + (missing.length ? `\n\nNote: no longer registered: ${missing.join(', ')}.` : ''));
+        }
+
+        function deleteSoa(id) {
+            const e = soaRecs().find(x => x.id === id);
+            if (!e) return;
+            if (confirm(`Delete ledger record ${e.ref}? This cannot be undone.`)) {
+                db.soaLedger.records = soaRecs().filter(x => x.id !== id);
+                refresh();
+            }
+        }
+
+        function printCollatedStatement() {
+            const ids = db.fleet.map(f => f.id).filter(id => selectedUnits.has(id));
+            if (!ids.length) return alert("Select at least one unit first.");
+
+            const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const fFrom = document.getElementById('fleet-filter-from').value;
+            const fTo = document.getElementById('fleet-filter-to').value;
+            const periodString = (fFrom || fTo)
+                ? `${fmtFilterDate(fFrom) || 'Start of records'} &nbsp;&ndash;&nbsp; ${fmtFilterDate(fTo) || 'Present'}`
+                : 'Full historical record';
+
+            const tx = db.finance
+                .filter(x => selectedUnits.has(x.unitId) && fallsInPeriod(x.date))
+                .sort((a, b) => parseTxDate(a.date) - parseTxDate(b.date));
+
+            const rows = ids.map(id => {
+                const u = db.fleet.find(f => f.id === id);
+                const rev = tx.filter(t => t.unitId === id && t.type === 'REVENUE').reduce((a, b) => a + b.amount, 0);
+                const exp = tx.filter(t => t.unitId === id && t.type === 'COST').reduce((a, b) => a + b.amount, 0);
+                const labor = db.staff.filter(x => x.unitId === id).reduce((a, b) => a + b.rate, 0);
+                return { id, name: u ? u.name : '', rev, exp, net: rev - exp, labor };
+            });
+            const T = rows.reduce((a, r) => ({ rev: a.rev + r.rev, exp: a.exp + r.exp, net: a.net + r.net, labor: a.labor + r.labor }), { rev: 0, exp: 0, net: 0, labor: 0 });
+            const neg = v => v < 0 ? ' neg' : '';
+            const seq = soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1;
+            const ref = 'SOA-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(seq).padStart(4, '0');
+
+            // Adjustments
+            const addList = soaAdj.adds.filter(x => x.amount);
+            const dedList = soaAdj.deds.filter(x => x.amount);
+            const taxList = soaAdj.taxes.filter(x => x.rate);
+            const addTot = addList.reduce((a, b) => a + b.amount, 0);
+            const dedTot = dedList.reduce((a, b) => a + b.amount, 0);
+            const adjList = soaAdj.adjs.filter(x => x.amount);
+            const adjTot = adjList.reduce((a, x) => a + (x.effect === 'ded' ? -x.amount : x.amount), 0);
+            const adjusted = T.net - addTot - dedTot + adjTot;
+            const baseVal = { rev: T.rev, net: T.net, adj: adjusted };
+            const baseTxt = { rev: 'Total Revenue', net: 'Net Performance', adj: 'Adjusted Subtotal' };
+            const taxCalc = taxList.map(x => ({ ...x, base: x.base || 'adj', amt: (baseVal[x.base || 'adj'] || 0) * x.rate / 100 }));
+            const taxNet = taxCalc.reduce((a, t) => a + (t.effect === 'ded' ? -t.amt : t.amt), 0);
+            const finalBal = adjusted + taxNet;
+            const hasAdj = addList.length || dedList.length || adjList.length || taxList.length;
+
+            const summaryHtml = rows.map(r => `<tr>
+                <td><span class="uid">${esc(r.id)}</span><span class="uname">${esc(r.name)}</span></td>
+                <td class="num">${php(r.rev)}</td>
+                <td class="num">${php(r.exp)}</td>
+                <td class="num strong${neg(r.net)}">${php(r.net)}</td>
+                <td class="num muted">${php(r.labor)}</td></tr>`).join('');
+
+            const lines = (list, isCost) => list.map(t => `<tr><td class="nowrap dt">${esc(t.date.split(',')[0])}</td><td>${esc(t.desc)}</td><td class="num">${isCost ? '(' : ''}${php(t.amount)}${isCost ? ')' : ''}</td></tr>`).join('');
+            const block = (title, list, isCost, tone) => `
+                <div class="col">
+                    <div class="col-title ${tone}">${title}<span>${list.length} entr${list.length === 1 ? 'y' : 'ies'}</span></div>
+                    <table class="sub">
+                        <tbody>${lines(list, isCost) || '<tr><td colspan="3" class="empty">None recorded</td></tr>'}</tbody>
+                        <tfoot><tr><td colspan="2">Subtotal</td><td class="num">${isCost ? '(' : ''}${php(list.reduce((a, b) => a + b.amount, 0))}${isCost ? ')' : ''}</td></tr></tfoot>
+                    </table>
+                </div>`;
+            const ledgerHtml = rows.map((r, i) => {
+                const ut = tx.filter(t => t.unitId === r.id);
+                return `<div class="unit">
+                    <div class="unit-head">
+                        <div><span class="unit-no">UNIT ${i + 1} OF ${rows.length}</span><span class="unit-id">${esc(r.id)}</span><span class="unit-name">${esc(r.name)}</span></div>
+                        <div class="stats">
+                            <div><label>Income</label><span>${php(r.rev)}</span></div>
+                            <div><label>Expenses</label><span>${php(r.exp)}</span></div>
+                            <div class="hl"><label>Net</label><span class="${neg(r.net).trim()}">${php(r.net)}</span></div>
+                        </div>
+                    </div>
+                    <div class="cols">
+                        ${block('Income', ut.filter(t => t.type === 'REVENUE'), false, 'inc')}
+                        ${block('Expenses &amp; Maintenance', ut.filter(t => t.type === 'COST'), true, 'exp')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            const css = `
+                @page { size: A4; margin: 16mm 14mm 18mm; }
+                * { box-sizing: border-box; }
+                body { margin: 0; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; color: #1e293b; font-size: 11px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0f172a; padding-bottom: 12px; }
+                .brand h1 { margin: 0; font-size: 22px; letter-spacing: 2px; color: #0f172a; font-weight: 800; }
+                .brand p { margin: 2px 0 0; font-size: 9px; letter-spacing: 3px; color: #64748b; text-transform: uppercase; }
+                .title { text-align: right; }
+                .title h2 { margin: 0; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: #1d4ed8; }
+                .title p { margin: 2px 0 0; font-size: 10px; color: #64748b; }
+                .meta { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr 0.8fr; gap: 0; margin: 14px 0 18px; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; }
+                .meta div { padding: 9px 12px; background: #f8fafc; border-right: 1px solid #e2e8f0; }
+                .meta div:last-child { border-right: 0; }
+                .meta label { display: block; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #94a3b8; font-weight: 700; margin-bottom: 2px; }
+                .meta span { font-size: 11px; font-weight: 600; color: #0f172a; }
+                h3 { margin: 18px 0 6px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #0f172a; border-left: 4px solid #2563eb; padding-left: 8px; }
+                table { width: 100%; border-collapse: collapse; }
+                thead { display: table-header-group; }
+                tr { page-break-inside: avoid; }
+                th { background: #0f172a; color: #fff; font-size: 8.5px; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 7px 8px; font-weight: 700; }
+                td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+                tbody tr:nth-child(even) td { background: #f8fafc; }
+                .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+                th.num { text-align: right; }
+                .nowrap { white-space: nowrap; color: #475569; }
+                .strong { font-weight: 700; color: #0f172a; }
+                .muted { color: #64748b; }
+                .neg { color: #b91c1c !important; }
+                .uid { display: block; font-weight: 700; color: #0f172a; }
+                .uname { display: block; font-size: 9px; color: #64748b; }
+                .chip { display: inline-block; background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 9px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+                .empty { text-align: center; color: #94a3b8; padding: 18px; font-style: italic; }
+                tfoot td { background: #e2e8f0 !important; font-weight: 800; color: #0f172a; border-top: 2px solid #0f172a; border-bottom: 0; }
+                .totals { margin: 18px 0 0 auto; width: 55%; page-break-inside: avoid; }
+                .totals .r { display: flex; justify-content: space-between; padding: 5px 10px; border-bottom: 1px solid #e2e8f0; }
+                .totals .net { background: #0f172a; color: #fff; font-size: 13px; font-weight: 800; border: 0; border-radius: 4px; margin-top: 4px; padding: 9px 10px; }
+                .totals .memo { font-size: 9.5px; color: #64748b; }
+                .note { margin-top: 10px; font-size: 8.5px; color: #94a3b8; font-style: italic; }
+                .sign { display: flex; justify-content: space-between; gap: 60px; margin-top: 56px; page-break-inside: avoid; }
+                .sign div { flex: 1; text-align: center; border-top: 1px solid #0f172a; padding-top: 5px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+                .sign small { display: block; font-weight: 400; letter-spacing: 0; color: #94a3b8; text-transform: none; margin-top: 1px; }
+                .foot { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #e2e8f0; padding-top: 5px; font-size: 8px; color: #94a3b8; display: flex; justify-content: space-between; }
+                .unit { margin-top: 16px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; page-break-inside: avoid; }
+                .unit-head { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border-bottom: 2px solid #2563eb; padding: 9px 12px; }
+                .unit-no { display: block; font-size: 8px; letter-spacing: 2px; color: #64748b; font-weight: 700; }
+                .unit-id { font-size: 15px; font-weight: 800; color: #0f172a; margin-right: 8px; }
+                .unit-name { font-size: 10px; color: #64748b; }
+                .unit-net { text-align: right; }
+                .unit-net label { display: block; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+                .unit-net span { font-size: 14px; font-weight: 800; color: #0f172a; }
+                .unit-net span.neg { color: #b91c1c; }
+                table.sub { margin: 0; }
+                table.sub + table.sub { border-top: 1px solid #cbd5e1; }
+                table.sub th { background: #fff; font-size: 8.5px; padding: 8px 12px 4px; border-bottom: 1px solid #e2e8f0; }
+                table.sub th.inc { color: #15803d; } table.sub th.exp { color: #b91c1c; }
+                table.sub td { padding: 5px 12px; }
+                table.sub tfoot td { background: #f1f5f9 !important; border-top: 1px solid #94a3b8; font-size: 10px; }
+                .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 4px; }
+                .kpi { border: 1px solid #e2e8f0; border-top: 3px solid #94a3b8; border-radius: 6px; padding: 9px 12px; background: #fff; }
+                .kpi label { display: block; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
+                .kpi span { font-size: 15px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+                .kpi.g { border-top-color: #16a34a; } .kpi.r { border-top-color: #dc2626; } .kpi.b { border-top-color: #2563eb; background: #eff6ff; }
+                .stats { display: flex; gap: 18px; text-align: right; }
+                .stats label { display: block; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+                .stats span { font-size: 11px; font-weight: 700; color: #0f172a; white-space: nowrap; }
+                .stats .hl span { font-size: 14px; font-weight: 800; } .stats span.neg { color: #b91c1c; }
+                .cols { display: grid; grid-template-columns: 1fr 1fr; }
+                .col + .col { border-left: 1px solid #cbd5e1; }
+                .col-title { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 10px; font-size: 8.5px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; border-bottom: 1px solid #e2e8f0; }
+                .col-title span { font-weight: 500; letter-spacing: 0; color: #94a3b8; text-transform: none; }
+                .col-title.inc { color: #15803d; border-top: 3px solid #16a34a; } .col-title.exp { color: #b91c1c; border-top: 3px solid #dc2626; }
+                table.sub td { padding: 4px 10px; font-size: 10px; } .dt { width: 20%; }
+                .sign { gap: 36px !important; }
+                table.adj { margin-top: 4px; border: 1px solid #cbd5e1; page-break-inside: avoid; }
+                table.adj td { padding: 6px 10px; }
+                table.adj tr.grp td { background: #f1f5f9 !important; font-size: 8.5px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 800; color: #475569; }
+                table.adj tr.subr td { background: #eff6ff !important; font-weight: 700; color: #0f172a; }
+                table.adj tfoot tr.final td { background: #0f172a !important; color: #fff; font-size: 13px; font-weight: 800; border: 0; padding: 10px; }
+                table.adj tfoot tr.final td.neg { color: #fca5a5 !important; }
+                @media screen { body { padding: 32px; max-width: 210mm; margin: 0 auto; } }`;
+
+            const html = `
+                <div class="head">
+                    <div class="brand"><h1>ULLSWATER</h1><p>Corporation &middot; Fleet Operations</p></div>
+                    <div class="title"><h2>Collated Statement of Account</h2><p>Ref. ${ref}</p></div>
+                </div>
+                <div class="meta">
+                    <div><label>Units Covered (${ids.length})</label><span>${ids.map(esc).join(', ')}</span></div>
+                    <div><label>Coverage Period</label><span>${periodString}</span></div>
+                    <div><label>Date Generated</label><span>${esc(getNow())}</span></div>
+                    <div><label>Prepared By</label><span>${esc(activeUser ? activeUser.name : '')}</span></div>
+                </div>
+                <div class="kpis">
+                    <div class="kpi g"><label>Total Revenue</label><span>${php(T.rev)}</span></div>
+                    <div class="kpi r"><label>Total Expenses</label><span>${php(T.exp)}</span></div>
+                    <div class="kpi b"><label>Net Performance</label><span>${php(T.net)}</span></div>
+                    <div class="kpi"><label>Transactions</label><span>${tx.length}</span></div>
+                </div>
+
+                <h3>Section 1 &middot; Summary per Unit</h3>
+                <table>
+                    <thead><tr><th>Unit</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net Performance</th><th class="num">Personnel (Monthly)</th></tr></thead>
+                    <tbody>${summaryHtml}</tbody>
+                    <tfoot><tr><td>TOTAL</td><td class="num">${php(T.rev)}</td><td class="num">${php(T.exp)}</td><td class="num${neg(T.net)}">${php(T.net)}</td><td class="num">${php(T.labor)}</td></tr></tfoot>
+                </table>
+
+                <h3>Section 2 &middot; Detailed Transactions by Unit</h3>
+                ${ledgerHtml}
+
+                <h3>Section 3 &middot; Consolidated Totals</h3>
+                <div class="totals">
+                    <div class="r"><span>Total Revenue</span><strong>${php(T.rev)}</strong></div>
+                    <div class="r"><span>Total Expenses</span><strong>(${php(T.exp)})</strong></div>
+                    <div class="r net"><span>NET PERFORMANCE</span><span>${php(T.net)}</span></div>
+                    <div class="r memo"><span>Less: monthly personnel cost (memo)</span><span>(${php(T.labor)})</span></div>
+                    <div class="r memo"><span>Net after personnel (memo)</span><span>${php(T.net - T.labor)}</span></div>
+                </div>
+                ${hasAdj ? `
+                <h3>Section 4 &middot; Adjustments &amp; Final Summary</h3>
+                <table class="adj">
+                    <thead><tr><th>Description</th><th>Basis</th><th class="num" style="width:22%">Amount</th></tr></thead>
+                    <tbody>
+                        <tr class="subr"><td colspan="2">Net Performance (Section 3)</td><td class="num">${php(T.net)}</td></tr>
+                        ${addList.length ? `<tr class="grp"><td colspan="3">Additional Charges</td></tr>` + addList.map(x => `<tr><td>${esc(x.label) || 'Additional charge'}</td><td class="muted">Charge (deducted)</td><td class="num">(${php(x.amount)})</td></tr>`).join('') : ''}
+                        ${dedList.length ? `<tr class="grp"><td colspan="3">Deductions</td></tr>` + dedList.map(x => `<tr><td>${esc(x.label) || 'Deduction'}</td><td class="muted">Fixed amount</td><td class="num">(${php(x.amount)})</td></tr>`).join('') : ''}
+                        ${adjList.length ? `<tr class="grp"><td colspan="3">Adjustments</td></tr>` + adjList.map(x => `<tr><td>${esc(x.label) || 'Adjustment'}</td><td class="muted">Manual adjustment</td><td class="num">${x.effect === 'ded' ? '(' + php(x.amount) + ')' : '+ ' + php(x.amount)}</td></tr>`).join('') : ''}
+                        ${(addList.length || dedList.length || adjList.length) ? `<tr class="subr"><td colspan="2">Adjusted Subtotal</td><td class="num">${php(adjusted)}</td></tr>` : ''}
+                        ${taxCalc.length ? `<tr class="grp"><td colspan="3">Taxes</td></tr>` + taxCalc.map(t => `<tr><td>${esc(t.label) || 'Tax'} (${t.rate}%)</td><td class="muted">${baseTxt[t.base]}: ${php(baseVal[t.base])}</td><td class="num">${t.effect === 'ded' ? '(' + php(t.amt) + ')' : '+ ' + php(t.amt)}</td></tr>`).join('') : ''}
+                    </tbody>
+                    <tfoot><tr class="final"><td colspan="2">FINAL BALANCE</td><td class="num${neg(finalBal)}">${php(finalBal)}</td></tr></tfoot>
+                </table>` : ''}
+                <p class="note">Net performance = revenue less expenses within the coverage period. Personnel cost is the current monthly rate of staff assigned to each unit and is not period-prorated.</p>
+
+                <div class="sign">
+                    <div>Prepared By<small>Name / Signature / Date</small></div>
+                    <div>Certified True and Correct<small>Name / Signature / Date</small></div>
+                    <div>Approved By<small>Name / Signature / Date</small></div>
+                </div>
+                <div class="foot"><span>Ullswater Corporation &mdash; Confidential</span><span>${ref} &middot; ${ids.length} unit(s)</span></div>`;
+
+            const w = window.open('', '_blank');
+            if (!w) return alert("Pop-up blocked. Please allow pop-ups for this page to print the statement.");
+            soaRecs().push({
+                id: 'soa_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                seq, ref, generated: getNow(), user: activeUser ? activeUser.name : '',
+                units: ids, from: fFrom, to: fTo,
+                periodText: (fFrom || fTo) ? `${fmtFilterDate(fFrom) || 'Start'} – ${fmtFilterDate(fTo) || 'Present'}` : 'Full record',
+                rev: T.rev, exp: T.exp, net: T.net, finalBal,
+                adj: JSON.parse(JSON.stringify(soaAdj)),
+                css, html
+            });
+            w.document.write(`<html><head><meta charset="UTF-8"><title>${ref} - Collated SOA</title><style>${css}</style></head><body>${html}</body></html>`);
+            w.document.close();
+            setTimeout(() => { w.print(); w.close(); }, 500);
+            refresh();
         }
 
         function printUnitStatement(unitId) {
@@ -1677,11 +2181,254 @@
         }
 
         function resetSystem() {
-            if(confirm("CRITICAL WARNING: This will wipe all current transactions and reset database. Proceed?")) {
+            if(confirm("CRITICAL WARNING: This will wipe all current transactions and reset database. If Google Sheet sync is ON, the sheet will be reset too. Proceed?")) {
                 db = JSON.parse(JSON.stringify(DEFAULT_DB));
                 refresh();
             }
         }
+
+        // ================= GOOGLE SHEET SYNC (two-way) =================
+        const SYNC_SCRIPT = "/**\n * ULLSWATER FLEET OS  -  Google Sheet backend (two-way sync)      Script v1\n *\n * SETUP (once)\n *  1. Open your Google Sheet > Extensions > Apps Script. Delete everything, paste this file, Save.\n *  2. Change API_KEY below to your own secret word (the app will ask for the same word).\n *  3. Choose function  setupSync  > Run > Review permissions > Allow.   (creates the tabs + live-change trigger)\n *  4. Deploy > New deployment > type: Web app\n *        Execute as: Me          Who has access: Anyone\n *     Copy the Web app URL (ends with /exec).\n *  5. In the Fleet app click the \"Sheet\" button (top bar), paste the URL + the same API key, press Save & Connect.\n *\n *  After ANY later change to this script: Deploy > Manage deployments > pencil icon > Version: New version > Deploy.\n *\n * HOW IT WORKS\n *  - One tab per data set (Fleet, Inventory, Maintenance, Finance, Staff, PurchaseOrders, SOA_Ledger, Users, Settings).\n *    Row 1 = field names, each following row = one record. You may edit, add or delete rows by hand in the sheet:\n *    the app picks the change up within a few seconds. Do not rename the header row.\n *  - Every change (from the app OR typed in the sheet) bumps a revision number; the app polls that number.\n */\n\nconst API_KEY = 'CHANGE-THIS-KEY';          // <<< CONFIGURE: any secret word, must match the app\n\nconst VERSION = 1;\nconst CELL = 45000;                          // Google Sheets cell limit is 50,000 characters\nconst TABS = {\n  fleet: 'Fleet', inventory: 'Inventory', maint: 'Maintenance', finance: 'Finance', staff: 'Staff',\n  po: 'PurchaseOrders', soaLedger: 'SOA_Ledger', users: 'Users', settings: 'Settings'\n};\nconst HEAD = {                                // default columns, so you can also type new rows by hand\n  fleet: ['id', 'name', 'timestamp'],\n  inventory: ['name', 'qty', 'cost', 'timestamp'],\n  maint: ['unitId', 'jobs', 'partName', 'partQty', 'date'],\n  finance: ['date', 'unitId', 'type', 'desc', 'amount'],\n  staff: ['name', 'dept', 'role', 'unitId', 'rate', 'notes', 'timestamp'],\n  po: ['date', 'vendor', 'item', 'amount', 'unitId', 'notes'],\n  soaLedger: ['id', 'seq', 'ref', 'generated', 'user', 'units', 'from', 'to', 'periodText', 'rev', 'exp', 'net', 'finalBal', 'adj', 'css', 'html'],\n  users: ['name', 'pass', 'role'],\n  settings: ['Key', 'Value']\n};\n\n/* ---------- helpers ---------- */\nfunction json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction rev_() { return PropertiesService.getScriptProperties().getProperty('rev') || '0'; }\nfunction bump_() { const r = Date.now() + '-' + Math.floor(Math.random() * 1000); PropertiesService.getScriptProperties().setProperty('rev', r); return r; }\nfunction tab_(name) { const ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName(name) || ss.insertSheet(name); }\n\n// record -> flat row (objects/arrays become JSON text, very long text is split over several columns \"name~2\", \"name~3\"...)\nfunction ser_(rec) {\n  const row = {};\n  Object.keys(rec).forEach(function (k) {\n    let v = rec[k];\n    if (v === null || v === undefined) v = '';\n    if (typeof v === 'object') v = '~J~' + JSON.stringify(v);\n    if (typeof v === 'string' && v.length > CELL) {\n      for (let i = 0, n = 1; i < v.length; i += CELL, n++) row[n === 1 ? k : k + '~' + n] = v.substr(i, CELL);\n    } else row[k] = v;\n  });\n  return row;\n}\n\n// flat row -> record (reverse of ser_)\nfunction de_(headers, row) {\n  const tz = Session.getScriptTimeZone(), o = {}, parts = {};\n  headers.forEach(function (h, c) {\n    let v = row[c];\n    if (v instanceof Date) v = Utilities.formatDate(v, tz, 'MM/dd/yyyy, hh:mm:ss a');   // same look as the app's timestamps\n    const m = /^(.*)~(\\d+)$/.exec(h);\n    if (m) { (parts[m[1]] = parts[m[1]] || {})[m[2]] = v; return; }\n    if (h) o[h] = v;\n  });\n  Object.keys(parts).forEach(function (b) {\n    let s = o[b] === undefined ? '' : String(o[b]);\n    Object.keys(parts[b]).sort(function (x, y) { return x - y; }).forEach(function (n) { s += parts[b][n]; });\n    o[b] = s;\n  });\n  Object.keys(o).forEach(function (k) {\n    if (typeof o[k] === 'string' && o[k].indexOf('~J~') === 0) { try { o[k] = JSON.parse(o[k].slice(3)); } catch (e) {} }\n  });\n  return o;\n}\n\nfunction writeTab_(key, recs) {\n  const sh = tab_(TABS[key]), rows = recs.map(ser_), headers = (HEAD[key] || []).slice();\n  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (headers.indexOf(k) < 0) headers.push(k); }); });\n  sh.clearContents();\n  if (!headers.length) return;\n  const n = rows.length;\n  if (n) headers.forEach(function (h, c) {       // text columns stay text (keeps \"01/01/2026, 08:00:00 AM\" from turning into a date)\n    const isText = rows.some(function (r) { return typeof r[h] === 'string' && r[h] !== '' && isNaN(Number(r[h])); });\n    sh.getRange(2, c + 1, n, 1).setNumberFormat(isText ? '@' : 'General');\n  });\n  const vals = [headers].concat(rows.map(function (r) { return headers.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));\n  sh.getRange(1, 1, vals.length, headers.length).setValues(vals);\n  sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n  sh.setFrozenRows(1);\n}\n\nfunction readTab_(name) {\n  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);\n  if (!sh) return null;\n  const lr = sh.getLastRow(), lc = sh.getLastColumn();\n  if (lr < 1 || lc < 1) return [];\n  const v = sh.getRange(1, 1, lr, lc).getValues(), hd = v[0].map(String), out = [];\n  for (let r = 1; r < v.length; r++) {\n    if (v[r].every(function (c) { return c === '' || c === null; })) continue;\n    out.push(de_(hd, v[r]));\n  }\n  return out;\n}\n\nfunction readAll_() {\n  const data = {}; let hasData = false;\n  Object.keys(TABS).forEach(function (k) {\n    const recs = readTab_(TABS[k]);\n    if (recs === null) return;\n    if (recs.length) hasData = true;\n    if (k === 'settings') { const s = {}; recs.forEach(function (r) { if (r.Key) s[r.Key] = r.Value; }); data[k] = s; }\n    else data[k] = recs;\n  });\n  return { data: data, hasData: hasData };\n}\n\n/* ---------- web app ---------- */\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  const init = PropertiesService.getScriptProperties().getProperty('init') === '1';\n  if (p.action === 'ping') return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init });   // tiny + fast: the app asks every few seconds\n  if (p.action === 'pull') {\n    if (String(p.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n    const all = readAll_();\n    return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init || all.hasData, data: all.data });\n  }\n  return json_({ ok: true, version: VERSION, message: 'Fleet sync script is running. Use the app to connect.' });\n}\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }\n  if (String(d.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n  if (d.action !== 'push' || !d.data) return json_({ ok: false, error: 'Unknown action' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(30000);\n  try {\n    const props = PropertiesService.getScriptProperties(), cur = rev_();\n    if (props.getProperty('init') === '1' && !d.force && d.baseRev !== cur) {       // someone changed the sheet / another device pushed first\n      return json_({ ok: false, conflict: true, rev: cur, data: readAll_().data });\n    }\n    Object.keys(TABS).forEach(function (k) {\n      const v = d.data[k];\n      if (v === undefined || v === null) return;\n      if (k === 'settings') writeTab_(k, Object.keys(v).map(function (s) { return { Key: s, Value: v[s] }; }));\n      else if (Array.isArray(v)) writeTab_(k, v);\n    });\n    props.setProperty('init', '1');\n    const r = bump_();\n    SpreadsheetApp.flush();\n    return json_({ ok: true, rev: r });\n  } finally { lock.releaseLock(); }\n}\n\n/* ---------- live detection of hand edits in the sheet ---------- */\nfunction setupSync() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  Object.keys(TABS).forEach(function (k) {\n    const sh = tab_(TABS[k]);\n    if (sh.getLastRow() === 0 && HEAD[k]) {\n      sh.getRange(1, 1, 1, HEAD[k].length).setValues([HEAD[k]]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n      sh.setFrozenRows(1);\n    }\n  });\n  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onSheetChange') ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger('onSheetChange').forSpreadsheet(ss).onChange().create();\n  bump_();\n  Logger.log('Setup complete. Now: Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).');\n}\nfunction onEdit(e) {                       // typing / pasting in the sheet\n  try { if (e.range.getSheet().getName().charAt(0) !== '_') bump_(); } catch (x) {}\n}\nfunction onSheetChange(e) {                // inserting / deleting rows or columns\n  try { bump_(); } catch (x) {}\n}\n";
+        const SYNC_CFG_KEY = 'ULLSWATER_SYNC_CFG', SYNC_BASE_KEY = 'ULLSWATER_SYNC_BASE';
+        const SYNC_COLLS = ['fleet', 'inventory', 'maint', 'finance', 'staff', 'po'];
+        let syncCfg = (() => { try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || {}; } catch (e) { return {}; } })();
+        let syncBase = (() => { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY)); } catch (e) { return null; } })();
+        let syncBusy = false, syncApplying = false, syncPushTimer = null, syncState_ = 'off', syncMsg = '', syncLast = '';
+
+        // canonical form: sorted keys, empty values dropped, everything compared as text -> immune to sheet round-trip differences
+        const syncCanon = v => {
+            if (Array.isArray(v)) return '[' + v.map(syncCanon).join(',') + ']';
+            if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => { const x = v[k]; return !(x === '' || x == null || (Array.isArray(x) && !x.length)); }).map(k => JSON.stringify(k) + ':' + syncCanon(v[k])).join(',') + '}';
+            return JSON.stringify(v == null ? '' : String(v));
+        };
+        function syncHashStr(s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+        const syncHC = new WeakMap();
+        function syncRecHash(x) {
+            if (x && x.html && typeof x === 'object' && syncHC.has(x)) return syncHC.get(x);   // ledger records are immutable and big: cache
+            const h = syncHashStr(syncCanon(x));
+            if (x && x.html && typeof x === 'object') syncHC.set(x, h);
+            return h;
+        }
+        const syncHashes = st => { const o = {}; Object.keys(st).forEach(k => { o[k] = Array.isArray(st[k]) ? st[k].map(syncRecHash) : syncRecHash(st[k]); }); return o; };
+
+        function syncState() {
+            const st = {};
+            SYNC_COLLS.forEach(k => st[k] = db[k] || []);
+            st.soaLedger = (db.soaLedger && db.soaLedger.records) || [];
+            st.settings = { soaAdj };
+            if (syncCfg.users) st.users = Object.keys(userDb).map(n => ({ name: n, ...userDb[n] }));
+            return st;
+        }
+        function syncIsDirty() {
+            if (!syncBase) return false;
+            const h = syncHashes(syncState());
+            return Object.keys(h).some(k => JSON.stringify(h[k]) !== JSON.stringify(syncBase.h[k] === undefined ? (Array.isArray(h[k]) ? [] : null) : syncBase.h[k]));
+        }
+        function syncSaveCfg() { try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {} }
+        function syncSaveBase() { try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(syncBase)); } catch (e) {} }
+
+        // 3-way merge (base = last synced, local = this device, remote = sheet): nothing added on either side is lost
+        function syncMerge(baseH, local, remote) {
+            const out = {};
+            Object.keys(Object.assign({}, remote, local)).forEach(k => {
+                const L = local[k], R = remote[k];
+                if (R === undefined) { out[k] = L; return; }
+                if (L === undefined) { out[k] = R; return; }
+                if (!Array.isArray(L) || !Array.isArray(R)) { out[k] = (baseH && syncRecHash(L) === baseH[k]) ? R : L; return; }
+                const b = {}; ((baseH && baseH[k]) || []).forEach(h => b[h] = (b[h] || 0) + 1);
+                const lc = {}, added = [];
+                L.forEach(x => { const h = syncRecHash(x); lc[h] = (lc[h] || 0) + 1; if (lc[h] > (b[h] || 0)) added.push(x); });
+                const removed = {}; Object.keys(b).forEach(h => { const d = b[h] - (lc[h] || 0); if (d > 0) removed[h] = d; });
+                const res = []; R.forEach(x => { const h = syncRecHash(x); if (removed[h] > 0) removed[h]--; else res.push(x); });
+                out[k] = res.concat(added);
+            });
+            return out;
+        }
+
+        function syncApply(st) {
+            syncApplying = true;
+            try {
+                SYNC_COLLS.forEach(k => { if (Array.isArray(st[k])) db[k] = st[k]; });
+                if (Array.isArray(st.soaLedger)) db.soaLedger = { records: st.soaLedger };
+                if (st.settings && st.settings.soaAdj && typeof st.settings.soaAdj === 'object') {
+                    soaAdj = { adjs: [], ...st.settings.soaAdj };
+                    ['taxes', 'adds', 'deds', 'adjs'].forEach(k => { if (!Array.isArray(soaAdj[k])) soaAdj[k] = []; });
+                    adjSave(); renderAdj();
+                }
+                if (syncCfg.users && Array.isArray(st.users) && st.users.length) {
+                    const nu = {}; st.users.forEach(u => { const { name, ...r } = u; if (name) nu[name] = r; });
+                    if (!nu.admin) nu.admin = userDb.admin || MASTER_USERS.admin;
+                    userDb = nu; localStorage.setItem('ULLSWATER_USERS', JSON.stringify(userDb));
+                }
+                refresh();
+            } finally { syncApplying = false; }
+        }
+
+        // take the sheet's data: merge with local changes (or replace outright when forced)
+        function syncTake(remote, rev, replace) {
+            const local = syncState();
+            const merged = Object.assign({}, local, replace ? remote : syncMerge(syncBase && syncBase.h, local, remote));
+            if (JSON.stringify(syncHashes(merged)) !== JSON.stringify(syncHashes(local))) syncApply(merged);
+            syncBase = { h: Object.assign({}, syncBase && syncBase.h, syncHashes(remote)) };
+            syncSaveBase();
+            syncCfg.rev = rev; syncSaveCfg();
+        }
+
+        const syncUrl = q => syncCfg.url + (syncCfg.url.includes('?') ? '&' : '?') + q + '&_=' + Date.now();
+        const syncGet = async q => (await fetch(syncUrl(q), { cache: 'no-store' })).json();
+        const syncPost = async b => (await fetch(syncCfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })).json();
+        const syncCheck = j => { if (!j || !j.ok) throw new Error((j && j.error) || 'No valid answer from the script (check URL, deployment and API key)'); };
+        const syncClock = () => { const t = new Date(); return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ':' + String(t.getSeconds()).padStart(2, '0'); };
+
+        function syncBadge(state, text) {
+            syncState_ = state;
+            const dot = document.getElementById('sync-dot'), t = document.getElementById('sync-pill-text'), pill = document.getElementById('sync-pill');
+            if (!dot) return;
+            const c = { off: 'bg-slate-400', ok: 'bg-green-500', syncing: 'bg-blue-500 animate-pulse', pending: 'bg-amber-500', error: 'bg-red-500' }[state] || 'bg-slate-400';
+            dot.className = 'w-2 h-2 rounded-full ' + c;
+            t.innerText = 'Sheet: ' + text;
+            pill.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border ' + (state === 'error' ? 'bg-red-50 text-red-700 border-red-200' : state === 'ok' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-600');
+            const sl = document.getElementById('sync-status-line');
+            if (sl) sl.innerText = (syncMsg ? syncMsg + ' · ' : '') + (syncLast ? 'Last sync ' + syncLast : 'Not synced yet');
+        }
+
+        // mode: undefined = automatic, 'pull' = sheet replaces this device, 'push' = this device replaces the sheet
+        async function syncRun(mode) {
+            if (!syncCfg.url || !syncCfg.key || !syncBase || syncBusy) return;
+            syncBusy = true; syncBadge('syncing', 'Syncing…'); syncMsg = '';
+            try {
+                for (let i = 0; i < 4; i++) {
+                    if (mode === 'pull' || (mode !== 'push' && !syncIsDirty())) {
+                        const j = await syncGet('action=pull&key=' + encodeURIComponent(syncCfg.key)); syncCheck(j);
+                        if (!j.initialized) { mode = 'push'; continue; }
+                        syncTake(j.data, j.rev, mode === 'pull');
+                        if (!syncIsDirty()) break;
+                        mode = undefined; continue;
+                    }
+                    const local = syncState();
+                    const j = await syncPost({ action: 'push', key: syncCfg.key, baseRev: syncCfg.rev, force: mode === 'push', data: local });
+                    if (j && j.conflict) { syncTake(j.data, j.rev, false); mode = undefined; continue; }
+                    syncCheck(j);
+                    syncCfg.rev = j.rev; syncSaveCfg();
+                    syncBase = { h: Object.assign({}, syncBase.h, syncHashes(local)) }; syncSaveBase();
+                    mode = undefined;
+                    if (!syncIsDirty()) break;
+                }
+                syncLast = syncClock(); syncBadge('ok', 'Synced ' + syncLast);
+            } catch (e) { syncMsg = String((e && e.message) || e); syncBadge('error', 'Sync failed'); }
+            finally { syncBusy = false; }
+        }
+
+        async function syncPing(force) {
+            if (!syncCfg.url || !syncCfg.key || !syncBase || syncBusy || !activeUser || (document.hidden && !force)) return;
+            try {
+                const j = await syncGet('action=ping');
+                if (j && j.ok) { if (j.rev !== syncCfg.rev || syncIsDirty()) await syncRun(); else { syncLast = syncClock(); syncBadge('ok', 'Synced ' + syncLast); } }
+            } catch (e) { syncMsg = 'Offline or script unreachable'; syncBadge('error', 'Offline'); }
+        }
+        setInterval(() => syncPing(false), 8000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPing(true); });
+        window.addEventListener('online', () => syncPing(true));
+
+        // called after every refresh(): any local change is pushed to the sheet a moment later
+        const __refreshOrig = refresh;
+        refresh = function () {
+            __refreshOrig.apply(this, arguments);
+            try {
+                if (syncApplying || !syncCfg.url || !syncBase || !activeUser) return;
+                if (syncIsDirty()) { syncBadge('pending', 'Unsynced…'); clearTimeout(syncPushTimer); syncPushTimer = setTimeout(() => syncRun(), 1500); }
+            } catch (e) {}
+        };
+
+        function syncToast(msg, bad) {
+            const d = document.createElement('div');
+            d.className = 'fixed bottom-6 right-6 z-[300] px-5 py-3 rounded-2xl font-black text-xs shadow-2xl text-white ' + (bad ? 'bg-red-600' : 'bg-slate-900');
+            d.innerText = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+        }
+
+        async function syncConnect() {
+            const url = document.getElementById('sync-url').value.trim(), key = document.getElementById('sync-key').value.trim();
+            const users = document.getElementById('sync-users').checked;
+            if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)) return syncToast('Paste the Web app URL (starts with https://script.google.com and ends with /exec).', true);
+            if (!key) return syncToast('Enter the API key you set in the script.', true);
+            syncCfg = { url, key, users, rev: '' }; syncSaveCfg();
+            syncBusy = true; syncBadge('syncing', 'Connecting…');
+            try {
+                const j = await syncGet('action=pull&key=' + encodeURIComponent(key)); syncCheck(j);
+                syncBase = { h: {} };
+                if (!j.initialized) {
+                    const local = syncState();
+                    const r = await syncPost({ action: 'push', key, force: true, data: local }); syncCheck(r);
+                    syncCfg.rev = r.rev; syncSaveCfg(); syncBase = { h: syncHashes(local) };
+                    syncToast('Connected. The sheet was created from this device’s data.');
+                } else {
+                    const replace = confirm('This Google Sheet already contains data.\n\nOK  = load the sheet’s data into this device (replaces what is here)\nCancel = keep both (this device’s records are merged into the sheet)');
+                    syncTake(j.data, j.rev, replace);
+                    syncToast(replace ? 'Connected. Sheet data loaded.' : 'Connected. Both data sets merged.');
+                }
+                syncSaveBase();
+                syncBusy = false; await syncRun();
+            } catch (e) { syncBase = null; syncCfg.url = ''; syncSaveCfg(); syncMsg = String((e && e.message) || e); syncBadge('error', 'Not connected'); syncToast('Connection failed: ' + syncMsg, true); }
+            finally { syncBusy = false; }
+            closeSyncModal();
+        }
+        function syncDisconnect() {
+            if (!confirm('Disconnect this device from the Google Sheet? Local data stays on this device.')) return;
+            syncCfg = {}; syncBase = null; localStorage.removeItem(SYNC_CFG_KEY); localStorage.removeItem(SYNC_BASE_KEY);
+            syncBadge('off', 'Off'); closeSyncModal();
+        }
+        function syncForce(mode) {
+            const msg = mode === 'pull' ? 'Replace ALL data on this device with the data in the Google Sheet?' : 'Replace ALL data in the Google Sheet with the data on this device?';
+            if (confirm(msg)) { closeSyncModal(); syncRun(mode); }
+        }
+        function syncCopyScript() {
+            const done = () => syncToast('Script copied (' + SYNC_SCRIPT.length.toLocaleString() + ' characters). Paste it into Apps Script.');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SYNC_SCRIPT).then(done, () => syncCopyFallback(done));
+            else syncCopyFallback(done);
+        }
+        function syncCopyFallback(done) { const t = document.createElement('textarea'); t.value = SYNC_SCRIPT; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { syncToast('Copy failed - use Download Code.gs', true); } t.remove(); }
+        function syncDownloadScript() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([SYNC_SCRIPT], { type: 'text/plain' })); a.download = 'Code.gs'; a.click(); }
+
+        function closeSyncModal() { const m = document.getElementById('sync-modal'); if (m) m.remove(); }
+        function openSyncModal() {
+            closeSyncModal();
+            const isAdmin = activeUser && activeUser.role === 'admin', on = !!(syncCfg.url && syncBase);
+            const m = document.createElement('div');
+            m.id = 'sync-modal'; m.className = 'fixed inset-0 z-[250] bg-black/60 flex items-center justify-center p-4 no-print';
+            m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-7 space-y-5">
+                <div class="flex items-start justify-between gap-4">
+                    <div><p class="text-lg font-black uppercase text-slate-800">Google Sheet Sync</p><p class="text-xs font-bold text-slate-500">Two-way: changes here go to the sheet, changes typed in the sheet come back here.</p></div>
+                    <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 font-black text-xl leading-none">&times;</button>
+                </div>
+                <p id="sync-status-line" class="text-[11px] font-black uppercase ${on ? 'text-green-700' : 'text-slate-400'} bg-slate-50 rounded-xl p-3">${on ? (syncLast ? 'Last sync ' + syncLast : 'Connected') : 'Not connected'}</p>
+                <div class="space-y-3">
+                    <div><label class="text-[10px] font-black uppercase text-slate-500">Web App URL</label><input id="sync-url" type="text" value="${attrEsc(syncCfg.url || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-3 rounded-xl bg-slate-50 border font-bold text-xs"></div>
+                    <div><label class="text-[10px] font-black uppercase text-slate-500">API Key (same word as in the script)</label><input id="sync-key" type="password" value="${attrEsc(syncCfg.key || '')}" placeholder="your secret word" class="w-full p-3 rounded-xl bg-slate-50 border font-bold text-xs"></div>
+                    <label class="flex items-start gap-3 text-xs font-bold text-slate-600 ${isAdmin ? '' : 'opacity-50'}"><input id="sync-users" type="checkbox" class="w-5 h-5 mt-0.5 accent-blue-600" ${syncCfg.users ? 'checked' : ''} ${isAdmin ? '' : 'disabled'}><span>Also sync user accounts (admin only)<br><span class="text-[10px] text-red-500">This writes usernames AND passwords into the sheet. Share the sheet only with people you trust.</span></span></label>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="syncConnect()" class="bg-blue-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg">${on ? 'Save & Reconnect' : 'Save & Connect'}</button>
+                    ${on ? `<button onclick="closeSyncModal(); syncRun()" class="bg-green-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Sync Now</button>
+                    <button onclick="syncForce('pull')" class="bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">Sheet → App</button>
+                    <button onclick="syncForce('push')" class="bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">App → Sheet</button>
+                    <button onclick="syncDisconnect()" class="bg-red-50 text-red-600 px-4 py-3 rounded-xl font-black text-[10px] uppercase border border-red-200">Disconnect</button>` : ''}
+                </div>
+                <div class="border-t pt-4 space-y-2">
+                    <p class="text-[10px] font-black uppercase text-slate-500">Setup (once)</p>
+                    <div class="flex gap-2"><button onclick="syncCopyScript()" class="bg-amber-500 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase">Copy Script</button><button onclick="syncDownloadScript()" class="bg-slate-100 text-slate-700 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border">Download Code.gs</button></div>
+                    <ol class="text-[11px] font-bold text-slate-500 list-decimal pl-5 space-y-1">
+                        <li>Google Sheet → Extensions → Apps Script → delete everything → paste the script → Save.</li>
+                        <li>Change <span class="font-mono">API_KEY</span> at the top to your own secret word.</li>
+                        <li>Run <span class="font-mono">setupSync</span> once and allow permissions.</li>
+                        <li>Deploy → New deployment → Web app → Execute as <b>Me</b>, access <b>Anyone</b> → copy the /exec URL.</li>
+                        <li>Paste the URL + the same API key above → Save &amp; Connect. After editing the script later: Deploy → Manage deployments → New version.</li>
+                    </ol>
+                </div>
+            </div>`;
+            m.addEventListener('click', ev => { if (ev.target === m) closeSyncModal(); });
+            document.body.appendChild(m);
+        }
+        syncBadge(syncCfg.url && syncBase ? 'pending' : 'off', syncCfg.url && syncBase ? 'Connecting…' : 'Off');
 
         window.onload = () => {
             // Leave login overlay visible until authentication
