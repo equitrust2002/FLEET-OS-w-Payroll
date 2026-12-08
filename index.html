@@ -88,6 +88,7 @@
             <button onclick="switchTab('inventory')" id="nav-inventory" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="package"></i> <span class="font-bold">Parts & Supply</span></button>
             <button onclick="switchTab('motorpool')" id="nav-motorpool" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="wrench"></i> <span class="font-bold">Motorpool Logs</span></button>
             <button onclick="switchTab('po')" id="nav-po" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="file-text"></i> <span class="font-bold">Purchase Orders</span></button>
+            <button onclick="switchTab('pos')" id="nav-pos" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="shopping-cart"></i> <span class="font-bold">POS & Item Ledger</span></button>
             <button onclick="switchTab('finance')" id="nav-finance" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="credit-card"></i> <span class="font-bold">Unified Ledger</span></button>
             <button onclick="switchTab('users')" id="nav-users" class="admin-only w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white text-blue-400"><i data-lucide="user-cog"></i> <span class="font-bold">User Access</span></button>
         </nav>
@@ -109,6 +110,7 @@
             </button>
         </div>
     </aside>
+    <input type="file" id="inv-photo-input" accept="image/*" class="hidden" onchange="invPhotoSet(this)">
 
     <main class="flex-1 flex flex-col overflow-hidden">
         <header class="h-20 bg-white border-b px-6 flex items-center justify-between no-print">
@@ -127,6 +129,7 @@
                     </div>
                 </div>
                 <button onclick="printDept()" class="bg-indigo-100 text-indigo-700 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border border-indigo-200">Print Ledger</button>
+                <button onclick="posOpen()" class="editor-only bg-teal-700 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ POS Sale</button>
                 <button onclick="openModal('po')" class="editor-only bg-blue-900 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ New Order (PO)</button>
                 <button onclick="openModal('payroll-settlement')" class="editor-only bg-purple-700 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Settlement</button>
                 <button onclick="openModal('exp')" class="editor-only bg-red-600 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Expense</button>
@@ -228,6 +231,21 @@
                     </table>
                 </div>
 
+                <!-- PIVOT STATEMENT BUILDER -->
+                <details id="pv-panel" open class="bg-white border rounded-3xl shadow-sm mt-6 no-print">
+                    <summary class="cursor-pointer p-5 flex items-center justify-between gap-3 select-none list-none [&::-webkit-details-marker]:hidden">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="table-2" class="w-5 h-5 text-teal-600"></i>
+                            <div>
+                                <p class="text-[10px] font-black uppercase text-teal-700">Pivot Statement Builder</p>
+                                <p class="text-xs font-bold text-slate-500">Pick the fields to group by and the references to include. Pulls from income, expenses, PO, POS sales, motorpool parts and payroll, like an Excel pivot table.</p>
+                            </div>
+                        </div>
+                        <span id="pv-badge" class="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-3 py-1 rounded-full whitespace-nowrap">0 lines</span>
+                    </summary>
+                    <div id="pv-host" class="px-5 pb-5 space-y-4"></div>
+                </details>
+
                 <!-- COLLATED SOA LEDGER -->
                 <div class="bg-white rounded-3xl border shadow-sm overflow-hidden mt-6 no-print">
                     <div class="p-5 flex flex-wrap items-center justify-between gap-3 border-b">
@@ -289,6 +307,8 @@
                             <input type="text" id="i-name" placeholder="Item Name" class="w-full p-4 rounded-xl bg-slate-50 font-bold">
                             <input type="number" id="i-qty" placeholder="Quantity" class="w-full p-4 rounded-xl bg-slate-50 font-bold">
                             <input type="number" id="i-cost" placeholder="Unit Cost (₱)" class="w-full p-4 rounded-xl bg-slate-50 font-bold">
+                            <label class="block text-[10px] font-black uppercase text-slate-400">Item Photo (optional - camera or gallery)</label>
+                            <div class="flex items-center gap-3"><img id="i-img-prev" class="hidden w-14 h-14 rounded-xl object-cover border"><input type="file" id="i-img" accept="image/*" onchange="stockImgPick(this)" class="text-xs font-bold w-full"></div>
                             <button onclick="doStock()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-black text-[10px] uppercase shadow-lg">Register Supply</button>
                         </div>
                     </div>
@@ -300,6 +320,47 @@
                             <tbody id="list-inventory" class="divide-y text-sm font-bold"></tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+
+            <!-- POS + ITEM LEDGER -->
+            <div id="tab-pos" class="tab-content">
+                <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
+                    <div class="p-5 border-b flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] font-black uppercase text-teal-700">POS Sales Register</p>
+                            <p class="text-xs font-bold text-slate-500">Sell items from inventory. Stock is deducted, the sale posts as income to the chosen unit, and every item movement is recorded in the Item Inventory Ledger below.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="pos-today" class="text-[10px] font-black uppercase bg-teal-50 text-teal-700 px-3 py-2 rounded-full whitespace-nowrap"></span>
+                            <button onclick="posOpen()" class="editor-only bg-teal-700 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg no-print">+ New Sale</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto"><table class="w-full text-left">
+                        <thead class="bg-teal-800 text-white text-[10px] font-black uppercase"><tr><th class="p-4">Receipt No. / Date</th><th class="p-4">Customer</th><th class="p-4">Payment</th><th class="p-4">Unit</th><th class="p-4">Items</th><th class="p-4 text-right">Total</th><th class="p-4 text-center no-print">Actions</th></tr></thead>
+                        <tbody id="list-pos" class="divide-y text-xs font-bold"></tbody>
+                    </table></div>
+                </div>
+
+                <div class="bg-white rounded-3xl border shadow-sm overflow-hidden mt-6">
+                    <div class="p-5 border-b flex flex-wrap items-center justify-between gap-3 no-print">
+                        <div>
+                            <p class="text-[10px] font-black uppercase text-slate-700">Item Inventory Ledger</p>
+                            <p class="text-xs font-bold text-slate-500">Running stock movement per item: stock entries, job-order parts, POS sales and manual quantity edits.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="il-item" onchange="renderIL()" class="p-3 rounded-xl bg-slate-50 font-bold text-xs"></select>
+                            <select id="il-type" onchange="renderIL()" class="p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="">All movements</option><option value="IN">In</option><option value="OUT">Out</option><option value="ADJ">Adjustment</option><option value="OPEN">Opening</option><option value="VOID">Void</option></select>
+                            <input id="il-search" oninput="renderIL()" placeholder="Search ref, unit..." class="p-3 rounded-xl bg-slate-50 font-bold text-xs">
+                            <button onclick="ilCsv()" class="bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">CSV</button>
+                            <button onclick="ilPrint()" class="bg-indigo-100 text-indigo-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border border-indigo-200">Print</button>
+                        </div>
+                    </div>
+                    <p id="il-sum" class="px-5 py-3 text-[10px] font-black uppercase text-slate-500 bg-slate-50 border-b"></p>
+                    <div class="overflow-x-auto"><table id="il-table" class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400"><tr><th class="p-4">Date</th><th class="p-4">Item</th><th class="p-4">Type</th><th class="p-4">Reference</th><th class="p-4">Unit</th><th class="p-4 text-right">In</th><th class="p-4 text-right">Out</th><th class="p-4 text-right">Balance</th><th class="p-4 text-right">Value</th><th class="p-4">By</th></tr></thead>
+                        <tbody id="list-il" class="divide-y text-xs font-bold"></tbody>
+                    </table></div>
                 </div>
             </div>
 
@@ -558,6 +619,36 @@
     </div>
     
     <!-- PO MODAL -->
+    <div id="modal-pos" class="hidden fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-6xl rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[94vh]">
+            <div class="flex items-center justify-between mb-4"><h2 class="text-xl font-black uppercase text-teal-800 italic">POS Sale</h2><button onclick="closeModal('pos')" class="text-slate-400 font-black text-lg px-2">✕</button></div>
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-2 mb-4">
+                <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Date</label><input type="datetime-local" id="pos-date" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Income To</label><select id="pos-unit" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Customer</label><input type="text" id="pos-cust" placeholder="Walk-in" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Payment</label><select id="pos-pay" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"><option>Cash</option><option>GCash</option><option>Card</option><option>Bank Transfer</option><option>On Account</option></select></div>
+                <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">OR / Invoice No.</label><input type="text" id="pos-ref" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Remarks</label><input type="text" id="pos-remarks" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                <div class="lg:col-span-3">
+                    <input type="text" id="pos-search" oninput="posRenderTiles()" placeholder="Search items, or tap a picture to add it to the sale..." class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs">
+                    <div id="pos-tiles" class="grid grid-cols-3 sm:grid-cols-4 gap-3 max-h-[50vh] overflow-y-auto mt-3 p-1"></div>
+                </div>
+                <div class="lg:col-span-2 bg-slate-50 rounded-2xl p-4 flex flex-col gap-3">
+                    <p class="text-[10px] font-black uppercase text-slate-500">Current Sale</p>
+                    <div id="pos-cart" class="space-y-2 overflow-y-auto max-h-[30vh]"></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Discount (₱)</label><input type="number" id="pos-disc" oninput="posCalc()" placeholder="0.00" class="w-full p-3 rounded-xl bg-white font-bold text-xs"></div>
+                        <div><label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Cash Tendered (₱)</label><input type="number" id="pos-tender" oninput="posCalc()" placeholder="0.00" class="w-full p-3 rounded-xl bg-white font-bold text-xs"></div>
+                    </div>
+                    <div class="text-right"><span class="text-[10px] font-black uppercase text-slate-400 block">Total</span><span id="pos-total" class="text-3xl font-black">₱0.00</span><span id="pos-change" class="block text-[10px] font-black uppercase text-slate-500"></span></div>
+                    <div class="flex gap-2"><button onclick="doPOS()" class="flex-1 bg-teal-700 text-white py-4 rounded-xl font-black text-[10px] uppercase shadow-lg">Complete Sale</button><button onclick="posCart=[];posRenderCart();posRenderTiles()" class="px-4 bg-slate-200 text-slate-600 py-4 rounded-xl font-black text-[10px] uppercase">Clear</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="modal-po" class="hidden fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
             <h2 class="text-xl font-black uppercase mb-6 text-blue-900 italic">Generate Purchase Order</h2>
@@ -2541,6 +2632,7 @@ global.FOS_QR={
 
         function refresh() {
             ensureTids();
+            if (window.ensureNewColls) ensureNewColls();
             const validFinance = db.finance.filter(x => fallsInPeriod(x.date));
             const validMaint = db.maint.filter(x => fallsInPeriod(x.date));
 
@@ -2557,7 +2649,7 @@ global.FOS_QR={
             document.getElementById('l-staff').innerText = db.staff.filter(s => s.dept === "Logistics Department" || s.dept === "Logistics / Hauling").length;
 
             const unitOpts = db.fleet.map(f => `<option value="${f.id}">${f.id}</option>`).join('') + `<option value="OVERHEAD">GENERAL OVERHEAD</option>`;
-            ['m-unit', 'rev-unit', 's-unit', 'exp-unit', 'po-unit'].forEach(id => {
+            ['m-unit', 'rev-unit', 's-unit', 'exp-unit', 'po-unit', 'pos-unit'].forEach(id => {
                 if(document.getElementById(id)) document.getElementById(id).innerHTML = unitOpts;
             });
             
@@ -2582,7 +2674,7 @@ global.FOS_QR={
 
             document.getElementById('list-staff').innerHTML = db.staff.map((s, i) => `<tr><td class="p-6"><span class="block font-black uppercase">${s.name}</span><span class="text-[9px] text-indigo-600 font-bold italic tracking-tight">${s.dept || 'N/A'}</span></td><td class="p-6"><span class="px-2 py-1 bg-slate-100 rounded text-[10px] font-black">${s.role}</span></td><td class="p-6 font-mono text-xs font-black italic text-indigo-600">${s.unitId}</td><td class="p-6">${php(s.rate)}</td><td class="p-6 text-center no-print space-x-2"><button onclick="printStaffSlip(${i})" class="text-indigo-600 hover:text-indigo-900"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('staff', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('staff', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).join('');
 
-            document.getElementById('list-inventory').innerHTML = db.inventory.map((item, i) => `<tr><td class="p-6"><span class="block font-black uppercase italic tracking-tight">${item.name}</span></td><td class="p-6 ${item.qty < 3 ? 'text-red-600' : 'text-slate-600'}">${item.qty} units</td><td class="p-6 text-right font-black text-slate-900">${php(item.qty * item.cost)}</td><td class="p-6 text-center no-print space-x-2">${canEdit ? `<button onclick="prepEdit('inventory', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('inventory', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).join('');
+            document.getElementById('list-inventory').innerHTML = db.inventory.map((item, i) => `<tr><td class="p-6"><div class="flex items-center gap-3">${item.img ? `<img src="${item.img}" class="w-12 h-12 rounded-xl object-cover border">` : `<div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300 font-black">${esc((item.name || "?").charAt(0).toUpperCase())}</div>`}<span class="block font-black uppercase italic tracking-tight">${item.name}</span></div></td><td class="p-6 ${item.qty < 3 ? 'text-red-600' : 'text-slate-600'}">${item.qty} units</td><td class="p-6 text-right font-black text-slate-900">${php(item.qty * item.cost)}</td><td class="p-6 text-center no-print space-x-2">${canEdit ? `<button onclick="invPhotoFor(${i})" title="Add / change photo" class="text-teal-600"><i data-lucide="camera" class="w-4 h-4"></i></button><button onclick="prepEdit('inventory', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('inventory', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).join('');
 
             document.getElementById('list-maint').innerHTML = validMaint.map((m, i) => `
                 <div class="bg-white p-6 rounded-[2rem] border-l-8 border-l-red-600 shadow-sm relative hover:shadow-md transition">
@@ -2615,6 +2707,7 @@ global.FOS_QR={
 
             document.getElementById('list-users').innerHTML = Object.keys(userDb).map(u => `<tr><td class="p-6 uppercase font-black">${u}</td><td class="p-6"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-[9px] font-black uppercase">${userDb[u].role}</span></td><td class="p-6 text-center"><button onclick="removeUser('${u}')" class="text-red-400"><i data-lucide="user-x"></i></button></td></tr>`).join('');
 
+            if (window.renderNewModules) renderNewModules();
             lucide.createIcons();
             localStorage.setItem('ULLSWATER_FLEET_APEX_V10', JSON.stringify(db));
         }
@@ -3268,7 +3361,7 @@ global.FOS_QR={
                     ${tktQrBlock(data.tid, tktPayload({ k: 'S', tid: data.tid }))}
                 </div>`;
             } else {
-                ticketHtml = tktVoucherHtml(vmFromEntry(data, idx));
+                ticketHtml = (data.pos && window.posReceiptHtml && (db.pos || []).some(x => x.no === data.pos)) ? posReceiptHtml(data.pos) : tktVoucherHtml(vmFromEntry(data, idx));
             }
 
             return ticketHtml;
@@ -3301,7 +3394,9 @@ global.FOS_QR={
             const qty = parseFloat(document.getElementById('i-qty').value);
             const cost = parseFloat(document.getElementById('i-cost').value);
             if(!name || isNaN(qty) || isNaN(cost)) return alert("Please fill out all stock entry fields properly.");
-            db.inventory.push({ name, qty, cost, timestamp: getNow() });
+            db.inventory.push(Object.assign({ name, qty, cost, timestamp: getNow() }, stockImg ? { img: stockImg } : {}));
+            stockImgClear();
+            invPost({ item: name, type: 'IN', qty, cost, ref: 'STOCK ENTRY' });
             document.getElementById('i-name').value = '';
             document.getElementById('i-qty').value = '';
             document.getElementById('i-cost').value = '';
@@ -3322,6 +3417,7 @@ global.FOS_QR={
                     if(p.qty < partQty) return alert(`Insufficient stock for ${p.name}. Only ${p.qty} available.`);
                     p.qty -= partQty;
                     partName = p.name;
+                    if (partQty) invPost({ item: p.name, type: 'OUT', qty: -partQty, cost: p.cost, unitId, ref: 'JOB ORDER' });
                     db.finance.push({ enteredBy: activeUser ? activeUser.name : 'unknown',
                         date: getNow(),
                         unitId: unitId,
@@ -3509,7 +3605,7 @@ global.FOS_QR={
             const item = db[dept][idx];
             let fieldsHtml = '';
             for(let key in item) {
-                if (item[key] !== null && typeof item[key] === 'object') continue;   // line items / lists are not editable as plain text
+                if (key === 'img' || (item[key] !== null && typeof item[key] === 'object')) continue;   // line items / lists are not editable as plain text
                 const ro = key === 'tid';
                 fieldsHtml += `<div><label class="text-[10px] font-black uppercase text-slate-400 block mb-1">${key}${ro ? ' (read-only)' : ''}</label><input type="text" ${ro ? 'readonly' : `id="edit-val-${key}"`} value="${esc(item[key])}" class="w-full p-3 rounded-xl ${ro ? 'bg-slate-100 text-slate-500' : 'bg-slate-50'} font-bold text-xs"></div>`;
             }
@@ -3521,14 +3617,16 @@ global.FOS_QR={
             const { dept, idx } = currentEdit;
             const item = db[dept][idx];
             const before = { desc: item.desc, amount: item.amount };
+            const beforeQty = item.qty;
             for(let key in item) {
                 const el = document.getElementById(`edit-val-${key}`);
                 if(el) {
                     let val = el.value;
-                    item[key] = (key === 'qty' || key === 'cost' || key === 'rate' || key === 'amount' || key === 'partQty') ? parseFloat(val) || 0 : val;
+                    item[key] = (key === 'qty' || key === 'cost' || key === 'rate' || key === 'amount' || key === 'partQty' || key === 'price') ? parseFloat(val) || 0 : val;
                 }
             }
             if (dept === 'finance' && Array.isArray(item.items) && (item.desc !== before.desc || item.amount !== before.amount)) delete item.items;   // description/amount changed by hand: ticket falls back to the edited text
+            if (dept === 'inventory' && item.qty !== beforeQty) invPost({ item: item.name, type: 'ADJ', qty: item.qty - beforeQty, cost: item.cost, ref: 'MANUAL EDIT' });
             closeModal('edit');
             refresh();
         }
@@ -3740,7 +3838,7 @@ global.FOS_QR={
                     if (a.length > 3 && Array.isArray(a[8])) {
                         const num = v => Math.max(0, +v || 0);
                         out.data = { dateIso: String(a[2] || ''), unitId: String(a[3] || ''), cat: String(a[4] || '').slice(0, 60), ref: String(a[5] || '').slice(0, 120), remarks: String(a[6] || '').slice(0, 500), by: String(a[7] || '').slice(0, 60),
-                            items: a[8].slice(0, 50).map(r => ({ desc: String(r[0] || '').slice(0, 200), qty: num(r[1]), price: num(r[2]) })).filter(r => r.desc || r.qty * r.price > 0) };
+                            items: a[8].slice(0, 50).map(r => ({ desc: String(r[0] || '').slice(0, 200), qty: num(r[1]), price: (+r[2] || 0) })).filter(r => r.desc || r.qty * r.price > 0) };
                     }
                     return out;
                 } catch (e) { return null; }
@@ -3990,9 +4088,9 @@ global.FOS_QR={
         }
 
         // ================= GOOGLE SHEET SYNC (two-way) =================
-        const SYNC_SCRIPT = "/**\n * ULLSWATER FLEET OS  -  Google Sheet backend (two-way sync)      Script v1\n *\n * SETUP (once)\n *  1. Open your Google Sheet > Extensions > Apps Script. Delete everything, paste this file, Save.\n *  2. Change API_KEY below to your own secret word (the app will ask for the same word).\n *  3. Choose function  setupSync  > Run > Review permissions > Allow.   (creates the tabs + live-change trigger)\n *  4. Deploy > New deployment > type: Web app\n *        Execute as: Me          Who has access: Anyone\n *     Copy the Web app URL (ends with /exec).\n *  5. In the Fleet app click the \"Sheet\" button (top bar), paste the URL + the same API key, press Save & Connect.\n *\n *  After ANY later change to this script: Deploy > Manage deployments > pencil icon > Version: New version > Deploy.\n *\n * HOW IT WORKS\n *  - One tab per data set (Fleet, Inventory, Maintenance, Finance, Staff, PurchaseOrders, SOA_Ledger, Users, Settings).\n *    Row 1 = field names, each following row = one record. You may edit, add or delete rows by hand in the sheet:\n *    the app picks the change up within a few seconds. Do not rename the header row.\n *  - Every change (from the app OR typed in the sheet) bumps a revision number; the app polls that number.\n */\n\nconst API_KEY = 'CHANGE-THIS-KEY';          // <<< CONFIGURE: any secret word, must match the app\n\nconst VERSION = 1;\nconst CELL = 45000;                          // Google Sheets cell limit is 50,000 characters\nconst TABS = {\n  fleet: 'Fleet', inventory: 'Inventory', maint: 'Maintenance', finance: 'Finance', staff: 'Staff',\n  po: 'PurchaseOrders', soaLedger: 'SOA_Ledger', users: 'Users', settings: 'Settings'\n};\nconst HEAD = {                                // default columns, so you can also type new rows by hand\n  fleet: ['id', 'name', 'timestamp'],\n  inventory: ['name', 'qty', 'cost', 'timestamp'],\n  maint: ['unitId', 'jobs', 'partName', 'partQty', 'date'],\n  finance: ['date', 'unitId', 'type', 'desc', 'amount'],\n  staff: ['name', 'dept', 'role', 'unitId', 'rate', 'notes', 'timestamp'],\n  po: ['date', 'vendor', 'item', 'amount', 'unitId', 'notes'],\n  soaLedger: ['id', 'seq', 'ref', 'generated', 'user', 'units', 'from', 'to', 'periodText', 'rev', 'exp', 'net', 'finalBal', 'adj', 'css', 'html'],\n  users: ['name', 'pass', 'role'],\n  settings: ['Key', 'Value']\n};\n\n/* ---------- helpers ---------- */\nfunction json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction rev_() { return PropertiesService.getScriptProperties().getProperty('rev') || '0'; }\nfunction bump_() { const r = Date.now() + '-' + Math.floor(Math.random() * 1000); PropertiesService.getScriptProperties().setProperty('rev', r); return r; }\nfunction tab_(name) { const ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName(name) || ss.insertSheet(name); }\n\n// record -> flat row (objects/arrays become JSON text, very long text is split over several columns \"name~2\", \"name~3\"...)\nfunction ser_(rec) {\n  const row = {};\n  Object.keys(rec).forEach(function (k) {\n    let v = rec[k];\n    if (v === null || v === undefined) v = '';\n    if (typeof v === 'object') v = '~J~' + JSON.stringify(v);\n    if (typeof v === 'string' && v.length > CELL) {\n      for (let i = 0, n = 1; i < v.length; i += CELL, n++) row[n === 1 ? k : k + '~' + n] = v.substr(i, CELL);\n    } else row[k] = v;\n  });\n  return row;\n}\n\n// flat row -> record (reverse of ser_)\nfunction de_(headers, row) {\n  const tz = Session.getScriptTimeZone(), o = {}, parts = {};\n  headers.forEach(function (h, c) {\n    let v = row[c];\n    if (v instanceof Date) v = Utilities.formatDate(v, tz, 'MM/dd/yyyy, hh:mm:ss a');   // same look as the app's timestamps\n    const m = /^(.*)~(\\d+)$/.exec(h);\n    if (m) { (parts[m[1]] = parts[m[1]] || {})[m[2]] = v; return; }\n    if (h) o[h] = v;\n  });\n  Object.keys(parts).forEach(function (b) {\n    let s = o[b] === undefined ? '' : String(o[b]);\n    Object.keys(parts[b]).sort(function (x, y) { return x - y; }).forEach(function (n) { s += parts[b][n]; });\n    o[b] = s;\n  });\n  Object.keys(o).forEach(function (k) {\n    if (typeof o[k] === 'string' && o[k].indexOf('~J~') === 0) { try { o[k] = JSON.parse(o[k].slice(3)); } catch (e) {} }\n  });\n  return o;\n}\n\nfunction writeTab_(key, recs) {\n  const sh = tab_(TABS[key]), rows = recs.map(ser_), headers = (HEAD[key] || []).slice();\n  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (headers.indexOf(k) < 0) headers.push(k); }); });\n  sh.clearContents();\n  if (!headers.length) return;\n  const n = rows.length;\n  if (n) headers.forEach(function (h, c) {       // text columns stay text (keeps \"01/01/2026, 08:00:00 AM\" from turning into a date)\n    const isText = rows.some(function (r) { return typeof r[h] === 'string' && r[h] !== '' && isNaN(Number(r[h])); });\n    sh.getRange(2, c + 1, n, 1).setNumberFormat(isText ? '@' : 'General');\n  });\n  const vals = [headers].concat(rows.map(function (r) { return headers.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));\n  sh.getRange(1, 1, vals.length, headers.length).setValues(vals);\n  sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n  sh.setFrozenRows(1);\n}\n\nfunction readTab_(name) {\n  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);\n  if (!sh) return null;\n  const lr = sh.getLastRow(), lc = sh.getLastColumn();\n  if (lr < 1 || lc < 1) return [];\n  const v = sh.getRange(1, 1, lr, lc).getValues(), hd = v[0].map(String), out = [];\n  for (let r = 1; r < v.length; r++) {\n    if (v[r].every(function (c) { return c === '' || c === null; })) continue;\n    out.push(de_(hd, v[r]));\n  }\n  return out;\n}\n\nfunction readAll_() {\n  const data = {}; let hasData = false;\n  Object.keys(TABS).forEach(function (k) {\n    const recs = readTab_(TABS[k]);\n    if (recs === null) return;\n    if (recs.length) hasData = true;\n    if (k === 'settings') { const s = {}; recs.forEach(function (r) { if (r.Key) s[r.Key] = r.Value; }); data[k] = s; }\n    else data[k] = recs;\n  });\n  return { data: data, hasData: hasData };\n}\n\n/* ---------- web app ---------- */\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  const init = PropertiesService.getScriptProperties().getProperty('init') === '1';\n  if (p.action === 'ping') return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init });   // tiny + fast: the app asks every few seconds\n  if (p.action === 'pull') {\n    if (String(p.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n    const all = readAll_();\n    return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init || all.hasData, data: all.data });\n  }\n  return json_({ ok: true, version: VERSION, message: 'Fleet sync script is running. Use the app to connect.' });\n}\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }\n  if (String(d.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n  if (d.action !== 'push' || !d.data) return json_({ ok: false, error: 'Unknown action' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(30000);\n  try {\n    const props = PropertiesService.getScriptProperties(), cur = rev_();\n    if (props.getProperty('init') === '1' && !d.force && d.baseRev !== cur) {       // someone changed the sheet / another device pushed first\n      return json_({ ok: false, conflict: true, rev: cur, data: readAll_().data });\n    }\n    Object.keys(TABS).forEach(function (k) {\n      const v = d.data[k];\n      if (v === undefined || v === null) return;\n      if (k === 'settings') writeTab_(k, Object.keys(v).map(function (s) { return { Key: s, Value: v[s] }; }));\n      else if (Array.isArray(v)) writeTab_(k, v);\n    });\n    props.setProperty('init', '1');\n    const r = bump_();\n    SpreadsheetApp.flush();\n    return json_({ ok: true, rev: r });\n  } finally { lock.releaseLock(); }\n}\n\n/* ---------- live detection of hand edits in the sheet ---------- */\nfunction setupSync() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  Object.keys(TABS).forEach(function (k) {\n    const sh = tab_(TABS[k]);\n    if (sh.getLastRow() === 0 && HEAD[k]) {\n      sh.getRange(1, 1, 1, HEAD[k].length).setValues([HEAD[k]]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n      sh.setFrozenRows(1);\n    }\n  });\n  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onSheetChange') ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger('onSheetChange').forSpreadsheet(ss).onChange().create();\n  bump_();\n  Logger.log('Setup complete. Now: Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).');\n}\nfunction onEdit(e) {                       // typing / pasting in the sheet\n  try { if (e.range.getSheet().getName().charAt(0) !== '_') bump_(); } catch (x) {}\n}\nfunction onSheetChange(e) {                // inserting / deleting rows or columns\n  try { bump_(); } catch (x) {}\n}\n";
+        const SYNC_SCRIPT = "/**\n * ULLSWATER FLEET OS  -  Google Sheet backend (two-way sync)      Script v1\n *\n * SETUP (once)\n *  1. Open your Google Sheet > Extensions > Apps Script. Delete everything, paste this file, Save.\n *  2. Change API_KEY below to your own secret word (the app will ask for the same word).\n *  3. Choose function  setupSync  > Run > Review permissions > Allow.   (creates the tabs + live-change trigger)\n *  4. Deploy > New deployment > type: Web app\n *        Execute as: Me          Who has access: Anyone\n *     Copy the Web app URL (ends with /exec).\n *  5. In the Fleet app click the \"Sheet\" button (top bar), paste the URL + the same API key, press Save & Connect.\n *\n *  After ANY later change to this script: Deploy > Manage deployments > pencil icon > Version: New version > Deploy.\n *\n * HOW IT WORKS\n *  - One tab per data set (Fleet, Inventory, Maintenance, Finance, Staff, PurchaseOrders, SOA_Ledger, Users, Settings).\n *    Row 1 = field names, each following row = one record. You may edit, add or delete rows by hand in the sheet:\n *    the app picks the change up within a few seconds. Do not rename the header row.\n *  - Every change (from the app OR typed in the sheet) bumps a revision number; the app polls that number.\n */\n\nconst API_KEY = 'CHANGE-THIS-KEY';          // <<< CONFIGURE: any secret word, must match the app\n\nconst VERSION = 1;\nconst CELL = 45000;                          // Google Sheets cell limit is 50,000 characters\nconst TABS = {\n  fleet: 'Fleet', inventory: 'Inventory', maint: 'Maintenance', finance: 'Finance', staff: 'Staff',\n  po: 'PurchaseOrders', pos: 'POS_Sales', invLedger: 'InventoryLedger', soaLedger: 'SOA_Ledger', users: 'Users', settings: 'Settings'\n};\nconst HEAD = {                                // default columns, so you can also type new rows by hand\n  fleet: ['id', 'name', 'timestamp'],\n  inventory: ['name', 'qty', 'cost', 'timestamp'],\n  maint: ['unitId', 'jobs', 'partName', 'partQty', 'date'],\n  finance: ['date', 'unitId', 'type', 'desc', 'amount'],\n  staff: ['name', 'dept', 'role', 'unitId', 'rate', 'notes', 'timestamp'],\n  po: ['date', 'vendor', 'item', 'amount', 'unitId', 'notes'],\n  soaLedger: ['id', 'seq', 'ref', 'generated', 'user', 'units', 'from', 'to', 'periodText', 'rev', 'exp', 'net', 'finalBal', 'adj', 'css', 'html'],\n  users: ['name', 'pass', 'role'],\n  settings: ['Key', 'Value']\n};\n\n/* ---------- helpers ---------- */\nfunction json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction rev_() { return PropertiesService.getScriptProperties().getProperty('rev') || '0'; }\nfunction bump_() { const r = Date.now() + '-' + Math.floor(Math.random() * 1000); PropertiesService.getScriptProperties().setProperty('rev', r); return r; }\nfunction tab_(name) { const ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName(name) || ss.insertSheet(name); }\n\n// record -> flat row (objects/arrays become JSON text, very long text is split over several columns \"name~2\", \"name~3\"...)\nfunction ser_(rec) {\n  const row = {};\n  Object.keys(rec).forEach(function (k) {\n    let v = rec[k];\n    if (v === null || v === undefined) v = '';\n    if (typeof v === 'object') v = '~J~' + JSON.stringify(v);\n    if (typeof v === 'string' && v.length > CELL) {\n      for (let i = 0, n = 1; i < v.length; i += CELL, n++) row[n === 1 ? k : k + '~' + n] = v.substr(i, CELL);\n    } else row[k] = v;\n  });\n  return row;\n}\n\n// flat row -> record (reverse of ser_)\nfunction de_(headers, row) {\n  const tz = Session.getScriptTimeZone(), o = {}, parts = {};\n  headers.forEach(function (h, c) {\n    let v = row[c];\n    if (v instanceof Date) v = Utilities.formatDate(v, tz, 'MM/dd/yyyy, hh:mm:ss a');   // same look as the app's timestamps\n    const m = /^(.*)~(\\d+)$/.exec(h);\n    if (m) { (parts[m[1]] = parts[m[1]] || {})[m[2]] = v; return; }\n    if (h) o[h] = v;\n  });\n  Object.keys(parts).forEach(function (b) {\n    let s = o[b] === undefined ? '' : String(o[b]);\n    Object.keys(parts[b]).sort(function (x, y) { return x - y; }).forEach(function (n) { s += parts[b][n]; });\n    o[b] = s;\n  });\n  Object.keys(o).forEach(function (k) {\n    if (typeof o[k] === 'string' && o[k].indexOf('~J~') === 0) { try { o[k] = JSON.parse(o[k].slice(3)); } catch (e) {} }\n  });\n  return o;\n}\n\nfunction writeTab_(key, recs) {\n  const sh = tab_(TABS[key]), rows = recs.map(ser_), headers = (HEAD[key] || []).slice();\n  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (headers.indexOf(k) < 0) headers.push(k); }); });\n  sh.clearContents();\n  if (!headers.length) return;\n  const n = rows.length;\n  if (n) headers.forEach(function (h, c) {       // text columns stay text (keeps \"01/01/2026, 08:00:00 AM\" from turning into a date)\n    const isText = rows.some(function (r) { return typeof r[h] === 'string' && r[h] !== '' && isNaN(Number(r[h])); });\n    sh.getRange(2, c + 1, n, 1).setNumberFormat(isText ? '@' : 'General');\n  });\n  const vals = [headers].concat(rows.map(function (r) { return headers.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));\n  sh.getRange(1, 1, vals.length, headers.length).setValues(vals);\n  sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n  sh.setFrozenRows(1);\n}\n\nfunction readTab_(name) {\n  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);\n  if (!sh) return null;\n  const lr = sh.getLastRow(), lc = sh.getLastColumn();\n  if (lr < 1 || lc < 1) return [];\n  const v = sh.getRange(1, 1, lr, lc).getValues(), hd = v[0].map(String), out = [];\n  for (let r = 1; r < v.length; r++) {\n    if (v[r].every(function (c) { return c === '' || c === null; })) continue;\n    out.push(de_(hd, v[r]));\n  }\n  return out;\n}\n\nfunction readAll_() {\n  const data = {}; let hasData = false;\n  Object.keys(TABS).forEach(function (k) {\n    const recs = readTab_(TABS[k]);\n    if (recs === null) return;\n    if (recs.length) hasData = true;\n    if (k === 'settings') { const s = {}; recs.forEach(function (r) { if (r.Key) s[r.Key] = r.Value; }); data[k] = s; }\n    else data[k] = recs;\n  });\n  return { data: data, hasData: hasData };\n}\n\n/* ---------- web app ---------- */\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  const init = PropertiesService.getScriptProperties().getProperty('init') === '1';\n  if (p.action === 'ping') return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init });   // tiny + fast: the app asks every few seconds\n  if (p.action === 'pull') {\n    if (String(p.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n    const all = readAll_();\n    return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init || all.hasData, data: all.data });\n  }\n  return json_({ ok: true, version: VERSION, message: 'Fleet sync script is running. Use the app to connect.' });\n}\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }\n  if (String(d.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n  if (d.action !== 'push' || !d.data) return json_({ ok: false, error: 'Unknown action' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(30000);\n  try {\n    const props = PropertiesService.getScriptProperties(), cur = rev_();\n    if (props.getProperty('init') === '1' && !d.force && d.baseRev !== cur) {       // someone changed the sheet / another device pushed first\n      return json_({ ok: false, conflict: true, rev: cur, data: readAll_().data });\n    }\n    Object.keys(TABS).forEach(function (k) {\n      const v = d.data[k];\n      if (v === undefined || v === null) return;\n      if (k === 'settings') writeTab_(k, Object.keys(v).map(function (s) { return { Key: s, Value: v[s] }; }));\n      else if (Array.isArray(v)) writeTab_(k, v);\n    });\n    props.setProperty('init', '1');\n    const r = bump_();\n    SpreadsheetApp.flush();\n    return json_({ ok: true, rev: r });\n  } finally { lock.releaseLock(); }\n}\n\n/* ---------- live detection of hand edits in the sheet ---------- */\nfunction setupSync() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  Object.keys(TABS).forEach(function (k) {\n    const sh = tab_(TABS[k]);\n    if (sh.getLastRow() === 0 && HEAD[k]) {\n      sh.getRange(1, 1, 1, HEAD[k].length).setValues([HEAD[k]]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n      sh.setFrozenRows(1);\n    }\n  });\n  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onSheetChange') ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger('onSheetChange').forSpreadsheet(ss).onChange().create();\n  bump_();\n  Logger.log('Setup complete. Now: Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).');\n}\nfunction onEdit(e) {                       // typing / pasting in the sheet\n  try { if (e.range.getSheet().getName().charAt(0) !== '_') bump_(); } catch (x) {}\n}\nfunction onSheetChange(e) {                // inserting / deleting rows or columns\n  try { bump_(); } catch (x) {}\n}\n";
         const SYNC_CFG_KEY = 'ULLSWATER_SYNC_CFG', SYNC_BASE_KEY = 'ULLSWATER_SYNC_BASE';
-        const SYNC_COLLS = ['fleet', 'inventory', 'maint', 'finance', 'staff', 'po'];
+        const SYNC_COLLS = ['fleet', 'inventory', 'maint', 'finance', 'staff', 'po', 'pos', 'invLedger'];
         let syncCfg = (() => { try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || {}; } catch (e) { return {}; } })();
         let syncBase = (() => { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY)); } catch (e) { return null; } })();
         let syncBusy = false, syncApplying = false, syncPushTimer = null, syncState_ = 'off', syncMsg = '', syncLast = '';
@@ -4236,5 +4334,349 @@ global.FOS_QR={
             // Leave login overlay visible until authentication
         };
     </script>
+<script>
+/* ===== PIVOT STATEMENT + POS + ITEM INVENTORY LEDGER ===== */
+const $id = x => document.getElementById(x);
+const canEditNow = () => activeUser && (activeUser.role === 'admin' || activeUser.role === 'editor');
+const cmpNat = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+
+// ---------- inventory ledger store ----------
+function ensureNewColls() {
+    if (!Array.isArray(db.pos)) db.pos = [];
+    if (!Array.isArray(db.invLedger)) db.invLedger = [];
+    if (!db.invLedger.length && (db.inventory || []).length) {   // one-time opening balances for stock that already exists
+        db.inventory.forEach(i => db.invLedger.push({ date: i.timestamp || getNow(), item: i.name, type: 'OPEN', qty: +i.qty || 0, cost: +i.cost || 0, unitId: '', ref: 'OPENING BALANCE', by: '' }));
+    }
+}
+function invPost(o) {
+    if (!Array.isArray(db.invLedger)) db.invLedger = [];
+    db.invLedger.push(Object.assign({ date: getNow(), unitId: '', ref: '', cost: 0, by: activeUser ? activeUser.name : '' }, o));
+}
+function ilRows() {
+    const all = (db.invLedger || []).map((e, n) => ({ e, n, t: parseTxDate(e.date) })).sort((a, b) => a.t - b.t || a.n - b.n);
+    const bal = {};
+    return all.map(x => { const k = x.e.item; bal[k] = (bal[k] || 0) + (+x.e.qty || 0); return Object.assign({}, x.e, { bal: bal[k] }); });
+}
+function ilFiltered() {
+    const it = $id('il-item').value, ty = $id('il-type').value, q = ($id('il-search').value || '').toLowerCase().trim();
+    return ilRows().filter(r => (!it || r.item === it) && (!ty || r.type === ty) && (!q || [r.item, r.ref, r.unitId, r.by].join(' ').toLowerCase().includes(q))).reverse();
+}
+function renderIL() {
+    if (!$id('list-il')) return;
+    const sel = $id('il-item'), cur = sel.value;
+    const names = [...new Set((db.invLedger || []).map(e => e.item))].sort(cmpNat);
+    sel.innerHTML = '<option value="">All items</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.value = names.includes(cur) ? cur : '';
+    const rows = ilFiltered();
+    const tin = rows.filter(r => r.qty > 0).reduce((a, r) => a + r.qty, 0), tout = rows.filter(r => r.qty < 0).reduce((a, r) => a - r.qty, 0);
+    $id('il-sum').innerText = `${rows.length} movements · In ${fmtQty(tin)} · Out ${fmtQty(tout)}` + (sel.value && rows.length ? ` · Balance ${fmtQty(rows[0].bal)}` : '');
+    const badge = { IN: 'bg-green-100 text-green-700', OUT: 'bg-red-100 text-red-700', ADJ: 'bg-amber-100 text-amber-700', OPEN: 'bg-slate-100 text-slate-600', VOID: 'bg-purple-100 text-purple-700' };
+    $id('list-il').innerHTML = rows.map(r => `<tr><td class="p-4 font-mono text-[10px] text-slate-400 whitespace-nowrap">${esc(r.date)}</td><td class="p-4 uppercase">${esc(r.item)}</td><td class="p-4"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${badge[r.type] || ''}">${esc(r.type)}</span></td><td class="p-4 font-mono text-slate-600">${esc(r.ref) || '--'}</td><td class="p-4 text-blue-600 uppercase">${esc(r.unitId) || '--'}</td><td class="p-4 text-right text-green-600">${r.qty > 0 ? fmtQty(r.qty) : ''}</td><td class="p-4 text-right text-red-600">${r.qty < 0 ? fmtQty(-r.qty) : ''}</td><td class="p-4 text-right font-black">${fmtQty(r.bal)}</td><td class="p-4 text-right text-slate-500">${r.cost ? php(Math.abs(r.qty) * r.cost) : '--'}</td><td class="p-4 uppercase text-slate-500">${esc(r.by) || '--'}</td></tr>`).join('') || '<tr><td colspan="10" class="p-8 text-center text-slate-300 italic">No stock movements yet.</td></tr>';
+}
+function dl(name, text, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime || 'text/csv' })); a.download = name; a.click(); }
+const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+function ilCsv() {
+    const rows = ilFiltered().reverse();
+    dl('item_inventory_ledger.csv', ['Date,Item,Type,Reference,Unit,Qty,Balance,Unit Cost,By'].concat(rows.map(r => [r.date, r.item, r.type, r.ref, r.unitId, r.qty, r.bal, r.cost, r.by].map(csvCell).join(','))).join('\n'));
+}
+function fosDoc(title, sub, body) {
+    const w = window.open('', '_blank'); if (!w) return alert('Pop-up blocked. Please allow pop-ups to print.');
+    w.document.write(`<html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{margin:0;font-size:20px}h2{margin:2px 0 0;font-size:12px;color:#2563eb;text-transform:uppercase;letter-spacing:1px}p{font-size:10px;color:#64748b;margin:3px 0}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:10px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left}th{background:#0f172a;color:#fff;text-transform:uppercase;font-size:9px}.r{text-align:right}tfoot td,.tot{font-weight:bold;background:#f1f5f9}.g{color:#15803d}.n{color:#b91c1c}</style></head><body><h1>ULLSWATER CORPORATION</h1><h2>${esc(title)}</h2><p>${sub}</p><p>Generated ${esc(getNow())} by ${esc(activeUser ? activeUser.name : '')}</p>${body}</body></html>`);
+    w.document.close(); setTimeout(() => { w.print(); }, 400);
+}
+function ilPrint() { fosDoc('Item Inventory Ledger', esc($id('il-sum').innerText), $id('il-table').outerHTML.replace(/class="[^"]*"/g, m => m.includes('text-right') ? 'class="r"' : '')); }
+
+// ---------- inventory photos ----------
+let stockImg = '', invPhotoIdx = null;
+function imgToDataUrl(file, cb, max) {
+    max = max || 240;
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+        const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.72));
+    }; im.onerror = () => alert('That file could not be read as an image.'); im.src = fr.result; };
+    fr.readAsDataURL(file);
+}
+function stockImgPick(inp) { const f = inp.files[0]; if (!f) return stockImgClear(); imgToDataUrl(f, d => { stockImg = d; const pv = $id('i-img-prev'); pv.src = d; pv.classList.remove('hidden'); }); }
+function stockImgClear() { stockImg = ''; const i = $id('i-img'), pv = $id('i-img-prev'); if (i) i.value = ''; if (pv) { pv.src = ''; pv.classList.add('hidden'); } }
+function invPhotoFor(i) { invPhotoIdx = i; const inp = $id('inv-photo-input'); inp.value = ''; inp.click(); }
+function invPhotoSet(inp) { const f = inp.files[0]; if (!f || invPhotoIdx == null || !db.inventory[invPhotoIdx]) return; const i = invPhotoIdx; imgToDataUrl(f, d => { db.inventory[i].img = d; refresh(); }); }
+
+// ---------- POS (hybrid: tap pictures or search, cart on the right) ----------
+let posCart = [];
+function posNo(date) {
+    const p = txDateParts(date) || txDateParts(getNow()), used = new Set((db.pos || []).map(x => x.no)), al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let t; do { t = 'POS-' + p.y.slice(2) + p.mo + p.d + '-' + Array.from({ length: 4 }, () => al[Math.floor(Math.random() * al.length)]).join(''); } while (used.has(t));
+    return t;
+}
+function posOpen() {
+    ensureNewColls(); posCart = [];
+    $id('pos-date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    ['pos-cust', 'pos-ref', 'pos-remarks', 'pos-disc', 'pos-tender', 'pos-search'].forEach(x => $id(x).value = '');
+    $id('pos-pay').value = 'Cash';
+    posRenderTiles(); posRenderCart(); openModal('pos');
+}
+const posPrice = it => it.price || it.cost;
+function posRenderTiles() {
+    const q = ($id('pos-search').value || '').toLowerCase().trim();
+    const html = db.inventory.map((it, n) => ({ it, n })).filter(x => !q || x.it.name.toLowerCase().includes(q)).map(({ it, n }) => {
+        const inCart = (posCart.find(c => c.idx === n) || {}).qty || 0, left = it.qty - inCart, out = left <= 0;
+        return `<button type="button" ${out ? 'disabled' : ''} onclick="posAdd(${n})" class="relative text-left rounded-2xl border bg-white overflow-hidden shadow-sm transition ${out ? 'opacity-40' : 'hover:border-teal-500 hover:shadow-md active:scale-95'}"><div class="aspect-square bg-slate-100 flex items-center justify-center">${it.img ? `<img src="${it.img}" class="w-full h-full object-cover">` : `<span class="text-4xl font-black text-slate-300">${esc(it.name.charAt(0).toUpperCase())}</span>`}</div><div class="p-2"><p class="text-[11px] font-black uppercase leading-tight">${esc(it.name)}</p><p class="text-[10px] font-bold text-teal-700">${php(posPrice(it))}</p></div><span class="absolute top-1.5 right-1.5 text-[9px] font-black bg-slate-900/80 text-white px-1.5 py-0.5 rounded-full">${out ? 'Out' : fmtQty(left) + ' left'}</span>${inCart ? `<span class="absolute top-1.5 left-1.5 text-[11px] font-black bg-teal-600 text-white w-6 h-6 rounded-full flex items-center justify-center">${fmtQty(inCart)}</span>` : ''}</button>`;
+    }).join('');
+    $id('pos-tiles').innerHTML = html || '<p class="col-span-full p-8 text-center text-slate-300 italic text-sm">No items found. Register stock first in Parts &amp; Supply.</p>';
+}
+function posAdd(n) {
+    const it = db.inventory[n], c = posCart.find(x => x.idx === n);
+    if (c) { if (c.qty < it.qty) c.qty++; } else if (it.qty > 0) posCart.push({ idx: n, qty: 1, price: posPrice(it) });
+    posRenderCart(); posRenderTiles();
+}
+function posQty(i, d) { posSetQty(i, posCart[i].qty + d); }
+function posSetQty(i, v) {
+    const c = posCart[i], max = db.inventory[c.idx].qty; v = parseFloat(v) || 0;
+    if (v <= 0) posCart.splice(i, 1); else c.qty = Math.min(v, max);
+    posRenderCart(); posRenderTiles();
+}
+function posSetPrice(i, v) { posCart[i].price = parseFloat(v) || 0; posRenderCart(); }
+function posRenderCart() {
+    $id('pos-cart').innerHTML = posCart.map((c, i) => {
+        const it = db.inventory[c.idx];
+        return `<div class="bg-white rounded-xl p-2 flex items-center gap-2 border"><div class="w-10 h-10 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0 flex items-center justify-center">${it.img ? `<img src="${it.img}" class="w-full h-full object-cover">` : `<span class="font-black text-slate-300">${esc(it.name.charAt(0).toUpperCase())}</span>`}</div><div class="flex-1 min-w-0"><p class="text-[10px] font-black uppercase truncate">${esc(it.name)}</p><div class="flex items-center gap-1 mt-1"><span class="text-[10px] text-slate-400">₱</span><input type="number" value="${c.price}" onchange="posSetPrice(${i},this.value)" class="w-20 p-1 rounded bg-slate-50 text-[11px] font-bold"></div></div><div class="flex items-center gap-1"><button type="button" onclick="posQty(${i},-1)" class="w-7 h-7 rounded-lg bg-slate-100 font-black">−</button><input type="number" value="${c.qty}" onchange="posSetQty(${i},this.value)" class="w-12 p-1 text-center rounded bg-slate-50 text-xs font-black"><button type="button" onclick="posQty(${i},1)" class="w-7 h-7 rounded-lg bg-slate-100 font-black">+</button></div><span class="w-20 text-right text-[11px] font-black">${php(c.qty * c.price)}</span><button type="button" onclick="posSetQty(${i},0)" class="text-red-400 font-black px-1">✕</button></div>`;
+    }).join('') || '<p class="p-6 text-center text-slate-300 italic text-xs">Tap an item picture to add it.</p>';
+    posCalc();
+}
+function posTotals() {
+    const sub = posCart.reduce((a, c) => a + c.qty * c.price, 0), disc = Math.min(parseFloat($id('pos-disc').value) || 0, sub);
+    return { sub, disc, total: sub - disc };
+}
+function posCalc() {
+    const t = posTotals(), tend = parseFloat($id('pos-tender').value) || 0;
+    $id('pos-total').innerText = php(t.total);
+    $id('pos-change').innerText = tend ? (tend >= t.total ? 'Change ' + php(tend - t.total) : 'Short ' + php(t.total - tend)) : '';
+}
+function doPOS() {
+    const date = parseInputToLocaleString($id('pos-date').value), unitId = $id('pos-unit').value;
+    const lines = posCart.map(c => ({ sel: String(c.idx), qty: c.qty, price: c.price }));
+    if (!lines.length) return alert('Tap at least one item to sell.');
+    const need = {};
+    for (const l of lines) need[l.sel] = (need[l.sel] || 0) + l.qty;
+    for (const k in need) { const p = db.inventory[+k]; if (p.qty < need[k]) return alert(`Insufficient stock for ${p.name}. Only ${fmtQty(p.qty)} available.`); }
+    const t = posTotals(); if (t.total <= 0) return alert('Sale total must be above zero.');
+    const no = posNo(date), by = activeUser ? activeUser.name : 'unknown', cust = $id('pos-cust').value.trim() || 'Walk-in', pay = $id('pos-pay').value, ref = $id('pos-ref').value.trim(), remarks = $id('pos-remarks').value.trim();
+    const items = [];
+    lines.forEach(l => {
+        const p = db.inventory[+l.sel]; p.qty -= l.qty; p.price = l.price;
+        invPost({ date, item: p.name, type: 'OUT', qty: -l.qty, cost: p.cost, unitId, ref: no });
+        items.push({ desc: p.name, qty: l.qty, price: l.price, amount: l.qty * l.price, cogs: l.qty * p.cost });
+    });
+    const finItems = items.map(i => ({ desc: i.desc, qty: i.qty, price: i.price, amount: i.amount }));
+    if (t.disc) finItems.push({ desc: 'Discount', qty: 1, price: -t.disc, amount: -t.disc });
+    const tendered = parseFloat($id('pos-tender').value) || 0;
+    db.pos.push({ no, date, unitId, customer: cust, payment: pay, ref, remarks, lines: items, subtotal: t.sub, discount: t.disc, amount: t.total, tendered, enteredBy: by });
+    db.finance.push({ date, unitId, type: 'REVENUE', cat: 'POS', desc: composeDesc(finItems, 'POS'), amount: t.total, items: finItems, ref: no, remarks: [ref, remarks].filter(Boolean).join(' · '), party: cust, payment: pay, pos: no, enteredBy: by, tid: genTid('INC', date) });
+    closeModal('pos'); refresh(); switchTab('pos');
+    if (window.fosToast) fosToast(`Sale <b>${esc(no)}</b> completed · ${php(t.total)}`);
+    posView(no);
+}
+function posVoid(no) {
+    const x = (db.pos || []).find(p => p.no === no); if (!x) return;
+    if (!confirm(`Void ${no}? Stock is returned and its income entry is removed.`)) return;
+    x.lines.forEach(l => {
+        let p = db.inventory.find(i => i.name === l.desc);
+        if (!p) { p = { name: l.desc, qty: 0, cost: l.cogs / l.qty, timestamp: getNow() }; db.inventory.push(p); }
+        p.qty += l.qty; invPost({ item: l.desc, type: 'VOID', qty: l.qty, cost: p.cost, unitId: x.unitId, ref: 'VOID ' + no });
+    });
+    db.finance = db.finance.filter(e => e.pos !== no);
+    db.pos = db.pos.filter(p => p.no !== no);
+    refresh();
+}
+function renderPOS() {
+    const body = $id('list-pos'); if (!body) return;
+    const ed = canEditNow(), td = txDateParts(getNow());
+    const today = db.pos.filter(s => { const q = txDateParts(s.date); return q && td && q.y === td.y && q.mo === td.mo && q.d === td.d; });
+    $id('pos-today').innerText = `Today: ${today.length} sale${today.length === 1 ? '' : 's'} · ${php(today.reduce((a, s) => a + s.amount, 0))}`;
+    body.innerHTML = [...db.pos].reverse().map(p => `<tr><td class="p-4"><span class="block font-black font-mono">${esc(p.no)}</span><span class="text-[9px] text-slate-400">${esc(p.date)}</span></td><td class="p-4 uppercase">${esc(p.customer)}</td><td class="p-4"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-teal-100 text-teal-700">${esc(p.payment)}</span></td><td class="p-4 text-blue-600 uppercase italic">${esc(p.unitId) || '--'}</td><td class="p-4 text-slate-500 min-w-[220px]">${p.lines.map(l => `${fmtQty(l.qty)}× ${esc(l.desc)}`).join('<br>')}</td><td class="p-4 text-right font-black text-green-600">${php(p.amount)}</td><td class="p-4 text-center no-print space-x-2 whitespace-nowrap"><button onclick="posView('${esc(p.no)}')" class="text-slate-600 hover:text-blue-600" title="View receipt &amp; QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printPOS('${esc(p.no)}')" class="text-slate-600 hover:text-blue-600" title="Print 80mm receipt"><i data-lucide="printer" class="w-4 h-4"></i></button><button onclick="printPOS('${esc(p.no)}','a4')" class="text-slate-600 hover:text-blue-600" title="Print A4 receipt"><i data-lucide="file-text" class="w-4 h-4"></i></button>${ed ? `<button onclick="posVoid('${esc(p.no)}')" class="text-red-400" title="Void sale"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">No POS sales yet.</td></tr>';
+}
+function posVm(no) {
+    const p = (db.pos || []).find(x => x.no === no); if (!p) return null;
+    const fi = db.finance.findIndex(e => e.pos === no);
+    return { p, fi, e: fi >= 0 ? db.finance[fi] : null };
+}
+function posQr(v, mm) {
+    if (!v.e) return '';
+    const svg = qrSvg(tktPayload(vmFromEntry(v.e, v.fi)));
+    return svg ? `<div style="width:${mm}mm;height:${mm}mm;margin:0 auto;">${svg}</div>` : '';
+}
+// 80mm thermal receipt, same look and QR as the ledger tickets (scan it to pull up / import the ledger entry)
+function posReceiptHtml(no) {
+    const v = posVm(no); if (!v) return '';
+    const p = v.p, tid = v.e ? v.e.tid : '';
+    const meta = (l, x) => x ? `<tr><td style="padding:1px 8px 1px 0;font-weight:bold;white-space:nowrap;vertical-align:top;">${l}</td><td style="padding:1px 0;word-break:break-word;">${esc(x)}</td></tr>` : '';
+    const row = (l, x, b, big) => `<tr><td style="padding:2px 0;${b ? 'font-weight:bold;' : ''}${big ? 'font-size:14px;' : ''}">${l}</td><td style="padding:2px 0;text-align:right;white-space:nowrap;${b ? 'font-weight:bold;' : ''}${big ? 'font-size:14px;' : ''}">${x}</td></tr>`;
+    const lines = p.lines.map(l => `<tr><td colspan="2" style="padding:6px 0 0;font-weight:bold;word-break:break-word;text-transform:uppercase;">${esc(l.desc)}</td></tr>
+        <tr><td style="padding:0 0 4px 12px;color:#333;">${fmtQty(l.qty)} x ${php(l.price)}</td><td style="padding:0 0 4px;text-align:right;font-weight:bold;white-space:nowrap;">${php(l.amount)}</td></tr>
+        <tr><td colspan="2" style="border-bottom:1px dotted #888;padding:0;height:0;"></td></tr>`).join('');
+    const nQty = p.lines.reduce((a, l) => a + l.qty, 0), change = p.tendered ? Math.max(0, p.tendered - p.amount) : 0;
+    return `<div class="receipt-print-only" style="font-family:'Courier New',Courier,monospace;color:#000;font-size:11px;line-height:1.35;">
+        <div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:8px;margin-bottom:8px;">
+            <h2 style="margin:0;font-size:18px;letter-spacing:1px;">ULLSWATER CORP</h2>
+            <p style="margin:2px 0 0;font-size:10px;">POINT OF SALE</p>
+            <p style="margin:4px 0 0;font-size:12px;font-weight:bold;letter-spacing:2px;">SALES RECEIPT</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            ${meta('RECEIPT NO.', p.no)}${meta('TICKET NO.', tid)}${meta('DATE', p.date)}${meta('CUSTOMER', p.customer)}${meta('PAYMENT', p.payment)}${meta('UNIT', p.unitId)}${meta('OR / INV', p.ref)}${meta('CASHIER', p.enteredBy)}
+        </table>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;border-top:1px solid #000;">
+            <tr><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #000;">ITEM</td><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;text-align:right;border-bottom:1px solid #000;">AMOUNT</td></tr>
+            ${lines}
+        </table>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;">
+            ${row(p.lines.length + ' ITEM' + (p.lines.length === 1 ? '' : 'S') + ' / ' + fmtQty(nQty) + ' PCS', '')}
+            ${p.discount ? row('SUBTOTAL', php(p.subtotal)) + row('DISCOUNT', '-' + php(p.discount)) : ''}
+            <tr><td colspan="2" style="border-top:2px solid #000;padding:0;height:0;"></td></tr>
+            ${row('TOTAL', php(p.amount), true, true)}
+            ${p.tendered ? row('CASH TENDERED', php(p.tendered)) + row('CHANGE', php(change), true) : ''}
+        </table>
+        ${p.remarks ? `<div style="margin-top:8px;font-size:10px;"><strong>REMARKS:</strong> <span style="white-space:pre-wrap;word-break:break-word;">${esc(p.remarks)}</span></div>` : ''}
+        <div style="margin-top:12px;text-align:center;font-size:11px;font-weight:bold;letter-spacing:1px;">THANK YOU FOR YOUR PURCHASE!</div>
+        <div style="margin-top:28px;border-top:1px solid #000;padding-top:4px;font-size:8px;text-align:center;">CUSTOMER SIGNATURE</div>
+        ${v.e ? tktQrBlock(tid, tktPayload(vmFromEntry(v.e, v.fi))) : ''}
+    </div>`;
+}
+// A4 sales invoice / receipt
+function posInvoiceA4(no) {
+    const v = posVm(no); if (!v) return '';
+    const p = v.p, tid = v.e ? v.e.tid : '';
+    const rows = p.lines.map((l, n) => `<tr><td class="c">${n + 1}</td><td>${esc(l.desc)}</td><td class="r">${fmtQty(l.qty)}</td><td class="r">${php(l.price)}</td><td class="r b">${php(l.amount)}</td></tr>`).join('');
+    const change = p.tendered ? Math.max(0, p.tendered - p.amount) : 0;
+    const tot = (l, x, cls) => `<tr class="${cls || ''}"><td>${l}</td><td class="r">${x}</td></tr>`;
+    return `<html><head><meta charset="UTF-8"><title>${esc(p.no)} - Sales Receipt</title><style>
+        @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0}
+        .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0f172a;padding-bottom:10px}
+        .co h1{margin:0;font-size:22px;letter-spacing:1px}.co p{margin:2px 0 0;color:#475569;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+        .doc{text-align:right}.doc h2{margin:0;font-size:18px;color:#0f766e;letter-spacing:2px}.doc p{margin:3px 0 0;font-size:10px;color:#475569}
+        .info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}.box{border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px}
+        .box small{display:block;font-size:8px;font-weight:bold;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}.box span{font-size:12px;font-weight:bold}
+        table.items{width:100%;border-collapse:collapse;margin-top:6px}.items th{background:#0f172a;color:#fff;font-size:9px;text-transform:uppercase;letter-spacing:1px;padding:7px 8px;text-align:left}
+        .items th.r{text-align:right}.items th.c{text-align:center}.items td{padding:7px 8px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.c{text-align:center;width:30px}.b{font-weight:bold}
+        .bottom{display:flex;justify-content:space-between;align-items:flex-start;margin-top:16px;gap:20px}
+        .qr{text-align:center;width:42mm}.qr .t{font-size:10px;font-weight:bold;letter-spacing:1px;margin-top:3px}.qr .s{font-size:7px;color:#64748b}
+        table.tot{width:70mm;border-collapse:collapse}.tot td{padding:5px 8px}.tot .grand td{background:#0f766e;color:#fff;font-size:14px;font-weight:bold}
+        .rem{margin-top:12px;font-size:10px;color:#334155}.sig{display:flex;justify-content:space-between;margin-top:46px}.sig div{width:40%;border-top:1px solid #0f172a;text-align:center;padding-top:4px;font-size:9px;color:#475569}
+        .thanks{text-align:center;margin-top:24px;font-weight:bold;letter-spacing:2px;font-size:11px;color:#0f766e}
+    </style></head><body>
+        <div class="top"><div class="co"><h1>ULLSWATER CORPORATION</h1><p>Point of Sale</p></div><div class="doc"><h2>SALES RECEIPT</h2><p>Receipt No. <b>${esc(p.no)}</b></p>${tid ? `<p>Ticket No. <b>${esc(tid)}</b></p>` : ''}<p>${esc(p.date)}</p></div></div>
+        <div class="info"><div class="box"><small>Customer</small><span>${esc(p.customer)}</span></div><div class="box"><small>Payment</small><span>${esc(p.payment)}</span></div><div class="box"><small>Unit / Account</small><span>${esc(p.unitId) || '—'}</span></div>
+            <div class="box"><small>OR / Invoice No.</small><span>${esc(p.ref) || '—'}</span></div><div class="box"><small>Cashier</small><span>${esc(p.enteredBy)}</span></div><div class="box"><small>Items</small><span>${p.lines.length} line${p.lines.length === 1 ? '' : 's'}</span></div></div>
+        <table class="items"><thead><tr><th class="c">#</th><th>Item</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="bottom"><div class="qr">${posQr(v, 38)}${tid ? `<div class="t">${esc(tid)}</div><div class="s">SCAN TO RETRIEVE THIS TICKET FROM THE LEDGER</div>` : ''}</div>
+            <table class="tot">${p.discount ? tot('Subtotal', php(p.subtotal)) + tot('Discount', '-' + php(p.discount)) : ''}${tot('TOTAL', php(p.amount), 'grand')}${p.tendered ? tot('Cash tendered', php(p.tendered)) + tot('Change', php(change), 'b') : ''}</table></div>
+        ${p.remarks ? `<div class="rem"><b>Remarks:</b> ${esc(p.remarks)}</div>` : ''}
+        <div class="sig"><div>Prepared by: ${esc(p.enteredBy)}</div><div>Customer signature</div></div>
+        <div class="thanks">THANK YOU FOR YOUR PURCHASE</div>
+    </body></html>`;
+}
+function printPOS(no, fmt) {
+    if (fmt === 'a4') {
+        const w = window.open('', '_blank'); if (!w) return alert('Pop-up blocked. Allow pop-ups for this page to print.');
+        w.document.write(posInvoiceA4(no)); w.document.close(); setTimeout(() => { w.print(); }, 500);
+    } else printHtml(posReceiptHtml(no));
+}
+function posView(no) { const i = db.finance.findIndex(e => e.pos === no); if (i >= 0) viewTicket(i); }
+
+// ---------- PIVOT ----------
+const PV_DIMS = [['unit', 'Unit'], ['type', 'Income / Expense'], ['category', 'Category'], ['source', 'Source'], ['item', 'Item / Particular'], ['month', 'Month'], ['year', 'Year'], ['by', 'Entered By'], ['ref', 'Reference No.'], ['tid', 'Ticket No.'], ['party', 'Vendor / Customer'], ['payment', 'Payment Method']];
+const PV_MEAS = [['net', 'Net (Income − Expense)'], ['inc', 'Income'], ['exp', 'Expense'], ['qty', 'Quantity'], ['cnt', 'No. of lines']];
+const PV_DEF = { rows: 'unit', rows2: '', cols: 'type', measure: 'net', limit: true, filters: {} };
+let pvCfg = (() => { try { return Object.assign({}, PV_DEF, JSON.parse(localStorage.getItem('ULLSWATER_PIVOT_V1')) || {}); } catch (e) { return Object.assign({}, PV_DEF); } })();
+const pvOpen = new Set(); let pvOpts = {}, pvLast = null;
+const pvSave = () => { try { localStorage.setItem('ULLSWATER_PIVOT_V1', JSON.stringify(pvCfg)); } catch (e) {} };
+const pvLabel = k => (PV_DIMS.find(d => d[0] === k) || [k, k])[1];
+const pvMeasMoney = () => ['net', 'inc', 'exp'].includes(pvCfg.measure);
+const pvFmt = v => v === 0 ? '—' : pvMeasMoney() ? php(v) : fmtQty(v);
+
+function pvFacts() {
+    const out = [];
+    (db.finance || []).forEach(e => {
+        if (!fallsInPeriod(e.date)) return;
+        const p = txDateParts(e.date) || {}, d = String(e.desc || '');
+        const source = e.isSettlement ? 'Settlement' : e.type === 'REVENUE' ? (/^\[POS\]/.test(d) ? 'POS' : 'Income') : /^\[PO\]/.test(d) ? 'PO' : /^\[Motorpool\]/.test(d) ? 'Motorpool' : 'Expense';
+        const ei = entryItems(e);
+        const base = { unit: e.unitId || '—', type: e.type === 'REVENUE' ? 'Income' : 'Expense', sign: e.type === 'REVENUE' ? 1 : -1, source, category: ei.cat || e.cat || '—', month: p.y ? p.y + '-' + p.mo : '—', year: p.y || '—', by: e.enteredBy || '—', ref: e.ref || '—', tid: e.tid || '—', party: e.party || '—', payment: e.payment || '—' };
+        ei.items.forEach(i => out.push(Object.assign({}, base, { item: i.desc || '—', qty: ei.structured && i.desc !== 'Discount' ? i.qty : 0, amount: i.qty * i.price })));
+    });
+    (db.staff || []).forEach(s => out.push({ unit: s.unitId || '—', type: 'Expense', sign: -1, source: 'Payroll', category: s.dept || 'Payroll', item: s.name, month: '—', year: '—', by: '—', ref: '—', tid: '—', party: s.role || '—', payment: '—', qty: 0, amount: +s.rate || 0 }));
+    return out;
+}
+function pvSet(k, v) { pvCfg[k] = v; pvSave(); renderPivot(); }
+function pvTog(dim, i, on) {
+    const all = pvOpts[dim]; let cur = (pvCfg.filters[dim] || []).length ? pvCfg.filters[dim].slice() : all.slice(); const v = all[i];
+    cur = on ? [...new Set([...cur, v])] : cur.filter(x => x !== v);
+    pvCfg.filters[dim] = (cur.length === all.length || !cur.length) ? [] : cur; pvSave(); renderPivot();
+}
+function pvClear() { pvCfg.filters = {}; pvSave(); renderPivot(); }
+function pvReset() { pvCfg = Object.assign({}, PV_DEF, { filters: {} }); pvSave(); renderPivot(); }
+
+function pvCompute() {
+    const facts = pvFacts(); pvOpts = {};
+    PV_DIMS.forEach(([k]) => pvOpts[k] = [...new Set(facts.map(f => String(f[k])))].sort(cmpNat));
+    let r = facts;
+    if (pvCfg.limit && selectedUnits.size) r = r.filter(f => selectedUnits.has(f.unit));
+    Object.keys(pvCfg.filters).forEach(k => { const a = pvCfg.filters[k]; if (a && a.length) r = r.filter(f => a.includes(String(f[k]))); });
+    if (pvCfg.measure === 'inc') r = r.filter(f => f.sign > 0); else if (pvCfg.measure === 'exp') r = r.filter(f => f.sign < 0);
+    const val = f => ({ net: f.sign * f.amount, inc: f.amount, exp: f.amount, qty: f.qty, cnt: 1 })[pvCfg.measure];
+    const two = pvCfg.rows2 && pvCfg.rows2 !== pvCfg.rows;
+    const rk = f => two ? f[pvCfg.rows] + ' › ' + f[pvCfg.rows2] : String(f[pvCfg.rows]), ck = f => pvCfg.cols ? String(f[pvCfg.cols]) : 'Total';
+    const cell = {}, rt = {}, ct = {}; let grand = 0;
+    r.forEach(f => { const a = rk(f), b = ck(f), v = val(f); (cell[a] = cell[a] || {})[b] = ((cell[a] || {})[b] || 0) + v; rt[a] = (rt[a] || 0) + v; ct[b] = (ct[b] || 0) + v; grand += v; });
+    return { rows: Object.keys(rt).sort(cmpNat), cols: Object.keys(ct).sort(cmpNat), cell, rt, ct, grand, n: r.length, two };
+}
+const pvCls = v => pvCfg.measure === 'net' ? (v < 0 ? 'text-red-600' : v > 0 ? 'text-green-600' : 'text-slate-300') : '';
+function pvSel(id, opts, val, fn, none) {
+    return `<select id="${id}" onchange="${fn}(this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs">${none ? `<option value="">${none}</option>` : ''}${opts.map(o => `<option value="${o[0]}" ${o[0] === val ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+}
+function renderPivot() {
+    const host = $id('pv-host'); if (!host) return;
+    const P = pvCompute(); pvLast = P;
+    $id('pv-badge').innerText = `${P.n} line${P.n === 1 ? '' : 's'}`;
+    const fl = (l, h) => `<div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">${l}</label>${h}</div>`;
+    const filters = PV_DIMS.map(([k, l]) => {
+        const sel = (pvCfg.filters[k] || []), n = sel.length || pvOpts[k].length;
+        return `<details class="bg-slate-50 rounded-xl" ${pvOpen.has(k) ? 'open' : ''} ontoggle="this.open ? pvOpen.add('${k}') : pvOpen.delete('${k}')"><summary class="cursor-pointer p-3 text-[10px] font-black uppercase text-slate-600 select-none">${l} <span class="${sel.length ? 'text-teal-600' : 'text-slate-400'}">(${n}/${pvOpts[k].length})</span></summary><div class="px-3 pb-3 max-h-48 overflow-y-auto space-y-1">${pvOpts[k].map((v, i) => `<label class="flex items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" class="accent-teal-600" ${!sel.length || sel.includes(v) ? 'checked' : ''} onchange="pvTog('${k}',${i},this.checked)"> ${esc(v)}</label>`).join('')}</div></details>`;
+    }).join('');
+    const head = P.cols.map(c => `<th class="p-3 text-right">${esc(c)}</th>`).join('');
+    const body = P.rows.map(r => `<tr><td class="p-3 uppercase">${esc(r)}</td>${P.cols.map(c => { const v = (P.cell[r] || {})[c] || 0; return `<td class="p-3 text-right ${pvCls(v)}">${pvFmt(v)}</td>`; }).join('')}<td class="p-3 text-right font-black ${pvCls(P.rt[r])}">${pvFmt(P.rt[r])}</td></tr>`).join('');
+    const foot = `<tr class="bg-slate-100 font-black"><td class="p-3 uppercase">Grand total</td>${P.cols.map(c => `<td class="p-3 text-right ${pvCls(P.ct[c])}">${pvFmt(P.ct[c])}</td>`).join('')}<td class="p-3 text-right ${pvCls(P.grand)}">${pvFmt(P.grand)}</td></tr>`;
+    host.innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        ${fl('Rows', pvSel('pv-rows', PV_DIMS, pvCfg.rows, 'pvRows'))}${fl('Then by (optional)', pvSel('pv-rows2', PV_DIMS, pvCfg.rows2, 'pvRows2', '— none —'))}${fl('Columns', pvSel('pv-cols', PV_DIMS, pvCfg.cols, 'pvCols', '— none —'))}${fl('Values', pvSel('pv-meas', PV_MEAS, pvCfg.measure, 'pvMeas'))}
+        <label class="flex items-end gap-2 pb-3 text-[11px] font-black uppercase text-slate-500"><input type="checkbox" class="accent-teal-600 w-4 h-4" ${pvCfg.limit ? 'checked' : ''} onchange="pvSet('limit',this.checked)"> Only ticked units${selectedUnits.size ? ` (${selectedUnits.size})` : ''}</label></div>
+        <div><div class="flex items-center justify-between mb-2"><p class="text-[10px] font-black uppercase text-slate-500">Pick references to include (all unless narrowed)</p><div class="flex gap-2"><button onclick="pvClear()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Clear picks</button><button onclick="pvReset()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Reset layout</button></div></div><div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-2 items-start">${filters}</div></div>
+        <div class="flex flex-wrap gap-2"><button onclick="pvPrint()" class="bg-teal-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Print Pivot Statement</button><button onclick="pvCsv()" class="bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">Export CSV</button></div>
+        <div class="overflow-x-auto border rounded-2xl"><table id="pv-table" class="w-full text-left text-xs font-bold"><thead class="bg-slate-900 text-white text-[10px] font-black uppercase"><tr><th class="p-3">${esc(pvLabel(pvCfg.rows))}${P.two ? ' › ' + esc(pvLabel(pvCfg.rows2)) : ''}</th>${head}<th class="p-3 text-right">Total</th></tr></thead><tbody class="divide-y">${body || `<tr><td colspan="${P.cols.length + 2}" class="p-8 text-center text-slate-300 italic">Nothing matches the current picks and period.</td></tr>`}</tbody><tfoot>${P.rows.length ? foot : ''}</tfoot></table></div>`;
+    if (window.lucide) lucide.createIcons();
+}
+const pvRows = v => pvSet('rows', v), pvRows2 = v => pvSet('rows2', v), pvCols = v => pvSet('cols', v), pvMeas = v => pvSet('measure', v);
+function pvDescribe() {
+    const f = Object.keys(pvCfg.filters).filter(k => (pvCfg.filters[k] || []).length).map(k => `${pvLabel(k)}: ${pvCfg.filters[k].map(esc).join(', ')}`);
+    const per = ($id('fleet-filter-from').value || $id('fleet-filter-to').value) ? `Period ${fmtFilterDate($id('fleet-filter-from').value) || 'start'} to ${fmtFilterDate($id('fleet-filter-to').value) || 'now'}` : 'All dates';
+    const meas = PV_MEAS.find(m => m[0] === pvCfg.measure)[1];
+    return `${meas} by ${pvLabel(pvCfg.rows)}${pvCfg.rows2 ? ' › ' + pvLabel(pvCfg.rows2) : ''}${pvCfg.cols ? ' / ' + pvLabel(pvCfg.cols) : ''} · ${per}${pvCfg.limit && selectedUnits.size ? ' · Units: ' + [...selectedUnits].map(esc).join(', ') : ''}${f.length ? '<br>Picks → ' + f.join(' | ') : ''}`;
+}
+function pvPrint() {
+    const t = $id('pv-table').cloneNode(true);
+    t.querySelectorAll('td,th').forEach(c => { if (c.className.includes('text-right')) c.className = 'r ' + (c.className.includes('text-red') ? 'n' : c.className.includes('text-green') ? 'g' : ''); else c.className = ''; });
+    fosDoc('Pivot Statement', pvDescribe(), t.outerHTML);
+}
+function pvCsv() {
+    const P = pvLast || pvCompute(), lab = pvLabel(pvCfg.rows) + (P.two ? ' > ' + pvLabel(pvCfg.rows2) : '');
+    const lines = [[lab].concat(P.cols, ['Total'])].concat(P.rows.map(r => [r].concat(P.cols.map(c => (P.cell[r] || {})[c] || 0), [P.rt[r]])), [['Grand total'].concat(P.cols.map(c => P.ct[c]), [P.grand])]);
+    dl('pivot_statement.csv', lines.map(l => l.map(csvCell).join(',')).join('\n'));
+}
+
+function renderNewModules() {
+    [renderPOS, renderIL, renderPivot].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+}
+
+</script>
 </body>
 </html>
