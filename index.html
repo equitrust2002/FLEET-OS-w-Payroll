@@ -43,6 +43,14 @@
         }
         .print-header, .print-signature-block { display: none; }
         .admin-only, .editor-only { display: none; }
+        .scan-frame { position: absolute; inset: 14%; pointer-events: none; }
+        .scan-frame i { position: absolute; width: 28px; height: 28px; border: 4px solid #22c55e; border-radius: 5px; }
+        .scan-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+        .scan-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+        .scan-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+        .scan-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+        .scan-beam { position: absolute; left: 3%; right: 3%; height: 2px; background: #22c55e; box-shadow: 0 0 12px #22c55e; animation: scanbeam 2.2s ease-in-out infinite; }
+        @keyframes scanbeam { 0%, 100% { top: 3%; } 50% { top: 96%; } }
     </style>
 </head>
 <body class="flex h-screen overflow-hidden">
@@ -107,6 +115,7 @@
             <h1 id="tab-title" class="text-lg font-black text-slate-800 uppercase tracking-widest italic">Executive Board</h1>
             <div class="flex gap-2">
                 <button id="sync-pill" onclick="openSyncModal()" class="flex items-center gap-2 bg-slate-100 text-slate-600 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border" title="Google Sheet sync"><span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="sync-pill-text">Sheet: Off</span></button>
+                <button onclick="openScanner('open')" class="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg" title="Scan a ticket QR code"><i data-lucide="scan-line" class="w-4 h-4"></i> Scan QR</button>
                 <div class="relative group">
                     <button class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">Data Tools</button>
                     <div class="absolute right-0 mt-2 w-48 bg-white border rounded-2xl shadow-xl hidden group-hover:block z-[60]">
@@ -661,7 +670,10 @@
     <!-- EXPENSE MODAL -->
     <div id="modal-exp" class="hidden fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
-            <h2 class="text-xl font-black uppercase mb-6 text-red-600 italic">Log Purchase / Expense</h2>
+            <div class="flex items-center justify-between gap-3 mb-6">
+                <h2 class="text-xl font-black uppercase text-red-600 italic">Log Purchase / Expense</h2>
+                <button type="button" onclick="openScanner('fill')" class="flex items-center gap-2 bg-slate-900 text-white px-3 py-2 rounded-xl font-black text-[10px] uppercase shrink-0"><i data-lucide="scan-line" class="w-4 h-4"></i> Scan to Fill</button>
+            </div>
             <div class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
@@ -760,7 +772,10 @@
     <!-- REVENUE MODAL -->
     <div id="modal-rev" class="hidden fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
-            <h2 class="text-xl font-black uppercase mb-6 text-green-600 italic">Log Asset Income</h2>
+            <div class="flex items-center justify-between gap-3 mb-6">
+                <h2 class="text-xl font-black uppercase text-green-600 italic">Log Asset Income</h2>
+                <button type="button" onclick="openScanner('fill')" class="flex items-center gap-2 bg-slate-900 text-white px-3 py-2 rounded-xl font-black text-[10px] uppercase shrink-0"><i data-lucide="scan-line" class="w-4 h-4"></i> Scan to Fill</button>
+            </div>
             <div class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
@@ -849,6 +864,1338 @@
             </div>
         </div>
     </div>
+
+    <!-- TICKET VIEWER MODAL -->
+    <div id="modal-ticket" class="hidden fixed inset-0 bg-slate-900/90 z-[130] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[94vh]">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h2 class="text-xl font-black uppercase text-blue-600 italic">Ticket</h2>
+                    <p id="ticket-sub" class="text-[10px] font-black text-slate-400 uppercase mt-1 font-mono"></p>
+                </div>
+                <button onclick="closeModal('ticket')" class="p-2 rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="ticket-view" class="bg-white border border-dashed border-slate-300 rounded-xl p-3 overflow-x-auto"></div>
+            <div class="flex gap-3 mt-4">
+                <button onclick="closeModal('ticket')" class="flex-1 py-4 font-black text-[10px] bg-slate-100 rounded-xl uppercase">Close</button>
+                <button onclick="printViewedTicket()" class="flex-1 py-4 font-black text-[10px] bg-blue-600 text-white rounded-xl uppercase shadow-lg">Print Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR SCANNER MODAL -->
+    <div id="modal-scan" class="hidden fixed inset-0 bg-slate-900/95 z-[120] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[94vh]">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h2 class="text-xl font-black uppercase text-blue-600 italic">Scan Ticket QR</h2>
+                    <p id="scan-context" class="text-[10px] font-bold text-slate-400 uppercase mt-1"></p>
+                </div>
+                <button onclick="closeScanner()" class="p-2 rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="relative w-full aspect-square max-h-[48vh] mx-auto bg-slate-900 rounded-2xl overflow-hidden">
+                <video id="scan-video" class="absolute inset-0 w-full h-full object-cover" playsinline muted></video>
+                <div id="scan-idle" class="absolute inset-0 flex items-center justify-center text-slate-500 text-[10px] font-black uppercase tracking-widest">Camera off</div>
+                <div class="scan-frame"><i></i><i></i><i></i><i></i><span class="scan-beam"></span></div>
+            </div>
+            <canvas id="scan-canvas" class="hidden"></canvas>
+            <p id="scan-status" class="mt-3 text-[11px] font-black uppercase text-center text-slate-500"></p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+                <button onclick="startCamera()" class="py-3 rounded-xl bg-slate-900 text-white font-black text-[10px] uppercase flex items-center justify-center gap-2"><i data-lucide="camera" class="w-4 h-4"></i> Camera</button>
+                <button onclick="scanFlip()" class="py-3 rounded-xl bg-slate-100 text-slate-700 font-black text-[10px] uppercase flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Flip</button>
+                <button id="scan-torch" onclick="scanTorch()" class="hidden py-3 rounded-xl bg-amber-100 text-amber-700 font-black text-[10px] uppercase flex items-center justify-center gap-2"><i data-lucide="flashlight" class="w-4 h-4"></i> Light</button>
+                <label class="py-3 rounded-xl bg-slate-100 text-slate-700 font-black text-[10px] uppercase flex items-center justify-center gap-2 cursor-pointer"><i data-lucide="image" class="w-4 h-4"></i> Photo
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFile(this)">
+                </label>
+            </div>
+            <div class="mt-4">
+                <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Scanner gun / type or paste code</label>
+                <div class="flex gap-2">
+                    <input type="text" id="scan-manual" placeholder="Scan here, or type a ticket no. e.g. INC-261208-AB12" onkeydown="if(event.key==='Enter'){event.preventDefault();scanManual();}" class="flex-1 min-w-0 p-3 rounded-xl bg-slate-50 font-bold text-xs">
+                    <button onclick="scanManual()" class="px-4 rounded-xl bg-blue-600 text-white font-black text-[10px] uppercase">Look up</button>
+                </div>
+            </div>
+            <div id="scan-result" class="mt-4"></div>
+        </div>
+    </div>
+
+    <script>
+/* QR encoder: QRCode for JavaScript (c) 2009 Kazuhiko Arase, MIT license. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+(function(global){
+var __m={};
+function __req(n){n=n.replace(/^\.\//,'');if(!__m[n].l){__m[n].l=1;__m[n].f(__m[n].e);}return __m[n].e.exports;}
+__m['QRMode']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+}};
+__m['QRErrorCorrectLevel']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+}};
+__m['QRMaskPattern']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+}};
+__m['QRMath']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+}};
+__m['QRPolynomial']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+var QRMath = __req('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+}};
+__m['QRBitBuffer']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+}};
+__m['QRRSBlock']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+var QRErrorCorrectLevel = __req('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+}};
+__m['QR8bitByte']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+var QRMode = __req('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+}};
+__m['QRUtil']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+var QRMode = __req('./QRMode');
+var QRPolynomial = __req('./QRPolynomial');
+var QRMath = __req('./QRMath');
+var QRMaskPattern = __req('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+}};
+__m['index']={l:0,e:{exports:{}},f:function(__e){var module=__e;var exports=__e.exports;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var QR8bitByte = __req('./QR8bitByte');
+var QRUtil = __req('./QRUtil');
+var QRPolynomial = __req('./QRPolynomial');
+var QRRSBlock = __req('./QRRSBlock');
+var QRBitBuffer = __req('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}};
+
+var QRCode=__req('index'), EC=__req('QRErrorCorrectLevel');
+function utf8(s){return unescape(encodeURIComponent(s));}
+function build(text,lvl){var q=new QRCode(0,EC[lvl||'L']);q.addData(utf8(text));q.make();return q;}
+global.FOS_QR={
+  modules:function(text,lvl){var q=build(text,lvl),n=q.getModuleCount(),m=[];for(var r=0;r<n;r++){m.push([]);for(var c=0;c<n;c++)m[r].push(!!q.isDark(r,c));}return m;},
+  svg:function(text,lvl,quiet){
+    var m=this.modules(text,lvl),n=m.length,qz=quiet==null?4:quiet,d='';
+    for(var r=0;r<n;r++){var c=0;while(c<n){if(m[r][c]){var s=c;while(c<n&&m[r][c])c++;d+='M'+(s+qz)+' '+(r+qz)+'h'+(c-s)+'v1h-'+(c-s)+'z';}else c++;}}
+    var t=n+qz*2;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+t+' '+t+'" shape-rendering="crispEdges" width="100%" height="100%" role="img" aria-label="QR code"><rect width="'+t+'" height="'+t+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  },
+  size:function(text,lvl){return build(text,lvl).getModuleCount();}
+};
+})(window);
+
+    </script>
 
     <script>
         const MASTER_USERS = { 'admin': { pass: 'admin123', role: 'admin' } };
@@ -1193,6 +2540,7 @@
         }
 
         function refresh() {
+            ensureTids();
             const validFinance = db.finance.filter(x => fallsInPeriod(x.date));
             const validMaint = db.maint.filter(x => fallsInPeriod(x.date));
 
@@ -1263,7 +2611,7 @@
                     </td>
                 </tr>`).reverse().join('');
 
-            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px]">${ex.date}</td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${ex.unitId}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs uppercase text-slate-500 font-bold">${ex.desc}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="printTicket(${i})" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
+            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px] whitespace-nowrap">${ex.date}<span class="block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-black tracking-wider w-fit">${esc(ex.tid)}</span></td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${ex.unitId}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs text-slate-500 font-bold min-w-[260px]">${ledgerDescHtml(ex)}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="viewTicket(${i})" title="View ticket &amp; QR" class="text-slate-600 hover:text-blue-600"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printTicket(${i})" title="Print ticket" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
 
             document.getElementById('list-users').innerHTML = Object.keys(userDb).map(u => `<tr><td class="p-6 uppercase font-black">${u}</td><td class="p-6"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-[9px] font-black uppercase">${userDb[u].role}</span></td><td class="p-6 text-center"><button onclick="removeUser('${u}')" class="text-red-400"><i data-lucide="user-x"></i></button></td></tr>`).join('');
 
@@ -1778,7 +3126,7 @@
                     db[dept].forEach((row, index) => {
                         let values = [dept, index];
                         Object.values(row).forEach(val => {
-                            let cell = (val === null || val === undefined) ? "" : val.toString();
+                            let cell = (val === null || val === undefined) ? "" : (typeof val === 'object' ? JSON.stringify(val) : val.toString());
                             if (cell.includes(",") || cell.includes('"') || cell.includes("\n")) {
                                 cell = `"${cell.replace(/"/g, '""')}"`;
                             }
@@ -1814,6 +3162,14 @@
                             let val = cleanParts[kIdx + 2];
                             updatedRecord[key] = (isNaN(val) || val === "") ? val : parseFloat(val);
                         });
+                        if (dept === 'finance') {   // keep ticket data intact when a CSV row is positionally shorter/longer
+                            const old = (!isNaN(index) && db.finance[index]) || {};
+                            if (typeof updatedRecord.items === 'string') { try { updatedRecord.items = JSON.parse(updatedRecord.items); } catch (e) { delete updatedRecord.items; } }
+                            if (updatedRecord.tid !== undefined && !TKT_RE.test(String(updatedRecord.tid))) updatedRecord.tid = old.tid;
+                            if (updatedRecord.tid === undefined && old.tid) updatedRecord.tid = old.tid;
+                            if (!Array.isArray(updatedRecord.items) && Array.isArray(old.items)) updatedRecord.items = old.items;
+                            if (updatedRecord.cat === undefined && old.cat) updatedRecord.cat = old.cat;
+                        }
                         if (!isNaN(index) && db[dept][index]) { db[dept][index] = updatedRecord; updateCount++; }
                         else { db[dept].push(updatedRecord); newCount++; }
                     }
@@ -1830,7 +3186,8 @@
             setTimeout(() => { w.print(); w.close(); }, 500);
         }
 
-        function printTicket(idx) {
+        function ticketHtmlFor(idx) {
+            ensureTids();
             const data = db.finance[idx];
             let ticketHtml = '';
             
@@ -1908,37 +3265,16 @@
                     <div style="margin-top: 40px; border-top: 1px solid #000; text-align: center; font-size: 8px; padding-top: 4px;">
                         RECEIVED BY / EMPLOYEE SIGNATURE
                     </div>
+                    ${tktQrBlock(data.tid, tktPayload({ k: 'S', tid: data.tid }))}
                 </div>`;
             } else {
-                ticketHtml = `
-                <div class="receipt-print-only">
-                    <div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;">
-                        <h2 style="margin: 0; font-size: 18px;">ULLSWATER CORP</h2>
-                        <p style="margin: 0; font-size: 10px;">FINANCIAL TRANSACTION VOUCHER</p>
-                    </div>
-                    <div style="font-size: 12px; line-height: 1.6;">
-                        <p><strong>TIMESTAMP:</strong> ${data.date}</p>
-                        <p><strong>ASSET UNIT:</strong> ${data.unitId}</p>
-                        <p><strong>TYPE:</strong> ${data.type}</p>
-                        <p><strong>DESCRIPTION:</strong> ${data.desc}</p>
-                        ${data.ref ? `<p><strong>REFERENCE:</strong> ${esc(data.ref)}</p>` : ''}
-                        ${data.remarks ? `<p><strong>REMARKS:</strong> ${esc(data.remarks)}</p>` : ''}
-                        ${data.enteredBy ? `<p><strong>ENTERED BY:</strong> ${esc(data.enteredBy)}</p>` : ''}
-                        <div style="border-top: 1px solid #000; border-bottom: 1px solid #000; margin: 10px 0; padding: 5px 0; font-size: 16px; text-align: right;">
-                            <strong>AMOUNT: ${php(data.amount)}</strong>
-                        </div>
-                    </div>
-                    <div style="margin-top: 40px; border-top: 1px solid #000; padding-top: 5px; font-size: 8px; text-align: center;">
-                        AUTHORIZED SIGNATURE
-                    </div>
-                </div>`;
+                ticketHtml = tktVoucherHtml(vmFromEntry(data, idx));
             }
 
-            const w = window.open('', '_blank');
-            w.document.write(`<html><head><style>body { font-family: sans-serif; padding: 20px; } .receipt-print-only { width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; }</style></head><body>${ticketHtml}</body></html>`);
-            w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            return ticketHtml;
         }
+
+        function printTicket(idx) { printHtml(ticketHtmlFor(idx)); }
 
         function dtVal(val) { return val; }
 
@@ -2046,6 +3382,7 @@
 
             let grandTotal = 0;
             let itemsSummary = [];
+            let itemsList = [];
             document.querySelectorAll('#exp-items-container .exp-row').forEach(row => {
                 const desc = row.querySelector('.item-desc').value.trim();
                 const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
@@ -2053,6 +3390,7 @@
                 const amt = qty * price;
                 if(desc && amt > 0) {
                     itemsSummary.push(`${qty}x ${desc} @ ${php(price)}`);
+                    itemsList.push({ desc, qty, price, amount: amt });
                     grandTotal += amt;
                 }
             });
@@ -2060,7 +3398,8 @@
             if(grandTotal <= 0) return alert("Please include at least one valid expense line item.");
 
             const fullDesc = `[${cat}] ${itemsSummary.join(', ')}`;
-            db.finance.push({ date, unitId, type: 'COST', desc: fullDesc, amount: grandTotal, ref: document.getElementById('exp-ref').value.trim(), remarks: document.getElementById('exp-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown' });
+            const tid = genTid('EXP', date);
+            db.finance.push({ date, unitId, type: 'COST', desc: fullDesc, amount: grandTotal, ref: document.getElementById('exp-ref').value.trim(), remarks: document.getElementById('exp-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, cat, items: itemsList });
             ['exp-ref','exp-remarks'].forEach(id => document.getElementById(id).value = '');
 
             document.querySelectorAll('#exp-items-container input').forEach(inp => inp.value = '');
@@ -2069,6 +3408,7 @@
 
             closeModal('exp');
             refresh();
+            tktPostedToast(tid);
         }
 
         function doRevenue() {
@@ -2077,6 +3417,7 @@
 
             let grandTotal = 0;
             let itemsSummary = [];
+            let itemsList = [];
             document.querySelectorAll('#rev-items-container .rev-row').forEach(row => {
                 const desc = row.querySelector('.item-desc').value.trim();
                 const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
@@ -2084,6 +3425,7 @@
                 const amt = qty * price;
                 if(desc && amt > 0) {
                     itemsSummary.push(`${qty}x ${desc} @ ${php(price)}`);
+                    itemsList.push({ desc, qty, price, amount: amt });
                     grandTotal += amt;
                 }
             });
@@ -2091,7 +3433,8 @@
             if(grandTotal <= 0) return alert("Please include at least one valid income line item.");
 
             const fullDesc = itemsSummary.join(', ');
-            db.finance.push({ date, unitId, type: 'REVENUE', desc: fullDesc, amount: grandTotal, ref: document.getElementById('rev-ref').value.trim(), remarks: document.getElementById('rev-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown' });
+            const tid = genTid('INC', date);
+            db.finance.push({ date, unitId, type: 'REVENUE', desc: fullDesc, amount: grandTotal, ref: document.getElementById('rev-ref').value.trim(), remarks: document.getElementById('rev-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, items: itemsList });
             ['rev-ref','rev-remarks'].forEach(id => document.getElementById(id).value = '');
 
             document.querySelectorAll('#rev-items-container input').forEach(inp => inp.value = '');
@@ -2100,6 +3443,7 @@
 
             closeModal('rev');
             refresh();
+            tktPostedToast(tid);
         }
 
         function doAddStaff() {
@@ -2165,7 +3509,9 @@
             const item = db[dept][idx];
             let fieldsHtml = '';
             for(let key in item) {
-                fieldsHtml += `<div><label class="text-[10px] font-black uppercase text-slate-400 block mb-1">${key}</label><input type="text" id="edit-val-${key}" value="${item[key]}" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>`;
+                if (item[key] !== null && typeof item[key] === 'object') continue;   // line items / lists are not editable as plain text
+                const ro = key === 'tid';
+                fieldsHtml += `<div><label class="text-[10px] font-black uppercase text-slate-400 block mb-1">${key}${ro ? ' (read-only)' : ''}</label><input type="text" ${ro ? 'readonly' : `id="edit-val-${key}"`} value="${esc(item[key])}" class="w-full p-3 rounded-xl ${ro ? 'bg-slate-100 text-slate-500' : 'bg-slate-50'} font-bold text-xs"></div>`;
             }
             document.getElementById('edit-fields').innerHTML = fieldsHtml;
             openModal('edit');
@@ -2174,6 +3520,7 @@
         function commitEdit() {
             const { dept, idx } = currentEdit;
             const item = db[dept][idx];
+            const before = { desc: item.desc, amount: item.amount };
             for(let key in item) {
                 const el = document.getElementById(`edit-val-${key}`);
                 if(el) {
@@ -2181,6 +3528,7 @@
                     item[key] = (key === 'qty' || key === 'cost' || key === 'rate' || key === 'amount' || key === 'partQty') ? parseFloat(val) || 0 : val;
                 }
             }
+            if (dept === 'finance' && Array.isArray(item.items) && (item.desc !== before.desc || item.amount !== before.amount)) delete item.items;   // description/amount changed by hand: ticket falls back to the edited text
             closeModal('edit');
             refresh();
         }
@@ -2210,6 +3558,434 @@
             if(confirm("CRITICAL WARNING: This will wipe all current transactions and reset database. If Google Sheet sync is ON, the sheet will be reset too. Proceed?")) {
                 db = JSON.parse(JSON.stringify(DEFAULT_DB));
                 refresh();
+            }
+        }
+
+        // ================= TICKETS, QR CODES & SCANNING =================
+        // Every ledger entry gets a ticket number (INC-/EXP-/STL-YYMMDD-XXXX). Income/expense tickets print each line item
+        // on its own row and carry a QR code that holds the full entry, so it can be scanned on any device to pull the
+        // ticket back up, import it into a ledger, or auto-fill the Income / Expense form.
+
+        const TKT_RE = /^(INC|EXP|STL)-\d{6}-[A-Z0-9]{4}$/i;
+        const fmtQty = n => Number.isInteger(n) ? String(n) : String(+Number(n).toFixed(3));
+        const byteLen = s => unescape(encodeURIComponent(s)).length;
+        const tktKind = e => e.isSettlement ? 'STL' : (e.type === 'REVENUE' ? 'INC' : 'EXP');
+
+        // robust parse of the app's "MM/DD/YYYY, hh:mm:ss AM" timestamps
+        function txDateParts(dateStr) {
+            const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/.exec(String(dateStr || ''));
+            if (!m) return null;
+            let h = parseInt(m[4], 10); const ap = (m[7] || '').toUpperCase();
+            if (ap === 'PM' && h < 12) h += 12;
+            if (ap === 'AM' && h === 12) h = 0;
+            return { y: m[3], mo: m[1].padStart(2, '0'), d: m[2].padStart(2, '0'), h: String(h).padStart(2, '0'), mi: m[5] };
+        }
+        const txToIso = dateStr => { const p = txDateParts(dateStr); return p ? `${p.y}-${p.mo}-${p.d}T${p.h}:${p.mi}` : ''; };
+
+        function genTid(kind, dateStr) {
+            const p = txDateParts(dateStr) || txDateParts(getNow());
+            const ymd = p ? p.y.slice(2) + p.mo + p.d : '000000';
+            const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            const used = new Set((db.finance || []).map(x => x.tid));
+            let t;
+            do { t = kind + '-' + ymd + '-' + Array.from({ length: 4 }, () => al[Math.floor(Math.random() * al.length)]).join(''); } while (used.has(t));
+            return t;
+        }
+        function ensureTids() {
+            let changed = false;
+            (db.finance || []).forEach(e => { if (!e.tid) { e.tid = genTid(tktKind(e), e.date); changed = true; } });
+            return changed;
+        }
+
+        // Line items of an entry. New entries store them; older entries are rebuilt from their text summary when it can be done exactly.
+        function entryItems(e) {
+            if (Array.isArray(e.items) && e.items.length) {
+                return { structured: true, cat: e.cat || '', items: e.items.map(i => ({ desc: String(i.desc || ''), qty: +i.qty || 0, price: +i.price || 0 })) };
+            }
+            let desc = String(e.desc || ''), cat = e.cat || '';
+            const cm = /^\[([^\]]+)\]\s*/.exec(desc);
+            if (cm) { cat = cat || cm[1]; desc = desc.slice(cm[0].length); }
+            const re = /(\d+(?:\.\d+)?)x\s+(.+?)\s+@\s+(?:₱|PHP\s?)([\d,]+(?:\.\d+)?)(?=,\s+\d+(?:\.\d+)?x\s|$)/g;
+            const items = []; let m;
+            while ((m = re.exec(desc))) items.push({ desc: m[2], qty: parseFloat(m[1]), price: parseFloat(m[3].replace(/,/g, '')) });
+            const sum = items.reduce((a, i) => a + i.qty * i.price, 0);
+            if (items.length && Math.abs(sum - (+e.amount || 0)) < 0.01) return { structured: true, cat, items };
+            return { structured: false, cat: '', items: [{ desc: String(e.desc || '—'), qty: 1, price: +e.amount || 0 }] };
+        }
+        const composeDesc = (items, cat) => (cat ? `[${cat}] ` : '') + items.map(i => `${i.qty}x ${i.desc} @ ${php(i.price)}`).join(', ');
+
+        // neat stacked line items for the ledger table
+        function ledgerDescHtml(ex) {
+            if (ex.isSettlement) return `<span class="uppercase">${esc(ex.desc)}</span>`;
+            const ei = entryItems(ex);
+            if (!ei.structured) return `<span class="uppercase">${esc(ex.desc)}</span>`;
+            return `<div class="space-y-1">${ei.cat ? `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-[9px] font-black text-slate-500 uppercase">${esc(ei.cat)}</span>` : ''}` +
+                ei.items.map(i => `<div class="flex items-baseline justify-between gap-4 border-b border-dashed border-slate-100 pb-1"><span class="uppercase">${esc(i.desc)}</span><span class="font-mono text-[10px] text-slate-400 whitespace-nowrap">${fmtQty(i.qty)} × ${php(i.price)} = <b class="text-slate-600">${php(i.qty * i.price)}</b></span></div>`).join('') + `</div>`;
+        }
+
+        // ---------- ticket view model + QR payload ----------
+        function vmFromEntry(e, idx) {
+            const ei = entryItems(e);
+            return { tid: e.tid, k: e.type === 'REVENUE' ? 'R' : 'C', dateStr: e.date, unitId: e.unitId || '', cat: ei.cat, ref: e.ref || '', remarks: e.remarks || '', by: e.enteredBy || '', items: ei.items, total: +e.amount || 0, local: true, idx };
+        }
+        // FOS1:[kind, ticketNo, dateISO, unit, category, ref, remarks, enteredBy, [[desc, qty, price], ...]]
+        function tktPayload(vm) {
+            const idOnly = 'FOS1:' + JSON.stringify([vm.k, vm.tid]);
+            if (vm.k === 'S') return idOnly;
+            const build = (rem, dlen) => 'FOS1:' + JSON.stringify([vm.k, vm.tid, txToIso(vm.dateStr), vm.unitId, vm.cat, vm.ref, rem, vm.by, vm.items.map(i => [dlen ? i.desc.slice(0, dlen) : i.desc, i.qty, i.price])]);
+            const LIM = 640;   // keeps the printed QR coarse enough for any phone camera
+            let s = build(vm.remarks, 0);
+            if (byteLen(s) > LIM) s = build(String(vm.remarks).slice(0, 40), 0);
+            if (byteLen(s) > LIM) s = build('', 28);
+            if (byteLen(s) > LIM) s = idOnly;
+            return s;
+        }
+        function qrSvg(text) { try { return FOS_QR.svg(text, 'L', 4); } catch (e) { return ''; } }
+        function tktQrBlock(tid, payload) {
+            const svg = qrSvg(payload);
+            if (!svg) return '';
+            return `<div style="text-align:center;margin-top:12px;border-top:1px dashed #000;padding-top:10px;page-break-inside:avoid;">
+                <div style="width:50mm;height:50mm;margin:0 auto;">${svg}</div>
+                <div style="font-size:12px;font-weight:bold;letter-spacing:1px;margin-top:4px;">${esc(tid)}</div>
+                <div style="font-size:8px;margin-top:2px;">SCAN TO RETRIEVE THIS TICKET OR AUTO-FILL AN ENTRY</div>
+            </div>`;
+        }
+
+        // ---------- itemized income / expense voucher ----------
+        function tktVoucherHtml(vm) {
+            const inc = vm.k === 'R';
+            const meta = (l, v) => (v === '' || v == null) ? '' : `<tr><td style="padding:1px 8px 1px 0;font-weight:bold;white-space:nowrap;vertical-align:top;">${l}</td><td style="padding:1px 0;word-break:break-word;">${esc(v)}</td></tr>`;
+            const lines = vm.items.map((it, n) => `
+                <tr><td colspan="2" style="padding:6px 0 0;font-weight:bold;word-break:break-word;">${n + 1}. ${esc(it.desc)}</td></tr>
+                <tr><td style="padding:0 0 4px 16px;color:#333;">${fmtQty(it.qty)} x ${php(it.price)}</td><td style="padding:0 0 4px;text-align:right;font-weight:bold;white-space:nowrap;">${php(it.qty * it.price)}</td></tr>
+                <tr><td colspan="2" style="border-bottom:1px dotted #888;padding:0;height:0;"></td></tr>`).join('');
+            return `<div class="receipt-print-only" style="font-family:'Courier New',Courier,monospace;color:#000;font-size:11px;line-height:1.35;">
+                <div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:8px;margin-bottom:8px;">
+                    <h2 style="margin:0;font-size:18px;">ULLSWATER CORP</h2>
+                    <p style="margin:2px 0 0;font-size:10px;">FINANCIAL TRANSACTION VOUCHER</p>
+                    <p style="margin:4px 0 0;font-size:12px;font-weight:bold;letter-spacing:1px;">${inc ? 'INCOME RECEIPT' : 'EXPENSE VOUCHER'}</p>
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                    ${meta('TICKET NO.', vm.tid)}${meta('DATE', vm.dateStr)}${meta('UNIT', vm.unitId)}${meta('TYPE', inc ? 'INCOME' : 'EXPENSE')}${meta('CATEGORY', vm.cat)}${meta('REFERENCE', vm.ref)}
+                </table>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;border-top:1px solid #000;">
+                    <tr><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #000;">PARTICULARS</td><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;text-align:right;border-bottom:1px solid #000;">AMOUNT</td></tr>
+                    ${lines}
+                    <tr><td style="padding:8px 0 0;font-size:10px;border-top:2px solid #000;">${vm.items.length} ITEM${vm.items.length === 1 ? '' : 'S'}</td><td style="padding:8px 0 0;text-align:right;font-size:15px;font-weight:bold;border-top:2px solid #000;white-space:nowrap;">${inc ? 'TOTAL' : 'TOTAL COST'} ${php(vm.total)}</td></tr>
+                </table>
+                ${vm.remarks ? `<div style="margin-top:10px;font-size:10px;"><strong>REMARKS:</strong><div style="white-space:pre-wrap;word-break:break-word;">${esc(vm.remarks)}</div></div>` : ''}
+                ${vm.by ? `<div style="margin-top:6px;font-size:10px;"><strong>ENTERED BY:</strong> ${esc(vm.by)}</div>` : ''}
+                <div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;font-size:8px;text-align:center;">AUTHORIZED SIGNATURE</div>
+                ${tktQrBlock(vm.tid, tktPayload(vm))}
+            </div>`;
+        }
+
+        function printHtml(html) {
+            const w = window.open('', '_blank');
+            if (!w) { alert('Pop-up blocked. Allow pop-ups for this page to print tickets.'); return; }
+            w.document.write(`<html><head><meta charset="UTF-8"><title>Ticket</title><style>body { font-family: sans-serif; padding: 20px; } .receipt-print-only { width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; } svg { display: block; } @media print { body { padding: 0; } }</style></head><body>${html}</body></html>`);
+            w.document.close();
+            setTimeout(() => { w.print(); w.close(); }, 500);
+        }
+        const wrapTicket = html => `<div style="width:80mm;max-width:100%;margin:0 auto;">${html}</div>`;
+
+        // ---------- in-app ticket viewer ----------
+        let tktView = null;
+        function viewTicket(idx) {
+            ensureTids();
+            tktView = { idx };
+            document.getElementById('ticket-view').innerHTML = wrapTicket(ticketHtmlFor(idx));
+            document.getElementById('ticket-sub').innerText = db.finance[idx] ? db.finance[idx].tid : '';
+            openModal('ticket');
+        }
+        function viewVm(vm) {
+            tktView = { vm };
+            document.getElementById('ticket-view').innerHTML = wrapTicket(tktVoucherHtml(vm));
+            document.getElementById('ticket-sub').innerText = vm.tid + ' · preview (not in this ledger)';
+            openModal('ticket');
+        }
+        function printViewedTicket() {
+            if (!tktView) return;
+            if (tktView.vm) printHtml(tktVoucherHtml(tktView.vm)); else printTicket(tktView.idx);
+        }
+
+        // ---------- posting toast ----------
+        function fosToast(msg, action) {
+            const d = document.createElement('div');
+            d.className = 'fixed bottom-6 right-6 z-[300] px-5 py-3 rounded-2xl font-black text-xs shadow-2xl text-white bg-slate-900 flex items-center gap-3';
+            d.innerHTML = `<span>${msg}</span>`;
+            if (action) {
+                const b = document.createElement('button');
+                b.className = 'bg-blue-600 px-3 py-1.5 rounded-lg uppercase text-[10px]'; b.textContent = action.label;
+                b.onclick = () => { action.fn(); d.remove(); };
+                d.appendChild(b);
+            }
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), action ? 9000 : 4500);
+        }
+        function tktPostedToast(tid) {
+            const i = db.finance.findIndex(x => x.tid === tid);
+            fosToast(`Posted <b>${esc(tid)}</b>`, i >= 0 ? { label: 'View Ticket', fn: () => viewTicket(i) } : null);
+        }
+
+        // ---------- decode a scanned / typed code ----------
+        function parseTicketCode(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return null;
+            if (/^FOS1:/i.test(s)) {
+                try {
+                    const a = JSON.parse(s.slice(5));
+                    if (!Array.isArray(a) || !a[1] || !['R', 'C', 'S'].includes(a[0])) return null;
+                    const out = { kind: a[0], tid: String(a[1]).toUpperCase() };
+                    if (a.length > 3 && Array.isArray(a[8])) {
+                        const num = v => Math.max(0, +v || 0);
+                        out.data = { dateIso: String(a[2] || ''), unitId: String(a[3] || ''), cat: String(a[4] || '').slice(0, 60), ref: String(a[5] || '').slice(0, 120), remarks: String(a[6] || '').slice(0, 500), by: String(a[7] || '').slice(0, 60),
+                            items: a[8].slice(0, 50).map(r => ({ desc: String(r[0] || '').slice(0, 200), qty: num(r[1]), price: num(r[2]) })).filter(r => r.desc || r.qty * r.price > 0) };
+                    }
+                    return out;
+                } catch (e) { return null; }
+            }
+            const m = TKT_RE.exec(s);
+            if (m) return { kind: { INC: 'R', EXP: 'C', STL: 'S' }[m[1].toUpperCase()], tid: s.toUpperCase() };
+            return null;
+        }
+        function scanVm(parsed, idx) {
+            if (idx >= 0) { const e = db.finance[idx]; return e.isSettlement ? { settlement: true, tid: e.tid, idx } : vmFromEntry(e, idx); }
+            if (parsed.data && parsed.kind !== 'S') {
+                const d = parsed.data;
+                return { tid: parsed.tid, k: parsed.kind, dateStr: d.dateIso ? parseInputToLocaleString(d.dateIso) : getNow(), unitId: d.unitId, cat: d.cat, ref: d.ref, remarks: d.remarks, by: d.by, items: d.items, total: d.items.reduce((a, i) => a + i.qty * i.price, 0), local: false, idx: -1 };
+            }
+            return null;
+        }
+
+        // ---------- fill the Income / Expense form from a ticket ----------
+        function populateEntryForm(vm) {
+            const p = vm.k === 'R' ? 'rev' : 'exp';
+            ['exp', 'rev'].forEach(x => { if (x !== p) closeModal(x); });
+            openModal(p);
+            const notes = [];
+            document.getElementById(p + '-date').value = txToIso(vm.dateStr);
+            const unitSel = document.getElementById(p + '-unit');
+            unitSel.value = vm.unitId;
+            if (unitSel.value !== vm.unitId) { unitSel.value = 'OVERHEAD'; if (vm.unitId) notes.push(`unit ${vm.unitId} isn't in this fleet, set to GENERAL OVERHEAD`); }
+            if (p === 'exp') {
+                const cs = document.getElementById('exp-cat'); cs.value = vm.cat;
+                if (cs.value !== vm.cat) cs.value = 'Misc';
+            }
+            const rows = document.querySelectorAll(`#${p}-items-container .${p}-row`);
+            rows.forEach(r => r.querySelectorAll('input').forEach(i => i.value = ''));
+            let items = vm.items.slice();
+            if (items.length > rows.length) {
+                const keep = items.slice(0, rows.length - 1), rest = items.slice(rows.length - 1);
+                keep.push({ desc: `Other items (${rest.length}): ` + rest.map(r => r.desc).join('; ').slice(0, 90), qty: 1, price: rest.reduce((a, i) => a + i.qty * i.price, 0) });
+                items = keep; notes.push(`${rest.length} extra lines were combined into row ${rows.length}`);
+            }
+            items.forEach((it, n) => {
+                const r = rows[n];
+                r.querySelector('.item-desc').value = it.desc;
+                r.querySelector('.item-qty').value = it.qty;
+                r.querySelector('.item-price').value = it.price;
+            });
+            computeRowAmount(rows[0].querySelector('.item-qty'));
+            rows.forEach(r => { const q = parseFloat(r.querySelector('.item-qty').value) || 0, pr = parseFloat(r.querySelector('.item-price').value) || 0; r.querySelector('.item-amount-label').innerText = php(q * pr); });
+            document.getElementById(p + '-ref').value = vm.ref;
+            document.getElementById(p + '-remarks').value = vm.remarks;
+            fosToast(`Form filled from <b>${esc(vm.tid)}</b> · review, then post${notes.length ? ' · ' + esc(notes.join('; ')) : ''}`);
+        }
+
+        // ---------- scanner ----------
+        const scanState = { mode: 'open', stream: null, timer: 0, detector: null, active: false, busy: false, facing: 'environment', lastText: '', lastAt: 0, vm: null, torch: false };
+        const scanEl = id => document.getElementById(id);
+        const scanStatus = (t, bad) => { const el = scanEl('scan-status'); el.innerText = t; el.className = 'mt-3 text-[11px] font-black uppercase text-center ' + (bad ? 'text-red-600' : 'text-slate-500'); };
+
+        function openScanner(mode) {
+            scanState.mode = mode || 'open';
+            scanEl('scan-context').innerText = scanState.mode === 'fill' ? 'Scan a ticket QR to auto-fill this entry form' : 'Scan a ticket QR to pull it up';
+            scanEl('scan-result').innerHTML = '';
+            scanEl('scan-manual').value = '';
+            scanEl('modal-scan').classList.remove('hidden');
+            lucide.createIcons();
+            startCamera();
+        }
+        function closeScanner() { stopCamera(); scanEl('modal-scan').classList.add('hidden'); }
+
+        function loadJsQR() {
+            if (window.jsQR) return Promise.resolve();
+            const urls = ['https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
+            const tryLoad = i => new Promise((res, rej) => {
+                if (i >= urls.length) return rej(new Error('jsQR unavailable'));
+                const s = document.createElement('script'); s.src = urls[i];
+                s.onload = () => window.jsQR ? res() : tryLoad(i + 1).then(res, rej);
+                s.onerror = () => tryLoad(i + 1).then(res, rej);
+                document.head.appendChild(s);
+            });
+            return tryLoad(0);
+        }
+        async function prepDecoder() {
+            if (scanState.detector || window.jsQR) return;
+            if ('BarcodeDetector' in window) {
+                try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) { scanState.detector = new BarcodeDetector({ formats: ['qr_code'] }); return; } } catch (e) {}
+            }
+            await loadJsQR();
+        }
+        async function decodeFrame(src, w, h) {
+            if (scanState.detector) {
+                try { const r = await scanState.detector.detect(src); return r && r.length ? r[0].rawValue : null; }
+                catch (e) { scanState.detector = null; try { await loadJsQR(); } catch (e2) {} }
+            }
+            if (!window.jsQR) return null;
+            const sc = Math.min(1, 900 / Math.max(w, h));
+            const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+            let c = scanEl('scan-canvas'); c.width = cw; c.height = ch;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(src, 0, 0, cw, ch);
+            const r = jsQR(ctx.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: 'attemptBoth' });
+            return r ? r.data : null;
+        }
+
+        async function startCamera() {
+            stopCamera();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scanStatus('Camera unavailable here (needs https). Use Photo or the code field.', true); return; }
+            try {
+                scanStatus('Starting camera…');
+                scanState.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: scanState.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+                const v = scanEl('scan-video'); v.srcObject = scanState.stream; await v.play();
+                scanEl('scan-idle').classList.add('hidden');
+                const caps = (scanState.stream.getVideoTracks()[0].getCapabilities && scanState.stream.getVideoTracks()[0].getCapabilities()) || {};
+                scanEl('scan-torch').classList.toggle('hidden', !caps.torch);
+                scanState.active = true;
+                try { await prepDecoder(); } catch (e) { scanStatus('Scanner engine could not load (needs internet once). Use the code field.', true); }
+                scanStatus('Point the camera at the ticket QR');
+                scanLoop();
+            } catch (e) {
+                scanEl('scan-idle').classList.remove('hidden');
+                scanStatus(e && e.name === 'NotAllowedError' ? 'Camera permission denied. Use Photo or the code field.' : 'Could not start camera. Use Photo or the code field.', true);
+            }
+        }
+        function stopCamera() {
+            scanState.active = false; clearTimeout(scanState.timer); scanState.torch = false;
+            if (scanState.stream) { scanState.stream.getTracks().forEach(t => t.stop()); scanState.stream = null; }
+            const v = scanEl('scan-video'); if (v) v.srcObject = null;
+            const idle = scanEl('scan-idle'); if (idle) idle.classList.remove('hidden');
+        }
+        function scanLoop() {
+            if (!scanState.active) return;
+            const v = scanEl('scan-video');
+            if (v.readyState >= 2 && v.videoWidth && !scanState.busy && (scanState.detector || window.jsQR)) {
+                scanState.busy = true;
+                decodeFrame(v, v.videoWidth, v.videoHeight).then(t => { scanState.busy = false; if (t) onScanned(t); }).catch(() => { scanState.busy = false; });
+            }
+            scanState.timer = setTimeout(scanLoop, 140);
+        }
+        function scanFlip() { scanState.facing = scanState.facing === 'environment' ? 'user' : 'environment'; startCamera(); }
+        async function scanTorch() {
+            try { const tr = scanState.stream.getVideoTracks()[0]; scanState.torch = !scanState.torch; await tr.applyConstraints({ advanced: [{ torch: scanState.torch }] }); } catch (e) { scanState.torch = false; }
+        }
+        async function scanFile(input) {
+            const f = input.files && input.files[0]; input.value = '';
+            if (!f) return;
+            scanStatus('Reading image…');
+            try {
+                await prepDecoder();
+                const bmp = await createImageBitmap(f);
+                let txt = await decodeFrame(bmp, bmp.width, bmp.height);
+                if (!txt && window.jsQR) {   // second pass at full size for dense / small codes
+                    const c = scanEl('scan-canvas'); c.width = bmp.width; c.height = bmp.height;
+                    const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(bmp, 0, 0);
+                    const r = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' }); txt = r ? r.data : null;
+                }
+                if (txt) onScanned(txt); else scanStatus('No QR code found in that image. Try a closer, sharper photo.', true);
+            } catch (e) { scanStatus('Could not read that image (scanner engine needs internet once).', true); }
+        }
+        function scanManual() { const v = scanEl('scan-manual').value; if (v.trim()) onScanned(v); }
+
+        function scanFeedback() {
+            try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+            try {
+                const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+                const a = new A(), o = a.createOscillator(), g = a.createGain();
+                o.type = 'sine'; o.frequency.value = 1100; g.gain.value = 0.08; o.connect(g); g.connect(a.destination); o.start(); setTimeout(() => { o.stop(); a.close(); }, 110);
+            } catch (e) {}
+        }
+
+        function onScanned(raw) {
+            const parsed = parseTicketCode(raw);
+            const out = scanEl('scan-result');
+            if (!parsed) {
+                const now = Date.now();
+                if (raw === scanState.lastText && now - scanState.lastAt < 3000) return;   // same stray code in frame
+                scanState.lastText = raw; scanState.lastAt = now;
+                out.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200"><p class="text-[10px] font-black uppercase text-amber-700">Not a Fleet OS ticket</p><p class="text-xs font-bold text-slate-600 mt-1 break-all">${esc(String(raw).slice(0, 200))}</p></div>`;
+                return;
+            }
+            stopCamera(); scanFeedback();
+            const idx = db.finance.findIndex(x => (x.tid || '').toUpperCase() === parsed.tid);
+            const vm = scanVm(parsed, idx);
+            scanState.vm = vm;
+            const canEdit = activeUser && (activeUser.role === 'admin' || activeUser.role === 'editor');
+
+            if (!vm) {
+                scanStatus('');
+                out.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-200"><p class="text-[10px] font-black uppercase text-red-700">Ticket not found in this ledger</p><p class="text-xs font-black text-slate-700 mt-1 font-mono">${esc(parsed.tid)}</p><p class="text-[10px] font-bold text-slate-500 mt-1">This code only carries the ticket number, and no entry with that number exists on this device. Scan the printed ticket itself (its QR holds the full entry), or sync the ledger first.</p></div>${scanAgainBtn()}`;
+                return;
+            }
+            if (vm.settlement) {
+                scanStatus('');
+                out.innerHTML = `<div class="p-4 rounded-2xl bg-green-50 border border-green-200"><p class="text-[10px] font-black uppercase text-green-700">Found · Settlement slip</p><p class="text-xs font-black text-slate-700 mt-1 font-mono">${esc(vm.tid)}</p><p class="text-[10px] font-bold text-slate-500 mt-1">${esc(db.finance[vm.idx].desc || '')}</p></div>
+                    <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="scanAct('view')" class="py-3 rounded-xl bg-blue-600 text-white font-black text-[10px] uppercase">View Ticket</button>${scanAgainBtn(true)}</div>`;
+                if (scanState.mode === 'fill') scanStatus('Settlement slips cannot fill the Income / Expense form', true);
+                return;
+            }
+            if (scanState.mode === 'fill') { populateEntryForm(vm); closeScanner(); return; }
+            scanStatus('');
+            out.innerHTML = scanResultHtml(vm, canEdit);
+            lucide.createIcons();
+        }
+        const scanAgainBtn = inline => `<button onclick="scanAgain()" class="${inline ? '' : 'mt-3 w-full '}py-3 rounded-xl bg-slate-100 text-slate-700 font-black text-[10px] uppercase">Scan Another</button>`;
+
+        function scanResultHtml(vm, canEdit) {
+            const inc = vm.k === 'R';
+            const badge = vm.local
+                ? `<span class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-[9px] font-black uppercase">Found in ledger</span>`
+                : `<span class="px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-[9px] font-black uppercase">Not in this ledger · read from QR</span>`;
+            const rows = vm.items.map((it, n) => `<tr class="border-b border-dashed border-slate-200"><td class="py-2 pr-2 text-[11px] font-black uppercase text-slate-700 align-top">${n + 1}. ${esc(it.desc)}</td><td class="py-2 text-[10px] font-mono text-slate-400 whitespace-nowrap align-top">${fmtQty(it.qty)} × ${php(it.price)}</td><td class="py-2 pl-2 text-right text-[11px] font-black text-slate-800 whitespace-nowrap align-top">${php(it.qty * it.price)}</td></tr>`).join('');
+            const kv = (l, v) => v ? `<div><p class="text-[9px] font-black uppercase text-slate-400">${l}</p><p class="text-xs font-black text-slate-700 break-words">${esc(v)}</p></div>` : '';
+            const btn = (act, label, cls) => `<button onclick="scanAct('${act}')" class="py-3 rounded-xl font-black text-[10px] uppercase ${cls}">${label}</button>`;
+            let actions = '';
+            if (vm.local) {
+                actions = btn('view', 'View / Print Ticket', 'bg-blue-600 text-white') + (canEdit ? btn('fill', 'Use as Template', 'bg-green-600 text-white') + btn('edit', 'Edit Entry', 'bg-slate-800 text-white') : '');
+            } else {
+                actions = btn('view', 'Preview Ticket', 'bg-blue-600 text-white') + (canEdit ? btn('import', 'Import to Ledger', 'bg-green-600 text-white') + btn('fill', 'Fill Entry Form', 'bg-slate-800 text-white') : '');
+            }
+            return `<div class="rounded-2xl border ${inc ? 'border-green-200' : 'border-red-200'} overflow-hidden">
+                <div class="${inc ? 'bg-green-600' : 'bg-red-600'} text-white px-4 py-3 flex items-center justify-between"><span class="text-[10px] font-black uppercase tracking-widest">${inc ? 'Income' : 'Expense'} ticket</span><span class="font-mono text-xs font-black">${esc(vm.tid)}</span></div>
+                <div class="p-4 space-y-3">
+                    <div>${badge}</div>
+                    <div class="grid grid-cols-2 gap-3">${kv('Date', vm.dateStr)}${kv('Unit', vm.unitId)}${kv('Category', vm.cat)}${kv('Reference', vm.ref)}</div>
+                    <table class="w-full">${rows}</table>
+                    <div class="flex justify-between items-center bg-slate-900 text-white p-3 rounded-xl"><span class="text-[10px] font-black uppercase">${vm.items.length} item${vm.items.length === 1 ? '' : 's'} · Total</span><span class="text-base font-black">${php(vm.total)}</span></div>
+                    ${vm.remarks ? `<div><p class="text-[9px] font-black uppercase text-slate-400">Remarks</p><p class="text-xs font-bold text-slate-600 whitespace-pre-wrap break-words">${esc(vm.remarks)}</p></div>` : ''}
+                    ${kv('Entered by', vm.by)}
+                </div></div>
+                <div class="grid grid-cols-2 gap-2 mt-3">${actions}${scanAgainBtn(true)}</div>`;
+        }
+
+        function scanAgain() { scanEl('scan-result').innerHTML = ''; scanState.lastText = ''; startCamera(); }
+        function scanAct(act) {
+            const vm = scanState.vm; if (!vm) return;
+            if (act === 'view') { if (vm.settlement || vm.local) viewTicket(vm.idx); else viewVm(vm); }
+            else if (act === 'fill') { closeScanner(); populateEntryForm(vm); }
+            else if (act === 'edit') { closeScanner(); prepEdit('finance', vm.idx); }
+            else if (act === 'import') {
+                if (db.finance.some(x => (x.tid || '').toUpperCase() === vm.tid)) return fosToast('That ticket is already in this ledger');
+                const known = vm.unitId === 'OVERHEAD' || db.fleet.some(f => f.id === vm.unitId);
+                const entry = { date: vm.dateStr, unitId: known ? vm.unitId : 'OVERHEAD', type: vm.k === 'R' ? 'REVENUE' : 'COST', desc: composeDesc(vm.items, vm.k === 'C' ? vm.cat : ''), amount: vm.total, ref: vm.ref,
+                    remarks: vm.remarks + (known || !vm.unitId ? '' : `${vm.remarks ? ' · ' : ''}[Imported from unit ${vm.unitId}]`), enteredBy: vm.by || (activeUser ? activeUser.name : 'unknown'), tid: vm.tid, cat: vm.cat,
+                    items: vm.items.map(i => ({ desc: i.desc, qty: i.qty, price: i.price, amount: i.qty * i.price })) };
+                db.finance.push(entry);
+                refresh();
+                fosToast(`Imported <b>${esc(vm.tid)}</b> into the ledger`);
+                onScanned('FOS1:' + JSON.stringify([vm.k, vm.tid]));   // re-open as a local record
             }
         }
 
