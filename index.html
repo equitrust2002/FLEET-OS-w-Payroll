@@ -328,7 +328,7 @@
                 <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
                     <table class="w-full text-left">
                         <thead class="bg-slate-950 text-white text-[10px] font-black uppercase">
-                            <tr><th class="p-6">Date & Time</th><th class="p-6">Unit</th><th class="p-6">Transaction</th><th class="p-6">Description</th><th class="p-6 text-right">Amount</th><th class="p-6 text-center no-print">Actions</th></tr>
+                            <tr><th class="p-6">Date & Time</th><th class="p-6">Unit</th><th class="p-6">Transaction</th><th class="p-6">Description</th><th class="p-6">Reference</th><th class="p-6">Remarks</th><th class="p-6">Entered By</th><th class="p-6 text-right">Amount</th><th class="p-6 text-center no-print">Actions</th></tr>
                         </thead>
                         <tbody id="list-finance" class="divide-y text-sm font-bold"></tbody>
                     </table>
@@ -725,6 +725,14 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Reference No. (OR / Invoice / Ticket)</label>
+                    <input type="text" id="exp-ref" placeholder="e.g. OR-10234" class="w-full p-4 rounded-xl bg-slate-50 font-bold"></div>
+                    <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Entered By (auto)</label>
+                    <input type="text" id="exp-by" readonly class="w-full p-4 rounded-xl bg-slate-100 font-bold text-slate-500"></div>
+                </div>
+                <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Remarks</label>
+                <textarea id="exp-remarks" rows="2" placeholder="Notes, payee, payment mode, justification..." class="w-full p-4 rounded-xl bg-slate-50 font-bold"></textarea></div>
                 <div class="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl mt-4">
                     <span class="text-xs font-black uppercase tracking-wider">Computed Grand Total Cost:</span>
                     <span id="exp-computed-grand-total" class="text-xl font-black">₱0.00</span>
@@ -807,6 +815,14 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Reference No. (OR / Invoice / Ticket)</label>
+                    <input type="text" id="rev-ref" placeholder="e.g. OR-10234" class="w-full p-4 rounded-xl bg-slate-50 font-bold"></div>
+                    <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Entered By (auto)</label>
+                    <input type="text" id="rev-by" readonly class="w-full p-4 rounded-xl bg-slate-100 font-bold text-slate-500"></div>
+                </div>
+                <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Remarks</label>
+                <textarea id="rev-remarks" rows="2" placeholder="Notes, payee, payment mode, justification..." class="w-full p-4 rounded-xl bg-slate-50 font-bold"></textarea></div>
                 <div class="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl mt-4">
                     <span class="text-xs font-black uppercase tracking-wider">Computed Grand Total Income:</span>
                     <span id="rev-computed-grand-total" class="text-xl font-black">₱0.00</span>
@@ -870,6 +886,7 @@
         let currentEdit = { dept: '', idx: null };
         let currentTab = 'dashboard';
 
+        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const php = (v) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(v);
         
         const getNow = () => new Date().toLocaleString('en-PH', { 
@@ -918,7 +935,10 @@
             document.getElementById('tab-title').innerText = tabId === 'dashboard' ? 'Executive Board' : tabId.toUpperCase();
         }
 
-        function openModal(id) { document.getElementById('modal-' + id).classList.remove('hidden'); }
+        function openModal(id) {
+            ['exp','rev'].forEach(p => { if (id === p) { const b = document.getElementById(p + '-by'); if (b) b.value = activeUser ? activeUser.name : ''; } });
+            document.getElementById('modal-' + id).classList.remove('hidden');
+        }
         function closeModal(id) { document.getElementById('modal-' + id).classList.add('hidden'); }
 
         function fallsInPeriod(dateStr) {
@@ -1129,6 +1149,7 @@
             const net = grossEarnings - totalDeductions;
             
             db.finance.push({
+                enteredBy: activeUser ? activeUser.name : 'unknown',
                 date: getNow(),
                 unitId: staffMem.unitId || "OVERHEAD",
                 type: 'COST',
@@ -1242,7 +1263,7 @@
                     </td>
                 </tr>`).reverse().join('');
 
-            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px]">${ex.date}</td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${ex.unitId}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs uppercase text-slate-500 font-bold">${ex.desc}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="printTicket(${i})" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
+            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px]">${ex.date}</td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${ex.unitId}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs uppercase text-slate-500 font-bold">${ex.desc}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="printTicket(${i})" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
 
             document.getElementById('list-users').innerHTML = Object.keys(userDb).map(u => `<tr><td class="p-6 uppercase font-black">${u}</td><td class="p-6"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-[9px] font-black uppercase">${userDb[u].role}</span></td><td class="p-6 text-center"><button onclick="removeUser('${u}')" class="text-red-400"><i data-lucide="user-x"></i></button></td></tr>`).join('');
 
@@ -1900,6 +1921,9 @@
                         <p><strong>ASSET UNIT:</strong> ${data.unitId}</p>
                         <p><strong>TYPE:</strong> ${data.type}</p>
                         <p><strong>DESCRIPTION:</strong> ${data.desc}</p>
+                        ${data.ref ? `<p><strong>REFERENCE:</strong> ${esc(data.ref)}</p>` : ''}
+                        ${data.remarks ? `<p><strong>REMARKS:</strong> ${esc(data.remarks)}</p>` : ''}
+                        ${data.enteredBy ? `<p><strong>ENTERED BY:</strong> ${esc(data.enteredBy)}</p>` : ''}
                         <div style="border-top: 1px solid #000; border-bottom: 1px solid #000; margin: 10px 0; padding: 5px 0; font-size: 16px; text-align: right;">
                             <strong>AMOUNT: ${php(data.amount)}</strong>
                         </div>
@@ -1962,7 +1986,7 @@
                     if(p.qty < partQty) return alert(`Insufficient stock for ${p.name}. Only ${p.qty} available.`);
                     p.qty -= partQty;
                     partName = p.name;
-                    db.finance.push({
+                    db.finance.push({ enteredBy: activeUser ? activeUser.name : 'unknown',
                         date: getNow(),
                         unitId: unitId,
                         type: 'COST',
@@ -2003,7 +2027,7 @@
 
             const fullItemDesc = itemsSummary.join(', ');
             db.po.push({ date, vendor, item: fullItemDesc, amount: grandTotal, unitId, notes });
-            db.finance.push({ date, unitId, type: 'COST', desc: `[PO] ${vendor} - ${fullItemDesc}`, amount: grandTotal });
+            db.finance.push({ enteredBy: activeUser ? activeUser.name : 'unknown', date, unitId, type: 'COST', desc: `[PO] ${vendor} - ${fullItemDesc}`, amount: grandTotal });
 
             document.getElementById('po-vendor').value = '';
             document.getElementById('po-notes').value = '';
@@ -2036,7 +2060,8 @@
             if(grandTotal <= 0) return alert("Please include at least one valid expense line item.");
 
             const fullDesc = `[${cat}] ${itemsSummary.join(', ')}`;
-            db.finance.push({ date, unitId, type: 'COST', desc: fullDesc, amount: grandTotal });
+            db.finance.push({ date, unitId, type: 'COST', desc: fullDesc, amount: grandTotal, ref: document.getElementById('exp-ref').value.trim(), remarks: document.getElementById('exp-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown' });
+            ['exp-ref','exp-remarks'].forEach(id => document.getElementById(id).value = '');
 
             document.querySelectorAll('#exp-items-container input').forEach(inp => inp.value = '');
             document.querySelectorAll('#exp-items-container .item-amount-label').forEach(lbl => lbl.innerText = '₱0.00');
@@ -2066,7 +2091,8 @@
             if(grandTotal <= 0) return alert("Please include at least one valid income line item.");
 
             const fullDesc = itemsSummary.join(', ');
-            db.finance.push({ date, unitId, type: 'REVENUE', desc: fullDesc, amount: grandTotal });
+            db.finance.push({ date, unitId, type: 'REVENUE', desc: fullDesc, amount: grandTotal, ref: document.getElementById('rev-ref').value.trim(), remarks: document.getElementById('rev-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown' });
+            ['rev-ref','rev-remarks'].forEach(id => document.getElementById(id).value = '');
 
             document.querySelectorAll('#rev-items-container input').forEach(inp => inp.value = '');
             document.querySelectorAll('#rev-items-container .item-amount-label').forEach(lbl => lbl.innerText = '₱0.00');
