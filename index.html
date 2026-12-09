@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <script>window.IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);</script>
-    <title>Fleet OS Apex v12.0 | Ullswater Corporation</title>
+    <title>Fleet OS Apex v13.0 | Ullswater Corporation</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -94,6 +94,8 @@ html{-webkit-text-size-adjust:100%}
   #pr-form .grid:first-of-type>div:nth-child(3),#pr-form .grid:first-of-type>div:nth-child(4),#pr-form .grid:first-of-type>div:nth-child(11){grid-column:1/-1}
 }
 @media print{#mob-bar,#mob-backdrop,#mob-sheet-wrap{display:none!important}}
+#fx-tview .fmt-a4 .receipt-print-only{zoom:.8}
+#tab-forms .rcf{max-width:100%}
 </style>
 </head>
 <body class="flex h-screen overflow-hidden">
@@ -132,6 +134,7 @@ html{-webkit-text-size-adjust:100%}
             <button onclick="switchTab('motorpool')" id="nav-motorpool" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="wrench"></i> <span class="font-bold">Motorpool Logs</span></button>
             <button onclick="switchTab('po')" id="nav-po" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="file-text"></i> <span class="font-bold">Purchase Orders</span></button>
             <button onclick="switchTab('pos')" id="nav-pos" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="shopping-cart"></i> <span class="font-bold">POS & Item Ledger</span></button>
+            <button onclick="switchTab('forms')" id="nav-forms" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="clipboard-list"></i> <span class="font-bold">Forms &amp; Tickets</span></button>
             <button onclick="switchTab('payroll')" id="nav-payroll" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="banknote"></i> <span class="font-bold">Payroll Settlement</span></button>
             <button onclick="switchTab('finance')" id="nav-finance" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="credit-card"></i> <span class="font-bold">Unified Ledger</span></button>
             <button onclick="switchTab('users')" id="nav-users" class="admin-only w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white text-blue-400"><i data-lucide="user-cog"></i> <span class="font-bold">User Access</span></button>
@@ -539,6 +542,98 @@ html{-webkit-text-size-adjust:100%}
                             <tbody id="pr-ledger" class="divide-y text-xs font-bold"></tbody>
                         </table></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- FORMS & TICKETS (ported from data_entry_with_receipt_forms_v8) -->
+            <div id="tab-forms" class="tab-content">
+                <div id="fx-strip" class="flex gap-2 mb-5 overflow-x-auto no-print pb-1"></div>
+
+                <!-- DATA ENTRY -->
+                <div id="fx-p-entry" class="max-w-2xl mx-auto space-y-4">
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3">
+                        <label class="text-[10px] font-black text-slate-400 uppercase block">Active form</label>
+                        <div class="flex gap-2"><select id="fx-form" onchange="fxPickForm(this.value)" class="flex-1 p-3 rounded-xl bg-slate-50 font-bold text-sm"></select><button onclick="fxRenderEntry(true)" class="px-4 rounded-xl bg-slate-100 font-black text-[10px] uppercase">Clear</button></div>
+                        <label class="text-[10px] font-black text-amber-600 uppercase block pt-1">Scanned / printed receipt reference (optional)</label>
+                        <div class="flex gap-2"><input id="fx-ref" placeholder="e.g. RCT-261209-001" class="flex-1 p-3 rounded-xl bg-amber-50 border border-amber-200 font-mono font-bold text-sm uppercase"><button onclick="fxScanRef('fx-ref')" class="px-4 rounded-xl bg-amber-500 text-white font-black text-[10px] uppercase">Scan</button></div>
+                    </div>
+                    <div id="fx-fields" class="bg-white rounded-3xl border shadow-sm p-5 space-y-4"></div>
+                    <div id="fx-post-note" class="text-[11px] font-bold text-slate-500 px-2"></div>
+                    <button onclick="fxSubmit()" class="fx-edit w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-xs uppercase shadow-lg">Submit &amp; Generate Ticket</button>
+                </div>
+
+                <!-- FORM DESIGNER -->
+                <div id="fx-p-design" class="hidden space-y-4">
+                    <div class="fx-edit flex flex-wrap gap-2">
+                        <button onclick="fxNewForm()" class="bg-blue-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow">+ New Form</button>
+                        <button onclick="fxDupForm()" class="bg-slate-800 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Duplicate</button>
+                        <button onclick="fxDelForm()" class="bg-red-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Delete Form</button>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+                        <div class="bg-white rounded-3xl border shadow-sm p-4"><p class="text-[10px] font-black uppercase text-slate-400 mb-2">Form templates</p><div id="fx-dlist" class="space-y-2"></div></div>
+                        <div id="fx-dedit" class="lg:col-span-2 bg-white rounded-3xl border shadow-sm p-5 space-y-4"></div>
+                    </div>
+                </div>
+
+                <!-- RECEIPT FORMS -->
+                <div id="fx-p-rcpt" class="hidden space-y-4">
+                    <p class="text-xs font-bold text-slate-500 max-w-3xl">Print blank receipts that mirror a Data Entry form. Each has a unique reference and QR. Fill in by hand, then type or scan the reference into Data Entry to link the ticket.</p>
+                    <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 items-start">
+                        <div class="xl:col-span-2 bg-white rounded-3xl border shadow-sm p-5 space-y-3">
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Form to mirror</label><select id="fx-rc-form" onchange="fxRcSet('form',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-sm"></select></div>
+                            <div class="grid grid-cols-2 gap-2"><button id="fx-rc-a4" onclick="fxRcSet('paper','a4')" class="py-3 rounded-xl font-black text-[10px] uppercase border">A4</button><button id="fx-rc-p58" onclick="fxRcSet('paper','pos58')" class="py-3 rounded-xl font-black text-[10px] uppercase border">POS 58 mm</button></div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Refs to assign</label><input type="number" id="fx-rc-qty" min="1" max="200" onchange="fxRcSet('qty',+this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-sm"></div>
+                                <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Copies each</label><input type="number" id="fx-rc-copies" min="1" max="20" onchange="fxRcSet('copies',+this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-sm"></div>
+                                <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Prefix</label><input id="fx-rc-prefix" maxlength="8" onchange="fxRcSet('prefix',this.value.toUpperCase())" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-sm uppercase"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2"><div id="fx-rc-ppw"><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">A4 receipts per sheet</label><select id="fx-rc-pp" onchange="fxRcSet('pp',+this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-sm"><option value="1">1 (full page)</option><option value="2">2 per sheet</option><option value="4">4 per sheet</option></select></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Header name</label><input id="fx-rc-org" onchange="fxRcSet('org',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-sm"></div></div>
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" id="fx-rc-cut" onchange="fxRcSet('cut',this.checked)" class="w-5 h-5"> Print cut-line guides (✂)</label>
+                            <div class="fx-edit grid grid-cols-2 gap-2"><button onclick="fxRcIssue(true)" class="col-span-2 bg-emerald-600 text-white py-3.5 rounded-xl font-black text-[10px] uppercase shadow">Assign references &amp; print</button><button onclick="fxRcIssue(false)" class="bg-slate-100 py-3 rounded-xl font-black text-[10px] uppercase">Assign only</button><button onclick="fxRcBlank()" class="bg-slate-100 py-3 rounded-xl font-black text-[10px] uppercase">Print 1 blank</button></div>
+                            <details class="bg-slate-50 rounded-xl p-3"><summary class="text-[10px] font-black uppercase cursor-pointer">Receipt layout (show / rename / order / box size)</summary><div id="fx-rc-layout" class="mt-2 space-y-2"></div></details>
+                        </div>
+                        <div class="xl:col-span-3 bg-slate-200 rounded-3xl p-3 overflow-auto"><div id="fx-rc-prev" class="bg-white shadow-xl mx-auto"></div></div>
+                    </div>
+                    <div class="bg-white rounded-3xl border shadow-sm overflow-hidden"><div class="p-4 border-b"><p class="text-[10px] font-black uppercase text-slate-500">Assigned references</p></div><div class="overflow-x-auto"><table class="w-full text-left text-xs font-bold"><thead class="bg-slate-950 text-white text-[10px] uppercase"><tr><th class="p-3">Reference</th><th class="p-3">Form</th><th class="p-3">Issued</th><th class="p-3">Status</th><th class="p-3">Ticket</th><th class="p-3 no-print"></th></tr></thead><tbody id="fx-rc-issued" class="divide-y"></tbody></table></div></div>
+                </div>
+
+                <!-- TICKET LEDGER -->
+                <div id="fx-p-ledger" class="hidden space-y-4">
+                    <div id="fx-l-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                    <div class="bg-white rounded-3xl border shadow-sm p-4 grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <select id="fx-lf-form" onchange="fxRenderLedger()" class="p-3 rounded-xl bg-slate-50 font-bold text-xs"></select>
+                        <select id="fx-lf-status" onchange="fxRenderLedger()" class="p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="">All status</option><option value="VALID">Valid</option><option value="VOID">Void</option></select>
+                        <input type="date" id="fx-lf-from" onchange="fxRenderLedger()" class="p-3 rounded-xl bg-slate-50 font-bold text-xs"><input type="date" id="fx-lf-to" onchange="fxRenderLedger()" class="p-3 rounded-xl bg-slate-50 font-bold text-xs">
+                        <input id="fx-lf-q" oninput="fxRenderLedger()" placeholder="Search ticket / value…" class="col-span-2 md:col-span-1 p-3 rounded-xl bg-slate-50 font-bold text-xs">
+                    </div>
+                    <div class="flex gap-2"><button onclick="fxCsv()" class="bg-amber-500 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Export CSV</button></div>
+                    <div class="bg-white rounded-3xl border shadow-sm overflow-x-auto"><table class="w-full text-left text-xs font-bold min-w-[680px]"><thead class="bg-slate-950 text-white text-[10px] uppercase"><tr><th class="p-3">Ticket</th><th class="p-3">Date</th><th class="p-3">Form</th><th class="p-3">Operator</th><th class="p-3">Details</th><th class="p-3">Status</th><th class="p-3 no-print"></th></tr></thead><tbody id="fx-l-body" class="divide-y"></tbody></table></div>
+                </div>
+
+                <!-- KPI DASHBOARD -->
+                <div id="fx-p-kpi" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center gap-2"><select id="fx-k-per" onchange="fxKSet('period',this.value)" class="p-3 rounded-xl bg-white border font-bold text-xs"><option value="all">All time</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="month">This month</option><option value="year">This year</option></select>
+                    <button onclick="fxWEdit()" class="fx-edit bg-blue-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow">+ Widget</button><button onclick="fxKReset()" class="fx-edit bg-slate-100 px-5 py-3 rounded-xl font-black text-[10px] uppercase">Reset to starter</button></div>
+                    <div id="fx-k-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                </div>
+
+                <!-- STATEMENT -->
+                <div id="fx-p-stmt" class="hidden space-y-4">
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="col-span-2"><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Form</label><select id="fx-s-form" onchange="fxSSet('form',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Group by (unit)</label><select id="fx-s-unit" onchange="fxSSet('unit',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Amount field</label><select id="fx-s-amt" onchange="fxSSet('amount',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Date source</label><select id="fx-s-datef" onchange="fxSSet('dateF',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">From</label><input type="date" id="fx-s-from" onchange="fxSSet('from',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">To</label><input type="date" id="fx-s-to" onchange="fxSSet('to',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Tax / withholding %</label><input type="number" step="any" id="fx-s-tax" onchange="fxSSet('tax',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Other deduction ₱</label><input type="number" step="any" id="fx-s-other" onchange="fxSSet('other',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Additional ₱</label><input type="number" step="any" id="fx-s-add" onchange="fxSSet('add',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        <div class="col-span-2"><button onclick="fxSPrint()" class="w-full bg-blue-600 text-white py-3.5 rounded-xl font-black text-[10px] uppercase shadow">Print Statement (A4 / POS 58)</button></div>
+                    </div>
+                    <div id="fx-s-units" class="bg-white rounded-3xl border shadow-sm p-4 flex flex-wrap gap-2"></div>
+                    <div id="fx-s-out" class="bg-white rounded-3xl border shadow-sm overflow-x-auto"></div>
                 </div>
             </div>
 
@@ -4155,6 +4250,7 @@ const cmpNat = (a, b) => String(a).localeCompare(String(b), undefined, { numeric
 function ensureNewColls() {
     if (!Array.isArray(db.pos)) db.pos = [];
     if (window.prDb) prDb();
+    if (window.fxDb) fxDb();
     if (!Array.isArray(db.invLedger)) db.invLedger = [];
     if (!db.invLedger.length && (db.inventory || []).length) {   // one-time opening balances for stock that already exists
         db.inventory.forEach(i => db.invLedger.push({ date: i.timestamp || getNow(), item: i.name, type: 'OPEN', qty: +i.qty || 0, cost: +i.cost || 0, unitId: '', ref: 'OPENING BALANCE', by: '' }));
@@ -4487,7 +4583,7 @@ function pvCsv() {
 }
 
 function renderNewModules() {
-    [catInit, renderPOS, renderIL, renderPivot, renderPayroll, renderSoaCat, catRefreshAll].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+    [catInit, renderPOS, renderIL, renderPivot, renderPayroll, renderForms, renderSoaCat, catRefreshAll].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
 }
 
 
@@ -4950,7 +5046,7 @@ function mobSheet(open) {
     const lab = (t, inner, cls) => ed ? `<label class="${cls} text-white rounded-2xl px-3 py-3 font-black text-[11px] uppercase shadow flex items-center justify-center text-center cursor-pointer">${t}${inner}</label>` : '';
     w.firstElementChild.innerHTML = `<div class="flex items-center justify-between mb-3"><p class="font-black uppercase text-sm text-slate-800">Quick Actions</p><button onclick="mobSheet(false)" class="p-2 px-3 rounded-xl bg-slate-100 font-black">✕</button></div>
     <p class="text-[10px] font-black uppercase text-slate-400 mb-2">Add entry</p>
-    <div class="grid grid-cols-2 gap-2 mb-4">${b('+ POS Sale', 'posOpen()', 'bg-teal-700', 1)}${b('+ Expense', "openModal('exp')", 'bg-red-600', 1)}${b('+ Income', "openModal('rev')", 'bg-green-600', 1)}${b('+ Purchase Order', "openModal('po')", 'bg-blue-900', 1)}${b('Payroll Settlement', "switchTab('payroll')", 'bg-purple-700', 1)}${b('+ Staff', "openModal('staff')", 'bg-indigo-600', 1)}${b('+ Asset / Unit', "openModal('reg')", 'bg-slate-800', 1)}${b('Scan QR', "openScanner('open')", 'bg-emerald-600')}</div>
+    <div class="grid grid-cols-2 gap-2 mb-4">${b('+ POS Sale', 'posOpen()', 'bg-teal-700', 1)}${b('+ Expense', "openModal('exp')", 'bg-red-600', 1)}${b('+ Income', "openModal('rev')", 'bg-green-600', 1)}${b('+ Purchase Order', "openModal('po')", 'bg-blue-900', 1)}${b('Payroll Settlement', "switchTab('payroll')", 'bg-purple-700', 1)}${b('+ Staff', "openModal('staff')", 'bg-indigo-600', 1)}${b('+ Asset / Unit', "openModal('reg')", 'bg-slate-800', 1)}${b('Form Entry', "switchTab('forms');fxSub('entry')", 'bg-cyan-700', 1)}${b('Scan QR', "openScanner('open')", 'bg-emerald-600')}</div>
     <p class="text-[10px] font-black uppercase text-slate-400 mb-2">Data &amp; tools</p>
     <div class="grid grid-cols-2 gap-2">${b('Print Ledger', 'printDept()', 'bg-indigo-500')}${b('Export CSV', 'exportCSV()', 'bg-amber-600')}${lab('Import CSV', '<input type="file" class="hidden" onchange="mobSheet(false);importCSV(this)">', 'bg-orange-600')}${b('Google Sheet Sync', 'openSyncModal()', 'bg-slate-600')}${b('Backup (JSON)', 'saveJSON()', 'bg-blue-600')}${lab('Restore (JSON)', '<input type="file" class="hidden" onchange="mobSheet(false);loadJSON(this)">', 'bg-green-700')}${b('Logout', 'logout()', 'bg-slate-500')}</div>`;
     w.classList.add('show');
@@ -4961,6 +5057,447 @@ function mobBoot() {
     mobNavSync(currentTab || 'dashboard');
 }
 document.addEventListener('DOMContentLoaded', mobBoot);
+
+/* ===================================================================
+   v13  FORMS & TICKETS  (Data Entry · Form Designer · Receipt Forms ·
+   Ticket Ledger · KPI Dashboard · Statement) — ported from
+   data_entry_with_receipt_forms_v8 and wired into Fleet OS
+   =================================================================== */
+const FX_TYPES = [['text', 'Text'], ['numbers', 'Number'], ['dropdown', 'Dropdown'], ['list', 'Checklist (multi)'], ['date', 'Date'], ['time', 'Time'], ['datetime', 'Date & time'], ['computation', 'Computation'], ['autonumber', 'Auto number'], ['checkbox', 'Yes / No'], ['barcode', 'Barcode / QR text'], ['location', 'GPS location'], ['image', 'Photo'], ['signature', 'Signature'], ['static', 'Static note']];
+const FX_SUBS = [['entry', 'Data Entry'], ['design', 'Form Designer'], ['rcpt', 'Receipt Forms'], ['ledger', 'Ticket Ledger'], ['kpi', 'KPI Dashboard'], ['stmt', 'Statement']];
+const FX_COL = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#db2777', '#4b5563'];
+let fxSubTab = 'entry', fxDesignId = '', fxEntrySig = '';
+const fxRid = () => Math.random().toString(36).slice(2, 8);
+const fxSaveLS = () => { try { localStorage.setItem('ULLSWATER_FLEET_APEX_V10', JSON.stringify(db)); } catch (e) {} };
+const fxNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; };
+const fxIsNum = t => t === 'numbers' || t === 'computation';
+const fxSlug = (s, used) => { let b = String(s || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'field'; if (/^\d/.test(b)) b = 'f_' + b; let x = b, i = 2; while (used.has(x)) x = b + '_' + i++; return x; };
+function fxSeed() {
+    const units = (db.fleet || []).map(f => f.id);
+    const F = (label, type, extra) => Object.assign({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, '_'), label, type, required: false }, extra || {});
+    return [
+        { id: 'frm_haul', name: 'Haulage Dispatch', post: { mode: 'REVENUE', amount: 'amount', unit: 'unit', sub1: 'route', sub2: '' }, fields: [F('Date', 'date', { required: true }), F('Unit', 'dropdown', { required: true, options: units }), F('Driver', 'text'), F('Route', 'text'), F('Trips', 'numbers', { required: true }), F('Rate', 'numbers'), F('Amount', 'computation', { formula: 'trips * rate' }), F('Remarks', 'text')] },
+        { id: 'frm_fuel', name: 'Fuel Log', post: { mode: 'COST', amount: 'cost', unit: 'unit', sub1: 'fuel_type', sub2: '' }, fields: [F('Date', 'date', { required: true }), F('Unit', 'dropdown', { required: true, options: units }), F('Fuel Type', 'dropdown', { options: ['Diesel', 'Gasoline'] }), F('Liters', 'numbers', { required: true }), F('Price', 'numbers'), F('Cost', 'computation', { formula: 'liters * price' }), F('Odometer', 'numbers')] }
+    ];
+}
+function fxDb() {
+    if (!db.fx || typeof db.fx !== 'object') db.fx = {};
+    const F = db.fx;
+    if (!Array.isArray(F.forms) || !F.forms.length) F.forms = fxSeed();
+    if (!Array.isArray(F.tickets)) F.tickets = [];
+    if (!Array.isArray(F.issued)) F.issued = [];
+    const def = (k, d) => { if (!F[k] || typeof F[k] !== 'object') F[k] = {}; Object.keys(d).forEach(x => { if (F[k][x] === undefined) F[k][x] = d[x]; }); };
+    def('rc', { form: '', paper: 'a4', qty: 4, copies: 1, prefix: 'RCT', pp: 2, cut: true, org: 'ULLSWATER CORP', layout: {} });
+    def('kpi', { period: 'all', widgets: null });
+    def('stmt', { form: '', unit: '', amount: '', dateF: '', from: '', to: '', sel: [], targets: {}, tax: '', other: '', add: '' });
+    if (!F.active || !F.forms.some(f => f.id === F.active)) F.active = F.forms[0].id;
+    return F;
+}
+const fxForm = id => fxDb().forms.find(f => f.id === id);
+const fxFieldBy = (form, id) => form.fields.find(f => f.id === id);
+const fxTid = () => { const d = new Date(), y = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'), al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', used = new Set(fxDb().tickets.map(t => t.id)); let t; do { t = 'TKT-' + y + '-' + Array.from({ length: 4 }, () => al[Math.floor(Math.random() * al.length)]).join(''); } while (used.has(t)); return t; };
+
+// ---------- sub-tabs ----------
+function fxSub(t) {
+    fxSubTab = t;
+    FX_SUBS.forEach(([k]) => { const p = $id('fx-p-' + k); if (p) p.classList.toggle('hidden', k !== t); });
+    $id('fx-strip').innerHTML = FX_SUBS.map(([k, l]) => `<button onclick="fxSub('${k}')" class="shrink-0 px-5 py-3 rounded-2xl font-black text-[10px] uppercase border ${k === t ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'}">${l}</button>`).join('');
+    fxRender();
+}
+function fxRender() {
+    const F = fxDb();
+    try { ({ entry: fxRenderEntry, design: fxRenderDesign, rcpt: fxRenderRc, ledger: fxRenderLedger, kpi: fxRenderKpi, stmt: fxRenderStmt })[fxSubTab](); } catch (e) { console.error('fx', e); }
+    document.querySelectorAll('#tab-forms .fx-edit').forEach(e => e.style.display = canEditNow() ? '' : 'none');
+}
+function renderForms() { if (!$id('tab-forms')) return; fxDb(); if (!$id('fx-strip').children.length) fxSub(fxSubTab); else if (!document.activeElement || !document.activeElement.closest('#fx-p-design')) fxRender(); }
+const fxFormOpts = (sel, withAll) => (withAll ? '<option value="">All forms</option>' : '') + fxDb().forms.map(f => `<option value="${attrEsc(f.id)}" ${f.id === sel ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
+
+// ---------- DATA ENTRY ----------
+function fxPickForm(id) { fxDb().active = id; fxSaveLS(); fxRenderEntry(true); }
+function fxFieldHtml(f) {
+    const id = 'fx_' + f.id, IN = 'w-full p-3 rounded-xl bg-slate-50 border font-bold text-sm';
+    switch (f.type) {
+        case 'numbers': return `<input type="number" step="any" id="${id}" oninput="fxCalc()" class="${IN}" placeholder="0">`;
+        case 'dropdown': return `<select id="${id}" onchange="fxCalc()" class="${IN}"><option value="">Select…</option>${(f.options || []).map(o => `<option value="${attrEsc(o)}">${esc(o)}</option>`).join('')}</select>`;
+        case 'list': return `<div id="${id}" class="bg-slate-50 border rounded-xl p-3 space-y-2">${(f.options || []).map(o => `<label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" value="${attrEsc(o)}" class="w-5 h-5"> ${esc(o)}</label>`).join('') || '<i class="text-xs text-slate-400">No items configured</i>'}</div>`;
+        case 'date': return `<input type="date" id="${id}" value="${new Date().toISOString().slice(0, 10)}" class="${IN}">`;
+        case 'time': return `<input type="time" id="${id}" class="${IN}">`;
+        case 'datetime': return `<input type="datetime-local" id="${id}" class="${IN}">`;
+        case 'computation': return `<input type="text" id="${id}" readonly placeholder="Auto-calculated" class="w-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-black text-sm">`;
+        case 'autonumber': { const a = f.auto || {}; return `<input type="text" id="${id}" readonly value="${attrEsc((a.prefix || '') + String(a.next || 1).padStart(a.pad || 4, '0'))}" class="w-full p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-mono font-black text-sm">`; }
+        case 'checkbox': return `<label class="flex items-center gap-3 font-bold text-sm"><input type="checkbox" id="${id}" class="w-6 h-6"> Yes</label>`;
+        case 'barcode': return `<div class="flex gap-2"><input type="text" id="${id}" oninput="fxCalc()" placeholder="Scan or type…" class="${IN}"><button type="button" onclick="fxScanRef('${id}')" class="px-4 rounded-xl bg-slate-800 text-white font-black text-[10px] uppercase">Scan</button></div>`;
+        case 'location': return `<div class="flex gap-2"><input type="text" id="${id}" readonly placeholder="Tap to capture GPS" class="${IN}"><button type="button" onclick="fxLoc('${id}')" class="px-4 rounded-xl bg-slate-800 text-white font-black text-[10px] uppercase">GPS</button></div>`;
+        case 'image': return `<input type="hidden" id="${id}"><div class="flex flex-wrap gap-2 items-center"><label class="bg-blue-600 text-white px-4 py-3 rounded-xl font-black text-[10px] uppercase cursor-pointer">Take / choose photo<input type="file" accept="image/*" capture="environment" class="hidden" onchange="fxImg('${id}',this)"></label><button type="button" onclick="fxImgSet('${id}','')" class="px-4 py-3 rounded-xl bg-slate-100 font-black text-[10px] uppercase">Clear</button></div><img id="${id}_pv" class="hidden max-h-32 rounded-lg mt-2">`;
+        case 'signature': return `<input type="hidden" id="${id}"><canvas id="${id}_cv" class="w-full rounded-xl border bg-white" style="height:140px;touch-action:none"></canvas><button type="button" onclick="fxSigClear('${id}')" class="mt-1 px-4 py-2 rounded-xl bg-slate-100 font-black text-[10px] uppercase">Clear signature</button>`;
+        case 'static': return `<p class="text-sm font-bold text-slate-500 whitespace-pre-line">${esc(f.text || '')}</p>`;
+        default: return `<input type="text" id="${id}" oninput="fxCalc()" placeholder="Enter value…" class="${IN}">`;
+    }
+}
+function fxRenderEntry(force) {
+    const F = fxDb(), form = fxForm(F.active); if (!form) return;
+    $id('fx-form').innerHTML = fxFormOpts(F.active);
+    const sig = F.active + JSON.stringify(form.fields) + JSON.stringify(form.post || {});
+    if (!force && sig === fxEntrySig && $id('fx-fields').children.length) return;
+    fxEntrySig = sig;
+    $id('fx-fields').innerHTML = form.fields.map(f => `<div>${f.type === 'static' ? '' : `<label class="text-[10px] font-black text-slate-400 uppercase block mb-1">${esc(f.label)}${f.required ? ' <span class="text-red-500">*</span>' : ''}</label>`}${fxFieldHtml(f)}</div>`).join('') || '<p class="text-slate-400 text-sm">This form has no fields yet. Add some in Form Designer.</p>';
+    form.fields.filter(f => f.type === 'signature').forEach(f => fxSigInit('fx_' + f.id));
+    const p = form.post;
+    $id('fx-post-note').textContent = p && p.mode ? `Posts to the unit ledger as ${p.mode === 'REVENUE' ? 'INCOME' : 'EXPENSE'} (Major / Sub 1 / Sub 2 mapped in Form Designer).` : 'This form only creates a ticket (not posted to the unit ledger).';
+    fxCalc();
+}
+function fxVal(f) {
+    const el = $id('fx_' + f.id); if (!el) return '';
+    if (f.type === 'checkbox') return el.checked ? 'Yes' : 'No';
+    if (f.type === 'list') return [...el.querySelectorAll('input:checked')].map(i => i.value).join(', ');
+    return el.value;
+}
+function fxCalc() {
+    const form = fxForm(fxDb().active); if (!form) return;
+    form.fields.forEach(f => {
+        if (f.type !== 'computation') return;
+        const el = $id('fx_' + f.id); if (!el) return;
+        let ex = String(f.formula || '').replace(/[A-Za-z_][A-Za-z0-9_]*/g, m => { const g = fxFieldBy(form, m); return g ? String(fxNum(fxVal(g))) : '0'; }), out = 0;
+        if (ex.trim() && /^[0-9+\-*/().\s eE]*$/.test(ex)) { try { out = Function('"use strict";return (' + ex + ')')(); } catch (e) { out = 0; } }
+        el.value = (isFinite(out) ? out : 0).toFixed(2);
+    });
+}
+function fxLoc(id) { if (!navigator.geolocation) return alert('GPS not available on this device.'); navigator.geolocation.getCurrentPosition(p => $id(id).value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6), e => alert('Could not get location: ' + e.message), { enableHighAccuracy: true, timeout: 15000 }); }
+function fxImgSet(id, v) { $id(id).value = v; const pv = $id(id + '_pv'); if (pv) { pv.src = v || ''; pv.classList.toggle('hidden', !v); } }
+function fxImg(id, inp) {
+    const f = inp.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const s = Math.min(1, 720 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); fxImgSet(id, c.toDataURL('image/jpeg', 0.6)); URL.revokeObjectURL(url); inp.value = ''; };
+    img.src = url;
+}
+function fxSigInit(id) {
+    const cv = $id(id + '_cv'); if (!cv) return;
+    cv.width = cv.clientWidth * 2 || 600; cv.height = 280;
+    const g = cv.getContext('2d'); g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = '#0f172a'; let on = false;
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = e => { on = true; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); g.beginPath(); g.moveTo(x, y); };
+    cv.onpointermove = e => { if (!on) return; const [x, y] = pt(e); g.lineTo(x, y); g.stroke(); };
+    cv.onpointerup = () => { on = false; $id(id).value = cv.toDataURL('image/png'); };
+}
+function fxSigClear(id) { const cv = $id(id + '_cv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); $id(id).value = ''; }
+async function fxScanRef(targetId) {
+    if (!('BarcodeDetector' in window)) return alert('Camera QR scanning is not supported by this browser. Type the reference, or use a handheld scanner into the field.');
+    const w = document.createElement('div'); w.className = 'fixed inset-0 bg-slate-900/95 z-[400] flex flex-col items-center justify-center p-4 gap-3';
+    w.innerHTML = '<video autoplay playsinline muted class="w-full max-w-md rounded-2xl"></video><p class="text-white text-xs font-bold">Point the camera at the QR code</p><button class="bg-white px-6 py-3 rounded-xl font-black text-xs uppercase">Cancel</button>';
+    document.body.appendChild(w); const v = w.querySelector('video'); let stream, stop = false;
+    const done = val => { stop = true; if (stream) stream.getTracks().forEach(t => t.stop()); w.remove(); if (val != null) { const m = /^FOS[FR]1\|(.+)$/.exec(val); $id(targetId).value = (m ? m[1] : val).trim(); if (targetId === 'fx-ref') fxFromRef($id(targetId).value); } };
+    w.querySelector('button').onclick = () => done(null);
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); v.srcObject = stream; } catch (e) { w.remove(); return alert('Camera not available: ' + e.message); }
+    const det = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'ean_13', 'code_39'] });
+    (async function loop() { if (stop) return; try { const r = await det.detect(v); if (r.length) return done(r[0].rawValue); } catch (e) {} setTimeout(loop, 250); })();
+}
+function fxFromRef(ref) { const is = fxDb().issued.find(x => x.ref === ref); if (is && is.formId && fxForm(is.formId)) { fxPickForm(is.formId); $id('fx-ref').value = ref; fosToast(`Reference <b>${esc(ref)}</b> → ${esc(is.formName)}`); } }
+function fxSubmit() {
+    const F = fxDb(), form = fxForm(F.active); if (!form) return;
+    if (!canEditNow()) return alert('Your role cannot submit entries.');
+    for (const f of form.fields) {
+        if (!f.required || f.type === 'static') continue;
+        const v = fxVal(f);
+        if (!String(v).trim() || (f.type === 'checkbox' && v === 'No')) { alert(`"${f.label}" is required.`); const e = $id('fx_' + f.id); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center' }); return; }
+    }
+    fxCalc();
+    const data = {}; form.fields.forEach(f => { if (f.type !== 'static') data[f.label] = fxVal(f); });
+    const ref = ($id('fx-ref').value || '').trim(), id = fxTid();
+    const t = { id, ts: new Date().toISOString(), user: activeUser ? activeUser.name : '', formId: form.id, formName: form.name, data, status: 'VALID', sourceRef: ref };
+    form.fields.filter(f => f.type === 'autonumber').forEach(f => { f.auto = f.auto || {}; f.auto.next = (f.auto.next || 1) + 1; });
+    const is = ref && F.issued.find(x => x.ref === ref); if (is) { is.status = 'USED'; is.ticket = id; }
+    fxPostLedger(form, t);
+    F.tickets.unshift(t);
+    $id('fx-ref').value = '';
+    refresh(); fxRenderEntry(true); fxView(id);
+}
+function fxPostLedger(form, t) {
+    const p = form.post; if (!p || !p.mode) return;
+    const g = fid => { const f = fid && fxFieldBy(form, fid); return f ? (t.data[f.label] || '') : ''; };
+    const amount = fxNum(g(p.amount)); if (amount <= 0) return;
+    const tid = genTid(p.mode === 'REVENUE' ? 'INC' : 'EXP', getNow());
+    db.finance.push({ date: getNow(), unitId: g(p.unit) || 'OVERHEAD', sub1: g(p.sub1), sub2: g(p.sub2), type: p.mode, cat: 'Forms', desc: `[Form] ${form.name} · ${t.id}`, amount, enteredBy: t.user || 'forms', tid, fxTicket: t.id });
+    t.finTid = tid;
+}
+
+// ---------- ticket view / print ----------
+function fxTicketHtml(t) {
+    const rows = Object.keys(t.data).map(k => { const v = String(t.data[k] == null ? '' : t.data[k]); const c = /^data:image\//.test(v) ? `<img src="${attrEsc(v)}" style="max-width:100%;max-height:30mm">` : (esc(v) || '—'); return `<tr><td style="padding:2px 4px 2px 0;font-weight:bold;vertical-align:top;width:42%">${esc(k)}</td><td style="padding:2px 0;word-break:break-word">${c}</td></tr>`; }).join('');
+    const m = (a, b) => b ? `<tr><td style="padding:1px 4px 1px 0;font-weight:bold">${a}</td><td style="text-align:right">${esc(b)}</td></tr>` : '';
+    return `<div class="receipt-print-only" style="font-family:'Courier New',Courier,monospace;color:#000;font-size:11px;line-height:1.35;">
+<div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:8px;margin-bottom:8px;"><h2 style="margin:0;font-size:16px;">${esc(fxDb().rc.org || 'ULLSWATER CORP')}</h2><p style="margin:2px 0 0;font-size:10px;">${esc(t.formName).toUpperCase()}</p></div>
+${t.status === 'VOID' ? '<div style="text-align:center;border:3px solid #000;font-weight:900;font-size:18px;letter-spacing:6px;margin-bottom:6px">VOID</div>' : ''}
+<table style="width:100%;border-collapse:collapse;font-size:10px;">${m('TICKET', t.id)}${m('DATE', new Date(t.ts).toLocaleString('en-PH'))}${m('OPERATOR', t.user)}${m('REF', t.sourceRef)}</table>
+<div style="border-top:1px solid #000;margin-top:6px;padding-top:4px"><table style="width:100%;border-collapse:collapse;font-size:11px;">${rows}</table></div>
+${tktQrBlock(t.id, 'FOSF1|' + t.id)}</div>`;
+}
+function fxView(id) {
+    const t = fxDb().tickets.find(x => x.id === id); if (!t) return;
+    const old = $id('fx-modal'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'fx-modal'; m.className = 'fixed inset-0 bg-slate-900/90 z-[300] flex items-center justify-center p-3';
+    const draw = () => {
+        const a4 = rcptFmt === 'a4', ed = canEditNow(), adm = activeUser && activeUser.role === 'admin';
+        m.innerHTML = `<div class="bg-white w-full ${a4 ? 'max-w-2xl' : 'max-w-md'} rounded-3xl p-5 shadow-2xl overflow-y-auto" style="max-height:94vh">
+<div class="flex gap-2 mb-3"><button data-f="a4" class="flex-1 py-2 rounded-xl font-black text-[10px] uppercase border ${a4 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500'}">A4</button><button data-f="pos58" class="flex-1 py-2 rounded-xl font-black text-[10px] uppercase border ${!a4 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500'}">POS 58 mm</button></div>
+<div id="fx-tview" class="overflow-x-auto"><div class="fmt-${rcptFmt}" style="max-width:100%;margin:0 auto">${fxTicketHtml(t)}</div></div>
+<div class="grid grid-cols-2 gap-2 mt-4"><button data-a="print" class="col-span-2 bg-blue-600 text-white py-3.5 rounded-xl font-black text-[10px] uppercase">Print</button>${ed ? `<button data-a="void" class="bg-amber-500 text-white py-3 rounded-xl font-black text-[10px] uppercase">${t.status === 'VOID' ? 'Restore' : 'Void'}</button>` : ''}${adm ? '<button data-a="del" class="bg-red-600 text-white py-3 rounded-xl font-black text-[10px] uppercase">Delete</button>' : ''}<button data-a="close" class="bg-slate-100 py-3 rounded-xl font-black text-[10px] uppercase">Close</button></div></div>`;
+    };
+    m.onclick = ev => {
+        const b = ev.target.closest('button'); if (ev.target === m) return m.remove(); if (!b) return;
+        if (b.dataset.f) { rcptSaveFmt(b.dataset.f); draw(); }
+        else if (b.dataset.a === 'print') rcptPrint(fxTicketHtml(t), rcptFmt);
+        else if (b.dataset.a === 'close') m.remove();
+        else if (b.dataset.a === 'void') { fxVoid(id); draw(); }
+        else if (b.dataset.a === 'del') { if (fxDel(id)) m.remove(); }
+    };
+    draw(); document.body.appendChild(m);
+}
+function fxVoid(id) {
+    const t = fxDb().tickets.find(x => x.id === id); if (!t || !canEditNow()) return;
+    if (t.status === 'VOID') { t.status = 'VALID'; const f = fxForm(t.formId); if (f) fxPostLedger(f, t); }
+    else { t.status = 'VOID'; db.finance = db.finance.filter(e => e.fxTicket !== id); delete t.finTid; }
+    refresh();
+}
+function fxDel(id) {
+    if (!confirm('Delete ticket ' + id + ' and its posted ledger entry?')) return false;
+    const F = fxDb(); F.tickets = F.tickets.filter(x => x.id !== id); db.finance = db.finance.filter(e => e.fxTicket !== id);
+    F.issued.forEach(i => { if (i.ticket === id) { i.status = 'ISSUED'; delete i.ticket; } });
+    refresh(); return true;
+}
+
+// ---------- TICKET LEDGER ----------
+function fxFiltered() {
+    const F = fxDb(), g = id => ($id(id) || {}).value || '', form = g('fx-lf-form'), st = g('fx-lf-status'), from = g('fx-lf-from'), to = g('fx-lf-to'), q = g('fx-lf-q').toLowerCase();
+    return F.tickets.filter(t => { const d = t.ts.slice(0, 10); return (!form || t.formId === form) && (!st || t.status === st) && (!from || d >= from) && (!to || d <= to) && (!q || (t.id + ' ' + t.formName + ' ' + t.user + ' ' + Object.values(t.data).join(' ')).toLowerCase().includes(q)); });
+}
+function fxRenderLedger() {
+    const F = fxDb(), sel = $id('fx-lf-form'), cur = sel.value; sel.innerHTML = fxFormOpts(cur, true);
+    const L = fxFiltered(), today = new Date().toISOString().slice(0, 10), live = L.filter(t => t.status !== 'VOID');
+    const card = (a, b, c) => `<div class="bg-white p-4 rounded-2xl border shadow-sm"><p class="text-[10px] font-black uppercase ${c}">${a}</p><h3 class="text-2xl font-black">${b}</h3></div>`;
+    $id('fx-l-stats').innerHTML = card('Tickets', L.length, 'text-blue-600') + card('Valid', live.length, 'text-green-600') + card('Void', L.length - live.length, 'text-red-500') + card('Today', live.filter(t => t.ts.slice(0, 10) === today).length, 'text-slate-500');
+    const sm = t => Object.keys(t.data).filter(k => !/^data:/.test(t.data[k]) && String(t.data[k]).trim()).slice(0, 3).map(k => `${esc(k)}: ${esc(String(t.data[k]).slice(0, 24))}`).join(' · ');
+    $id('fx-l-body').innerHTML = L.slice(0, 300).map(t => `<tr class="${t.status === 'VOID' ? 'opacity-50' : ''}"><td class="p-3 font-mono text-blue-700">${esc(t.id)}${t.finTid ? `<span class="block text-[9px] text-emerald-600">→ ${esc(t.finTid)}</span>` : ''}</td><td class="p-3 whitespace-nowrap text-[11px] text-slate-500">${esc(new Date(t.ts).toLocaleString('en-PH'))}</td><td class="p-3">${esc(t.formName)}</td><td class="p-3">${esc(t.user)}</td><td class="p-3 text-[11px] text-slate-500">${sm(t)}</td><td class="p-3"><span class="px-2 py-1 rounded-lg text-[10px] ${t.status === 'VOID' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${t.status}</span></td><td class="p-3 no-print whitespace-nowrap"><button onclick="fxView('${t.id}')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase">View / Print</button></td></tr>`).join('') || '<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">No tickets yet.</td></tr>';
+}
+function fxCsv() {
+    const L = fxFiltered(), keys = [...new Set(L.flatMap(t => Object.keys(t.data)))];
+    const rows = [['Ticket', 'Date', 'Form', 'Operator', 'Status', 'Ref', ...keys]].concat(L.map(t => [t.id, t.ts, t.formName, t.user, t.status, t.sourceRef, ...keys.map(k => /^data:/.test(t.data[k] || '') ? '[image]' : (t.data[k] == null ? '' : t.data[k]))]));
+    dl('Ullswater_Form_Tickets.csv', rows.map(r => r.map(csvCell).join(',')).join('\n'));
+}
+
+// ---------- FORM DESIGNER ----------
+function fxRenderDesign() {
+    const F = fxDb(); if (!fxDesignId || !fxForm(fxDesignId)) fxDesignId = F.active;
+    $id('fx-dlist').innerHTML = F.forms.map(f => `<button onclick="fxDesignId='${f.id}';fxRenderDesign()" class="w-full text-left p-3 rounded-xl border ${f.id === fxDesignId ? 'bg-blue-50 border-blue-500' : 'bg-white'}"><span class="block font-black text-sm">${esc(f.name)}</span><span class="text-[10px] font-bold text-slate-400 uppercase">${f.fields.length} fields${f.post && f.post.mode ? ' · posts to ledger' : ''}</span></button>`).join('');
+    const form = fxForm(fxDesignId), ed = $id('fx-dedit'); if (!form) return;
+    const IN = 'w-full p-2.5 rounded-xl bg-slate-50 border font-bold text-xs', p = form.post = form.post || { mode: '', amount: '', unit: '', sub1: '', sub2: '' };
+    const fo = (sel, num) => '<option value="">— none —</option>' + form.fields.filter(f => f.type !== 'static' && (!num || fxIsNum(f.type))).map(f => `<option value="${f.id}" ${f.id === sel ? 'selected' : ''}>${esc(f.label)}</option>`).join('');
+    const pf = (k, l, num) => `<div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">${l}</label><select onchange="fxPostSet('${k}',this.value)" class="${IN}">${fo(p[k], num)}</select></div>`;
+    ed.innerHTML = `<div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Form name</label><input value="${attrEsc(form.name)}" oninput="fxForm(fxDesignId).name=this.value;fxSaveLS()" class="w-full p-3 rounded-xl bg-slate-50 border font-black text-sm"></div>
+<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3"><p class="text-[10px] font-black uppercase text-emerald-700">Post submitted tickets to the Fleet OS unit ledger</p>
+<div class="grid grid-cols-2 gap-2"><div class="col-span-2"><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Post as</label><select onchange="fxPostSet('mode',this.value)" class="${IN}"><option value="">Do not post (ticket only)</option><option value="REVENUE" ${p.mode === 'REVENUE' ? 'selected' : ''}>Income (revenue)</option><option value="COST" ${p.mode === 'COST' ? 'selected' : ''}>Expense (cost)</option></select></div>
+${pf('amount', 'Amount field', true)}${pf('unit', 'Major Category (Unit) field')}${pf('sub1', 'Sub-category 1 field')}${pf('sub2', 'Sub-category 2 field')}</div></div>
+<div class="space-y-3">${form.fields.map((f, i) => fxFieldEditor(form, f, i)).join('')}</div>
+<div class="fx-edit flex gap-2"><select id="fx-newtype" class="${IN}">${FX_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button onclick="fxAddField()" class="shrink-0 bg-blue-600 text-white px-5 rounded-xl font-black text-[10px] uppercase">+ Add field</button></div>`;
+}
+function fxFieldEditor(form, f, i) {
+    const IN = 'p-2.5 rounded-xl bg-white border font-bold text-xs w-full';
+    let extra = '';
+    if (f.type === 'dropdown' || f.type === 'list') extra = `<textarea rows="3" oninput="fxFSet(${i},'options',this.value.split('\\n').map(s=>s.trim()).filter(Boolean),1)" placeholder="One option per line" class="${IN}">${esc((f.options || []).join('\n'))}</textarea><button onclick="fxFSet(${i},'options',(db.fleet||[]).map(u=>u.id));fxRenderDesign()" class="text-[10px] font-black uppercase text-blue-600">Fill with fleet units</button>`;
+    if (f.type === 'computation') extra = `<input value="${attrEsc(f.formula || '')}" oninput="fxFSet(${i},'formula',this.value,1)" placeholder="e.g. trips * rate" class="${IN} font-mono"><p class="text-[10px] text-slate-400 font-bold">Use field ids: ${form.fields.filter(x => x.id !== f.id && x.type !== 'static').map(x => `<code class="bg-slate-100 px-1 rounded">${x.id}</code>`).join(' ')} · operators + − * / ( )</p>`;
+    if (f.type === 'static') extra = `<textarea rows="2" oninput="fxFSet(${i},'text',this.value,1)" class="${IN}">${esc(f.text || '')}</textarea>`;
+    if (f.type === 'autonumber') { const a = f.auto = f.auto || { prefix: 'NO-', pad: 4, next: 1 }; extra = `<div class="grid grid-cols-3 gap-2"><input value="${attrEsc(a.prefix)}" oninput="fxFAuto(${i},'prefix',this.value)" placeholder="Prefix" class="${IN}"><input type="number" value="${a.pad}" oninput="fxFAuto(${i},'pad',+this.value)" placeholder="Digits" class="${IN}"><input type="number" value="${a.next}" oninput="fxFAuto(${i},'next',+this.value)" placeholder="Next" class="${IN}"></div>`; }
+    return `<div class="border rounded-2xl p-3 space-y-2 bg-slate-50"><div class="flex gap-2"><input value="${attrEsc(f.label)}" oninput="fxFSet(${i},'label',this.value,1)" class="${IN} font-black"><select onchange="fxFSet(${i},'type',this.value)" class="${IN} !w-40">${FX_TYPES.map(([k, l]) => `<option value="${k}" ${k === f.type ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+<div class="flex items-center justify-between gap-2 text-[10px] font-black uppercase text-slate-400"><span>id: <code class="bg-white px-1 rounded border normal-case">${f.id}</code></span><label class="flex items-center gap-1"><input type="checkbox" ${f.required ? 'checked' : ''} onchange="fxFSet(${i},'required',this.checked,1)"> Required</label><span class="fx-edit whitespace-nowrap"><button onclick="fxFMove(${i},-1)" class="px-2 py-1 bg-white border rounded">↑</button> <button onclick="fxFMove(${i},1)" class="px-2 py-1 bg-white border rounded">↓</button> <button onclick="fxFDel(${i})" class="px-2 py-1 bg-red-50 text-red-600 border rounded">✕</button></span></div>${extra}</div>`;
+}
+function fxFSet(i, k, v, quiet) { const form = fxForm(fxDesignId); form.fields[i][k] = v; fxSaveLS(); if (!quiet) fxRenderDesign(); }
+function fxFAuto(i, k, v) { const f = fxForm(fxDesignId).fields[i]; f.auto[k] = v; fxSaveLS(); }
+function fxPostSet(k, v) { fxForm(fxDesignId).post[k] = v; fxSaveLS(); }
+function fxFMove(i, d) { const a = fxForm(fxDesignId).fields, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; fxSaveLS(); fxRenderDesign(); }
+function fxFDel(i) { if (confirm('Remove this field?')) { fxForm(fxDesignId).fields.splice(i, 1); fxSaveLS(); fxRenderDesign(); } }
+function fxAddField() {
+    const form = fxForm(fxDesignId), type = $id('fx-newtype').value, label = (FX_TYPES.find(x => x[0] === type) || [0, 'Field'])[1];
+    form.fields.push({ id: fxSlug(label, new Set(form.fields.map(f => f.id))), label, type, required: false, options: [] }); fxSaveLS(); fxRenderDesign();
+}
+function fxNewForm() { const F = fxDb(), name = prompt('New form name?'); if (!name) return; const f = { id: 'frm_' + fxRid(), name, fields: [{ id: 'date', label: 'Date', type: 'date', required: true }], post: { mode: '', amount: '', unit: '', sub1: '', sub2: '' } }; F.forms.push(f); fxDesignId = f.id; fxSaveLS(); fxRenderDesign(); }
+function fxDupForm() { const F = fxDb(), s = fxForm(fxDesignId); if (!s) return; const c = JSON.parse(JSON.stringify(s)); c.id = 'frm_' + fxRid(); c.name += ' (copy)'; F.forms.push(c); fxDesignId = c.id; fxSaveLS(); fxRenderDesign(); }
+function fxDelForm() { const F = fxDb(); if (F.forms.length < 2) return alert('Keep at least one form.'); const f = fxForm(fxDesignId); if (f && confirm(`Delete form "${f.name}"? Existing tickets are kept.`)) { F.forms = F.forms.filter(x => x.id !== f.id); fxDesignId = F.forms[0].id; if (F.active === f.id) F.active = fxDesignId; fxSaveLS(); fxRenderDesign(); } }
+
+// ---------- RECEIPT FORMS ----------
+const FX_RC_CSS = `.rcf{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:4mm;font-size:11px;position:relative}.rcf *{box-sizing:border-box}.rcf h3{margin:0;font-size:15px;text-transform:uppercase}.rcf .hd{display:flex;justify-content:space-between;gap:6px;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:5px}.rcf .ref{font:bold 12px monospace}.rcf .fl{margin:0 0 5px}.rcf .fl b{display:block;font-size:8px;text-transform:uppercase;color:#444;margin-bottom:1px}.rcf .bx{border:1px solid #000;min-height:7mm;padding:1px 3px}.rcf .ck{display:inline-block;margin-right:8px}.rcf .qr{width:24mm;height:24mm}.rcf .qr svg{width:100%;height:100%}.rcf .cut{position:absolute;top:-6px;left:8px;font-size:9px;background:#fff;padding:0 4px}.rcg{display:grid;gap:0}.rcg.p1{grid-template-columns:1fr}.rcg.p2{grid-template-columns:1fr}.rcg.p4{grid-template-columns:1fr 1fr}.rcg.p4 .rcf,.rcg.p2 .rcf{page-break-inside:avoid}`;
+function fxRcSet(k, v) { const F = fxDb(); F.rc[k] = v; fxSaveLS(); fxRenderRc(); }
+function fxRcLayout(form) {
+    const F = fxDb(), cur = F.rc.layout[form.id] || [], map = new Map(cur.map(x => [x.id, x])), out = [];
+    cur.forEach(x => { if (fxFieldBy(form, x.id)) out.push(x); });
+    form.fields.forEach(f => { if (!map.has(f.id)) out.push({ id: f.id, show: true, label: '', lines: 1 }); });
+    F.rc.layout[form.id] = out; return out;
+}
+function fxRcReceipt(form, ref, paper, cutLbl) {
+    const F = fxDb(), rc = F.rc, L = fxRcLayout(form), a4 = paper === 'a4';
+    const body = L.filter(x => x.show !== false).map(x => {
+        const f = fxFieldBy(form, x.id), lab = esc(x.label || f.label), h = 7 * (x.lines || 1);
+        if (f.type === 'static') return `<div class="fl" style="font-size:10px">${esc(f.text || '')}</div>`;
+        let box;
+        if (f.type === 'dropdown' || f.type === 'list') box = `<div class="bx" style="min-height:${h}mm">${(f.options || []).slice(0, 12).map(o => `<span class="ck">☐ ${esc(o)}</span>`).join('') || ''}</div>`;
+        else if (f.type === 'checkbox') box = '<div class="bx"><span class="ck">☐ Yes</span><span class="ck">☐ No</span></div>';
+        else if (f.type === 'date') box = '<div class="bx">____ / ____ / ________</div>';
+        else if (f.type === 'computation' || f.type === 'autonumber') box = '<div class="bx" style="background:#eee;font-size:9px;color:#555">(auto — filled by system)</div>';
+        else if (f.type === 'signature') box = '<div class="bx" style="min-height:16mm"></div>';
+        else box = `<div class="bx" style="min-height:${h}mm"></div>`;
+        return `<div class="fl"><b>${lab}${f.required ? ' *' : ''}</b>${box}</div>`;
+    }).join('');
+    return `<div class="rcf" style="${a4 ? '' : 'width:54mm;margin:0 auto;font-size:10px'}">${cutLbl ? '<span class="cut">✂ cut here</span>' : ''}<div class="hd"><div><h3>${esc(rc.org)}</h3><div style="font-size:9px">${esc(form.name)}</div><div class="ref">${esc(ref)}</div></div><div class="qr" style="${a4 ? '' : 'width:20mm;height:20mm'}">${qrSvg('FOSR1|' + ref)}</div></div>${body}<div style="font-size:8px;margin-top:4px">Fill clearly in the boxes. Enter this reference in Data Entry to link the ticket.</div></div>`;
+}
+function fxRenderRc() {
+    const F = fxDb(), rc = F.rc; if (!rc.form || !fxForm(rc.form)) rc.form = F.active;
+    $id('fx-rc-form').innerHTML = fxFormOpts(rc.form);
+    $id('fx-rc-a4').className = 'py-3 rounded-xl font-black text-[10px] uppercase border ' + (rc.paper === 'a4' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500');
+    $id('fx-rc-p58').className = 'py-3 rounded-xl font-black text-[10px] uppercase border ' + (rc.paper !== 'a4' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500');
+    const set = (id, v) => { const e = $id(id); if (e && document.activeElement !== e) e.value = v; };
+    set('fx-rc-qty', rc.qty); set('fx-rc-copies', rc.copies); set('fx-rc-prefix', rc.prefix); set('fx-rc-pp', rc.pp); set('fx-rc-org', rc.org); $id('fx-rc-cut').checked = !!rc.cut; $id('fx-rc-ppw').style.display = rc.paper === 'a4' ? '' : 'none';
+    const form = fxForm(rc.form), L = fxRcLayout(form);
+    $id('fx-rc-layout').innerHTML = L.map((x, i) => { const f = fxFieldBy(form, x.id); return `<div class="flex items-center gap-1 bg-white border rounded-lg p-1.5"><input type="checkbox" ${x.show !== false ? 'checked' : ''} onchange="fxRcL(${i},'show',this.checked)"><input value="${attrEsc(x.label || '')}" placeholder="${attrEsc(f.label)}" onchange="fxRcL(${i},'label',this.value)" class="flex-1 min-w-0 p-1.5 text-xs font-bold bg-slate-50 rounded"><select onchange="fxRcL(${i},'lines',+this.value)" class="p-1.5 text-xs bg-slate-50 rounded"><option value="1" ${x.lines == 1 ? 'selected' : ''}>1 line</option><option value="2" ${x.lines == 2 ? 'selected' : ''}>2</option><option value="3" ${x.lines == 3 ? 'selected' : ''}>3</option></select><button onclick="fxRcMove(${i},-1)" class="px-1.5">↑</button><button onclick="fxRcMove(${i},1)" class="px-1.5">↓</button></div>`; }).join('');
+    $id('fx-rc-prev').innerHTML = `<style>${FX_RC_CSS}</style><div style="width:${rc.paper === 'a4' ? '105mm' : '58mm'};padding:2mm">${fxRcReceipt(form, 'PREVIEW-000', rc.paper, false)}</div>`;
+    const canE = canEditNow();
+    $id('fx-rc-issued').innerHTML = F.issued.slice().reverse().slice(0, 200).map(x => `<tr><td class="p-3 font-mono text-blue-700">${esc(x.ref)}</td><td class="p-3">${esc(x.formName)}</td><td class="p-3 text-[11px] text-slate-500">${esc(new Date(x.issued).toLocaleString('en-PH'))}</td><td class="p-3"><span class="px-2 py-1 rounded-lg text-[10px] ${x.status === 'USED' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">${x.status}</span></td><td class="p-3 font-mono text-[11px]">${esc(x.ticket || '')}</td><td class="p-3 whitespace-nowrap no-print"><button onclick="fxRcReprint('${attrEsc(x.ref)}')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase">Print</button>${canE ? ` <button onclick="fxRcRemove('${attrEsc(x.ref)}')" class="text-red-500 font-black px-2">✕</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-300 italic">No references assigned yet.</td></tr>';
+}
+function fxRcL(i, k, v) { const F = fxDb(); F.rc.layout[F.rc.form][i][k] = v; fxSaveLS(); fxRenderRc(); }
+function fxRcMove(i, d) { const F = fxDb(), a = F.rc.layout[F.rc.form], j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; fxSaveLS(); fxRenderRc(); }
+function fxRcPrintRefs(form, refs) {
+    const rc = fxDb().rc, a4 = rc.paper === 'a4', per = a4 ? rc.pp : 1, list = [];
+    refs.forEach(r => { for (let c = 0; c < rc.copies; c++) list.push(r); });
+    const cell = r => `<div style="${a4 ? '' : 'page-break-after:always;padding:2mm 0'}">${fxRcReceipt(form, r, rc.paper, rc.cut)}</div>`;
+    let html;
+    if (a4) { const pages = []; for (let i = 0; i < list.length; i += per) pages.push(list.slice(i, i + per)); html = pages.map(p => `<div class="rcg p${per}" style="page-break-after:always;${per === 2 ? 'grid-template-rows:1fr 1fr;' : per === 4 ? 'grid-template-rows:1fr 1fr;' : ''}height:272mm">${p.map(r => `<div style="${rc.cut ? 'border:1px dashed #666;margin:1mm;' : 'margin:1mm;'}overflow:hidden">${fxRcReceipt(form, r, 'a4', false)}</div>`).join('')}</div>`).join(''); }
+    else html = list.map(cell).join('');
+    const w = window.open('', '_blank'); if (!w) return alert('Pop-up blocked. Allow pop-ups to print.');
+    w.document.write(`<html><head><meta charset="UTF-8"><title>Receipt Forms</title><style>${FX_RC_CSS}@media print{.no-print{display:none!important}}body{margin:0}@page{size:${a4 ? 'A4' : '58mm auto'};margin:${a4 ? '8mm' : '0'}}</style></head><body><div class="no-print" style="position:sticky;top:0;background:#0f172a;color:#fff;padding:8px;text-align:center;z-index:9"><button onclick="window.print()" style="padding:10px 18px;font-weight:700;border-radius:8px;border:0;background:#2563eb;color:#fff">Print</button> <button onclick="window.close()" style="padding:10px 18px;border-radius:8px;border:0">Close</button></div>${html}</body></html>`);
+    w.document.close(); setTimeout(() => { w.focus(); w.print(); if (!window.IS_MOBILE) w.close(); }, 600);
+}
+function fxRcIssue(print) {
+    if (!canEditNow()) return;
+    const F = fxDb(), rc = F.rc, form = fxForm(rc.form), d = new Date(), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    let n = F.issued.filter(x => x.ref.startsWith(rc.prefix + '-' + ymd)).length; const refs = [];
+    for (let i = 0; i < Math.max(1, Math.min(200, rc.qty || 1)); i++) { const ref = `${rc.prefix}-${ymd}-${String(++n).padStart(3, '0')}`; F.issued.push({ ref, formId: form.id, formName: form.name, issued: d.toISOString(), status: 'ISSUED' }); refs.push(ref); }
+    refresh(); if (print) fxRcPrintRefs(form, refs); else fosToast(`Assigned <b>${refs.length}</b> reference(s): ${esc(refs[0])}…`);
+}
+function fxRcBlank() { const rc = fxDb().rc; fxRcPrintRefs(fxForm(rc.form), ['________']); }
+function fxRcReprint(ref) { const x = fxDb().issued.find(i => i.ref === ref); if (x) fxRcPrintRefs(fxForm(x.formId) || fxForm(fxDb().rc.form), [ref]); }
+function fxRcRemove(ref) { if (confirm('Remove reference ' + ref + '?')) { const F = fxDb(); F.issued = F.issued.filter(x => x.ref !== ref); refresh(); } }
+
+// ---------- KPI DASHBOARD ----------
+function fxKSet(k, v) { fxDb().kpi[k] = v; fxSaveLS(); fxRenderKpi(); }
+function fxKWidgets() {
+    const K = fxDb().kpi; if (K.widgets) return K.widgets;
+    const form = fxDb().forms[0], num = form.fields.find(f => f.type === 'computation') || form.fields.find(f => fxIsNum(f.type)), cat = form.fields.find(f => /dropdown|list/.test(f.type));
+    const W = (o) => Object.assign({ id: 'w' + fxRid(), type: 'kpi', formId: form.id, agg: 'count', field: '', groupBy: '', title: '', size: 1, color: 0 }, o);
+    K.widgets = [W({ title: 'Tickets', agg: 'count', color: 0 })];
+    if (num) K.widgets.push(W({ agg: 'sum', field: num.id, color: 1 }), W({ agg: 'avg', field: num.id, color: 2 }));
+    K.widgets.push(W({ type: 'line', title: 'Tickets per day', size: 2, color: 3 }));
+    if (cat) K.widgets.push(W({ type: 'bar', title: 'Tickets by ' + cat.label, groupBy: cat.id, size: 2, color: 4 }), W({ type: 'donut', title: 'Share by ' + cat.label, groupBy: cat.id, size: 2 }));
+    K.widgets.push(W({ type: 'list', title: 'Latest tickets', size: 2 }));
+    return K.widgets;
+}
+function fxKReset() { if (confirm('Replace all widgets with the starter set?')) { fxDb().kpi.widgets = null; fxSaveLS(); fxRenderKpi(); } }
+function fxKRecs(w) {
+    const per = fxDb().kpi.period, now = new Date(), iso = d => d.toISOString().slice(0, 10), today = iso(now);
+    let from = '';
+    if (per === 'today') from = today; else if (per === '7d' || per === '30d') { const d = new Date(now); d.setDate(d.getDate() - (per === '7d' ? 6 : 29)); from = iso(d); } else if (per === 'month') from = today.slice(0, 8) + '01'; else if (per === 'year') from = today.slice(0, 4) + '-01-01';
+    return fxDb().tickets.filter(t => t.status !== 'VOID' && (!w.formId || t.formId === w.formId) && (!from || t.ts.slice(0, 10) >= from));
+}
+function fxAgg(w, recs) {
+    const form = fxForm(w.formId), f = form && w.field ? fxFieldBy(form, w.field) : null;
+    if (w.agg === 'count' || !f) return recs.length;
+    const v = recs.map(t => fxNum(t.data[f.label])); if (!v.length) return 0;
+    return { sum: v.reduce((a, b) => a + b, 0), avg: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v) }[w.agg] || 0;
+}
+const fxFmt = n => Math.abs(n) >= 1000 ? n.toLocaleString('en-PH', { maximumFractionDigits: 0 }) : (Math.round(n * 100) / 100).toString();
+function fxGroups(w, recs) {
+    const form = fxForm(w.formId), g = form && fxFieldBy(form, w.groupBy); if (!g) return [];
+    const m = {}; recs.forEach(t => { const k = String(t.data[g.label] || '(none)') ; (m[k] = m[k] || []).push(t); });
+    return Object.keys(m).map(k => [k, fxAgg(w, m[k])]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+}
+function fxWidgetHtml(w) {
+    const recs = fxKRecs(w), col = FX_COL[w.color % FX_COL.length], form = fxForm(w.formId), f = form && w.field ? fxFieldBy(form, w.field) : null;
+    const title = w.title || ({ count: 'Tickets', sum: 'Total', avg: 'Average', min: 'Minimum', max: 'Maximum' }[w.agg] + (f ? ' ' + f.label : ''));
+    const tools = `<span class="fx-edit float-right no-print"><button onclick="fxWEdit('${w.id}')" class="text-slate-400 text-xs px-1">✎</button><button onclick="fxWDel('${w.id}')" class="text-slate-400 text-xs px-1">✕</button></span>`;
+    let body = '';
+    if (w.type === 'kpi') body = `<p class="text-3xl font-black mt-2" style="color:${col}">${fxFmt(fxAgg(w, recs))}</p>`;
+    else if (w.type === 'bar') { const gs = fxGroups(w, recs), mx = Math.max(1, ...gs.map(x => Math.abs(x[1]))); body = gs.map(([k, v]) => `<div class="mt-2"><div class="flex justify-between text-[11px] font-bold"><span class="truncate">${esc(k)}</span><span>${fxFmt(v)}</span></div><div class="h-2.5 rounded bg-slate-100"><div class="h-2.5 rounded" style="width:${Math.max(2, Math.abs(v) / mx * 100)}%;background:${col}"></div></div></div>`).join('') || '<p class="text-xs text-slate-400 mt-2">No data</p>'; }
+    else if (w.type === 'donut') { const gs = fxGroups(w, recs), tot = gs.reduce((a, b) => a + Math.max(0, b[1]), 0) || 1; let acc = 0; const stops = gs.map(([k, v], i) => { const a = acc / tot * 100; acc += Math.max(0, v); return `${FX_COL[i % 8]} ${a}% ${acc / tot * 100}%`; }).join(','); body = `<div class="flex items-center gap-4 mt-2"><div style="width:90px;height:90px;border-radius:50%;background:conic-gradient(${stops || '#e2e8f0 0 100%'});flex:none"><div style="width:50px;height:50px;border-radius:50%;background:#fff;margin:20px"></div></div><div class="text-[11px] font-bold space-y-1 min-w-0">${gs.map(([k, v], i) => `<div class="truncate"><span style="color:${FX_COL[i % 8]}">●</span> ${esc(k)} <b>${fxFmt(v)}</b></div>`).join('')}</div></div>`; }
+    else if (w.type === 'line') {
+        const m = {}; recs.forEach(t => { const d = t.ts.slice(0, 10); (m[d] = m[d] || []).push(t); });
+        const ds = Object.keys(m).sort().slice(-14), vs = ds.map(d => fxAgg(w, m[d])), mx = Math.max(1, ...vs), pts = vs.map((v, i) => `${ds.length > 1 ? i / (ds.length - 1) * 280 + 10 : 150},${70 - v / mx * 60}`).join(' ');
+        body = ds.length ? `<svg viewBox="0 0 300 80" class="w-full mt-2"><polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts}"/>${vs.map((v, i) => `<circle cx="${ds.length > 1 ? i / (ds.length - 1) * 280 + 10 : 150}" cy="${70 - v / mx * 60}" r="3" fill="${col}"/>`).join('')}</svg><div class="flex justify-between text-[9px] font-bold text-slate-400"><span>${ds[0]}</span><span>${ds[ds.length - 1]}</span></div>` : '<p class="text-xs text-slate-400 mt-2">No data</p>';
+    } else if (w.type === 'list') body = `<div class="mt-2 divide-y text-[11px] font-bold">${recs.slice(0, 8).map(t => `<div class="py-1.5 flex justify-between gap-2 cursor-pointer" onclick="fxView('${t.id}')"><span class="font-mono text-blue-700">${esc(t.id)}</span><span class="truncate text-slate-500">${esc(Object.values(t.data).filter(v => v && !/^data:/.test(v)).slice(0, 2).join(' · '))}</span></div>`).join('') || '<p class="text-slate-400">No data</p>'}</div>`;
+    return `<div class="bg-white rounded-2xl border shadow-sm p-4 ${w.size == 2 ? 'col-span-2' : ''}" style="border-top:4px solid ${col}"><p class="text-[10px] font-black uppercase text-slate-400">${esc(title)}${tools}</p>${body}<p class="text-[9px] text-slate-300 font-bold mt-2">${recs.length} ticket(s)</p></div>`;
+}
+function fxRenderKpi() { const sel = $id('fx-k-per'); sel.value = fxDb().kpi.period; $id('fx-k-grid').innerHTML = fxKWidgets().map(fxWidgetHtml).join('') || '<p class="text-slate-400">No widgets.</p>'; }
+function fxWDel(id) { const K = fxDb().kpi; K.widgets = fxKWidgets().filter(w => w.id !== id); fxSaveLS(); fxRenderKpi(); }
+function fxWEdit(id) {
+    const K = fxDb().kpi, W = fxKWidgets(), w = id ? W.find(x => x.id === id) : { id: 'w' + fxRid(), type: 'kpi', formId: fxDb().active, agg: 'count', field: '', groupBy: '', title: '', size: 1, color: 0 };
+    const old = $id('fx-wmodal'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'fx-wmodal'; m.className = 'fixed inset-0 bg-slate-900/90 z-[300] flex items-center justify-center p-3';
+    const IN = 'w-full p-3 rounded-xl bg-slate-50 border font-bold text-sm', L = t => `<label class="text-[10px] font-black text-slate-400 uppercase block mb-1 mt-2">${t}</label>`;
+    const draw = () => {
+        const form = fxForm(w.formId) || fxDb().forms[0];
+        m.innerHTML = `<div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl overflow-y-auto" style="max-height:94vh"><h3 class="font-black uppercase text-blue-600 italic mb-1">${id ? 'Edit' : 'New'} widget</h3>
+${L('Title (optional)')}<input data-k="title" value="${attrEsc(w.title)}" class="${IN}">${L('Type')}<select data-k="type" class="${IN}">${['kpi:Number card', 'bar:Bar chart', 'donut:Donut', 'line:Line per day', 'list:Latest tickets'].map(s => { const [k, l] = s.split(':'); return `<option value="${k}" ${w.type === k ? 'selected' : ''}>${l}</option>`; }).join('')}</select>
+${L('Form')}<select data-k="formId" class="${IN}">${fxFormOpts(w.formId)}</select>
+${L('Compute')}<select data-k="agg" class="${IN}">${['count', 'sum', 'avg', 'min', 'max'].map(a => `<option ${w.agg === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+${L('Of field (for sum / avg / min / max)')}<select data-k="field" class="${IN}"><option value="">—</option>${form.fields.filter(f => fxIsNum(f.type)).map(f => `<option value="${f.id}" ${w.field === f.id ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select>
+${L('Group by (bar / donut)')}<select data-k="groupBy" class="${IN}"><option value="">—</option>${form.fields.filter(f => f.type !== 'static' && f.type !== 'image' && f.type !== 'signature').map(f => `<option value="${f.id}" ${w.groupBy === f.id ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select>
+<div class="grid grid-cols-2 gap-2">${'<div>' + L('Width') + `<select data-k="size" class="${IN}"><option value="1" ${w.size == 1 ? 'selected' : ''}>Normal</option><option value="2" ${w.size == 2 ? 'selected' : ''}>Wide</option></select></div><div>` + L('Color') + `<select data-k="color" class="${IN}">${FX_COL.map((c, i) => `<option value="${i}" ${w.color == i ? 'selected' : ''} style="color:${c}">● Color ${i + 1}</option>`).join('')}</select></div>`}</div>
+<div class="grid grid-cols-2 gap-2 mt-4"><button data-a="save" class="bg-blue-600 text-white py-3 rounded-xl font-black text-[10px] uppercase">Save</button><button data-a="x" class="bg-slate-100 py-3 rounded-xl font-black text-[10px] uppercase">Cancel</button></div></div>`;
+    };
+    m.onchange = ev => { const k = ev.target.dataset.k; if (!k) return; w[k] = ev.target.value; if (k === 'formId') { w.field = ''; w.groupBy = ''; } draw(); };
+    m.oninput = ev => { if (ev.target.dataset.k === 'title') w.title = ev.target.value; };
+    m.onclick = ev => { const b = ev.target.closest('button'); if (ev.target === m) return m.remove(); if (!b) return; if (b.dataset.a === 'x') m.remove(); if (b.dataset.a === 'save') { if (!id) W.push(w); else Object.assign(W.find(x => x.id === id), w); fxSaveLS(); m.remove(); fxRenderKpi(); } };
+    draw(); document.body.appendChild(m);
+}
+
+// ---------- STATEMENT ----------
+function fxSSet(k, v) { const S = fxDb().stmt; S[k] = v; if (k === 'form') { S.unit = S.amount = S.dateF = ''; S.sel = []; } fxSaveLS(); fxRenderStmt(); }
+function fxSCompute() {
+    const S = fxDb().stmt, form = fxForm(S.form); if (!form) return null;
+    const uf = fxFieldBy(form, S.unit), af = fxFieldBy(form, S.amount), df = fxFieldBy(form, S.dateF);
+    const all = fxDb().tickets.filter(t => t.formId === form.id && t.status !== 'VOID').map(t => ({ t, d: df ? String(t.data[df.label] || '').slice(0, 10) : t.ts.slice(0, 10), u: uf ? (String(t.data[uf.label] || '').trim() || '(none)') : '(all)', a: af ? fxNum(t.data[af.label]) : 0 })).filter(r => (!S.from || r.d >= S.from) && (!S.to || r.d <= S.to));
+    const m = {}; all.forEach(r => (m[r.u] = m[r.u] || { unit: r.u, rows: [], amount: 0 }, m[r.u].rows.push(r), m[r.u].amount += r.a));
+    const unitList = Object.values(m).sort((a, b) => a.unit.localeCompare(b.unit, undefined, { numeric: true })), chosen = S.sel.length ? unitList.filter(u => S.sel.includes(u.unit)) : unitList;
+    chosen.forEach(u => { u.rows.sort((a, b) => a.d.localeCompare(b.d)); const tg = S.targets[u.unit]; u.hasT = tg !== undefined && tg !== '' && !isNaN(parseFloat(tg)); u.target = u.hasT ? parseFloat(tg) : 0; u.diff = u.hasT ? u.amount - u.target : 0; });
+    const gross = chosen.reduce((a, u) => a + u.amount, 0), add = fxNum(S.add), tax = gross * fxNum(S.tax) / 100, other = fxNum(S.other);
+    return { form, S, unitList, chosen, gross, add, tax, other, net: gross + add - tax - other, tx: chosen.reduce((a, u) => a + u.rows.length, 0), uf, af, hasT: chosen.some(u => u.hasT) };
+}
+function fxRenderStmt() {
+    const F = fxDb(), S = F.stmt; if (!S.form || !fxForm(S.form)) S.form = F.active;
+    const form = fxForm(S.form), opt = (arr, sel, none) => (none ? `<option value="">${none}</option>` : '') + arr.map(f => `<option value="${f.id}" ${f.id === sel ? 'selected' : ''}>${esc(f.label)}</option>`).join('');
+    $id('fx-s-form').innerHTML = fxFormOpts(S.form);
+    const ok = form.fields.filter(f => f.type !== 'static' && f.type !== 'image' && f.type !== 'signature');
+    if (!S.unit) S.unit = (ok.find(f => /dropdown/.test(f.type)) || {}).id || ''; if (!S.amount) S.amount = (form.fields.find(f => f.type === 'computation') || form.fields.find(f => fxIsNum(f.type)) || {}).id || '';
+    $id('fx-s-unit').innerHTML = `<option value="-" ${S.unit === '-' ? 'selected' : ''}>(no grouping)</option>` + opt(ok, S.unit); $id('fx-s-amt').innerHTML = opt(form.fields.filter(f => fxIsNum(f.type)), S.amount, '—'); $id('fx-s-datef').innerHTML = opt(form.fields.filter(f => /date/.test(f.type)), S.dateF, 'Ticket date');
+    const set = (id, v) => { const e = $id(id); if (e && document.activeElement !== e) e.value = v; }; set('fx-s-from', S.from); set('fx-s-to', S.to); set('fx-s-tax', S.tax); set('fx-s-other', S.other); set('fx-s-add', S.add);
+    const R = fxSCompute();
+    $id('fx-s-units').innerHTML = '<span class="text-[10px] font-black uppercase text-slate-400 w-full">Units / groups in range (tick to include; none ticked = all)</span>' + R.unitList.map(u => `<label class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold ${S.sel.includes(u.unit) ? 'bg-blue-50 border-blue-500' : 'bg-white'}"><input type="checkbox" ${S.sel.includes(u.unit) ? 'checked' : ''} onchange="fxSTog('${attrEsc(u.unit)}',this.checked)"> ${esc(u.unit)}</label>`).join('');
+    const canE = canEditNow();
+    $id('fx-s-out').innerHTML = `<table class="w-full text-left text-xs font-bold min-w-[560px]"><thead class="bg-slate-950 text-white text-[10px] uppercase"><tr><th class="p-3">Unit / group</th><th class="p-3 text-right">Tickets</th><th class="p-3 text-right">Amount</th><th class="p-3 text-right">Target</th><th class="p-3 text-right">Over / (Short)</th></tr></thead><tbody class="divide-y">${R.chosen.map(u => `<tr><td class="p-3 uppercase">${esc(u.unit)}</td><td class="p-3 text-right">${u.rows.length}</td><td class="p-3 text-right">${php(u.amount)}</td><td class="p-3 text-right"><input type="number" step="any" value="${u.hasT ? u.target : ''}" ${canE ? '' : 'disabled'} onchange="fxTarget('${attrEsc(u.unit)}',this.value)" class="w-28 p-2 rounded-lg bg-slate-50 border text-right text-xs font-bold" placeholder="—"></td><td class="p-3 text-right ${u.diff < 0 ? 'text-red-600' : 'text-green-600'}">${u.hasT ? php(u.diff) : '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-300 italic">No tickets in range.</td></tr>'}</tbody><tfoot class="text-xs font-black"><tr class="bg-slate-50"><td class="p-3">GROSS</td><td class="p-3 text-right">${R.tx}</td><td class="p-3 text-right">${php(R.gross)}</td><td colspan="2"></td></tr>${R.add ? `<tr><td class="p-3" colspan="2">Additional</td><td class="p-3 text-right">${php(R.add)}</td><td colspan="2"></td></tr>` : ''}${R.tax ? `<tr><td class="p-3" colspan="2">Tax / withholding ${R.S.tax}%</td><td class="p-3 text-right">−${php(R.tax)}</td><td colspan="2"></td></tr>` : ''}${R.other ? `<tr><td class="p-3" colspan="2">Other deduction</td><td class="p-3 text-right">−${php(R.other)}</td><td colspan="2"></td></tr>` : ''}<tr class="bg-slate-900 text-white"><td class="p-3" colspan="2">NET</td><td class="p-3 text-right">${php(R.net)}</td><td colspan="2"></td></tr></tfoot></table>`;
+}
+function fxSTog(u, on) { const S = fxDb().stmt; S.sel = on ? [...new Set([...S.sel, u])] : S.sel.filter(x => x !== u); fxSaveLS(); fxRenderStmt(); }
+function fxTarget(u, v) { fxDb().stmt.targets[u] = v; fxSaveLS(); fxRenderStmt(); }
+function fxStmtHtml(R, fmt) {
+    const S = R.S, per = (S.from || S.to) ? `${S.from || '…'} to ${S.to || '…'}` : 'All dates', org = esc(fxDb().rc.org);
+    if (fmt !== 'a4') {
+        const L = (a, b, bold) => `<tr><td style="${bold ? 'font-weight:bold;' : ''}">${a}</td><td style="text-align:right;white-space:nowrap;${bold ? 'font-weight:bold;' : ''}">${b}</td></tr>`;
+        return `<div class="receipt-print-only" style="font-family:'Courier New',monospace;color:#000;font-size:11px;line-height:1.35"><div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:6px;margin-bottom:6px"><h2 style="margin:0;font-size:15px">${org}</h2><p style="margin:2px 0;font-size:10px">STATEMENT · ${esc(R.form.name).toUpperCase()}</p><p style="margin:0;font-size:9px">${esc(per)}</p></div><table style="width:100%;border-collapse:collapse;font-size:10px">${R.chosen.map(u => L(esc(u.unit) + ' (' + u.rows.length + ')', php(u.amount))).join('')}<tr><td colspan="2" style="border-top:1px solid #000"></td></tr>${L('GROSS', php(R.gross), 1)}${R.add ? L('Additional', php(R.add)) : ''}${R.tax ? L('Tax ' + S.tax + '%', '-' + php(R.tax)) : ''}${R.other ? L('Other ded.', '-' + php(R.other)) : ''}${L('NET', php(R.net), 1)}</table><div style="margin-top:24px;border-top:1px solid #000;font-size:8px;text-align:center;padding-top:3px">PREPARED / RECEIVED BY</div></div>`;
+    }
+    const th = 'style="text-align:left;background:#eee;border:1px solid #999;padding:5px;font-size:11px"', td = 'style="border:1px solid #bbb;padding:5px;font-size:12px"', tr = 'style="border:1px solid #bbb;padding:5px;font-size:12px;text-align:right"';
+    return `<div style="width:186mm;max-width:100%;margin:0 auto;font-family:Arial,sans-serif;color:#000"><div style="display:flex;justify-content:space-between;border-bottom:3px solid #000;padding-bottom:8px"><div><h1 style="margin:0;font-size:22px">${org}</h1><div style="font-size:12px">Statement of Account · ${esc(R.form.name)}</div></div><div style="text-align:right;font-size:12px"><b>Period:</b> ${esc(per)}<br><b>Printed:</b> ${esc(new Date().toLocaleString('en-PH'))}</div></div>
+<h3 style="margin:14px 0 4px;font-size:13px">Summary</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th ${th}>Unit / group</th><th ${th}>Tickets</th><th ${th}>Amount</th>${R.hasT ? `<th ${th}>Target</th><th ${th}>Over / (Short)</th>` : ''}</tr></thead><tbody>${R.chosen.map(u => `<tr><td ${td}>${esc(u.unit)}</td><td ${tr}>${u.rows.length}</td><td ${tr}>${php(u.amount)}</td>${R.hasT ? `<td ${tr}>${u.hasT ? php(u.target) : '—'}</td><td ${tr}>${u.hasT ? php(u.diff) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table>
+<table style="width:60%;margin:10px 0 0 auto;border-collapse:collapse"><tr><td ${td}>Gross</td><td ${tr}>${php(R.gross)}</td></tr>${R.add ? `<tr><td ${td}>Additional</td><td ${tr}>${php(R.add)}</td></tr>` : ''}${R.tax ? `<tr><td ${td}>Tax / withholding ${esc(S.tax)}%</td><td ${tr}>-${php(R.tax)}</td></tr>` : ''}${R.other ? `<tr><td ${td}>Other deduction</td><td ${tr}>-${php(R.other)}</td></tr>` : ''}<tr><td ${td}><b>NET</b></td><td ${tr}><b>${php(R.net)}</b></td></tr></table>
+<h3 style="margin:18px 0 4px;font-size:13px">Detailed tickets</h3>${R.chosen.map(u => `<div style="page-break-inside:avoid;margin-bottom:10px"><b style="font-size:12px">${esc(u.unit)}</b><table style="width:100%;border-collapse:collapse"><thead><tr><th ${th}>Date</th><th ${th}>Ticket</th><th ${th}>Operator</th><th ${th}>Amount</th></tr></thead><tbody>${u.rows.map(r => `<tr><td ${td}>${esc(r.d)}</td><td ${td}>${esc(r.t.id)}</td><td ${td}>${esc(r.t.user)}</td><td ${tr}>${php(r.a)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+<div style="display:flex;justify-content:space-around;margin-top:40px;text-align:center;font-size:12px"><div style="width:200px;border-top:1px solid #000;padding-top:4px">Prepared by</div><div style="width:200px;border-top:1px solid #000;padding-top:4px">Approved by</div></div></div>`;
+}
+function fxSPrint() { const R = fxSCompute(); if (!R) return; rcptChoose(f => rcptPrint(fxStmtHtml(R, f), f)); }
+
+// ---------- boot ----------
 </script>
 </body>
 </html>
