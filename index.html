@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Fleet OS Apex v10.8 | Ullswater Corporation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script>window.IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia("(pointer:coarse)").matches);</script>
+    <title>Fleet OS Apex v12.0 | Ullswater Corporation</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -27,7 +31,7 @@
             
             .receipt-print-only {
                 display: block !important;
-                width: 80mm;
+                width: 58mm;
                 margin: 0 auto;
                 padding: 10px;
                 color: black !important;
@@ -51,7 +55,46 @@
         .scan-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
         .scan-beam { position: absolute; left: 3%; right: 3%; height: 2px; background: #22c55e; box-shadow: 0 0 12px #22c55e; animation: scanbeam 2.2s ease-in-out infinite; }
         @keyframes scanbeam { 0%, 100% { top: 3%; } 50% { top: 96%; } }
-    </style>
+    
+/* ===== v12 MOBILE ===== */
+html{-webkit-text-size-adjust:100%}
+#mob-bar,#mob-backdrop,#mob-sheet-wrap{display:none}
+@media (max-width:767px){
+  body{height:100vh;height:100dvh}
+  #side-nav.mob-open{display:flex!important;position:fixed;top:0;bottom:0;left:0;width:min(84vw,20rem);z-index:220;box-shadow:0 0 40px rgba(0,0,0,.6);overflow-y:auto}
+  #mob-backdrop.show{display:block;position:fixed;inset:0;background:rgba(2,6,23,.6);z-index:210}
+  #hdr-actions{display:none!important}
+  main section{padding:.75rem .75rem 6.5rem!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  section .overflow-hidden{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+  section table{min-width:640px}
+  section #pv-table{min-width:0}
+  section table td.p-6,section table th.p-6{padding:.7rem!important}
+  section table td.p-4,section table th.p-4{padding:.6rem!important}
+  section .p-8{padding:1.1rem!important}
+  section td button{min-width:40px;min-height:40px}
+  input,select,textarea{min-height:44px}
+  input[type=checkbox]{min-height:0}
+  button,label,summary{touch-action:manipulation}
+  #tab-dashboard .p-6{padding:1rem!important}
+  #tab-dashboard h2{font-size:1.1rem!important;line-height:1.4rem;word-break:break-all}
+  [id^="modal-"]{padding:.4rem!important;align-items:flex-end!important}
+  [id^="modal-"]>div{max-width:100%!important;max-height:94vh!important;max-height:94dvh!important;padding:1rem!important;border-radius:1.5rem 1.5rem 1rem 1rem!important;-webkit-overflow-scrolling:touch}
+  .exp-row,.rev-row,.po-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding-bottom:.6rem;border-bottom:1px dashed #e2e8f0}
+  .exp-row>*,.rev-row>*,.po-row>*{grid-column:auto!important}
+  .exp-row>.item-desc,.rev-row>.item-desc,.po-row>.item-desc{grid-column:1/-1!important}
+  #exp-items-container>.grid:first-child,#rev-items-container>.grid:first-child,#po-items-container>.grid:first-child{display:none!important}
+  .fixed.bottom-6.right-6{bottom:5.5rem!important;right:.75rem!important;left:.75rem!important}
+  #mob-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid #e2e8f0;padding:.25rem .25rem calc(.25rem + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+  #mob-bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:.35rem 0;font-size:9px;font-weight:800;text-transform:uppercase;color:#64748b;border-radius:.75rem}
+  #mob-bar button.on{color:#2563eb;background:#eff6ff}
+  #mob-bar svg{width:20px;height:20px}
+  #mob-sheet-wrap.show{display:block;position:fixed;inset:0;z-index:250;background:rgba(2,6,23,.6)}
+  #mob-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:1.5rem 1.5rem 0 0;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));max-height:82vh;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #mob-sheet .grid>*{min-height:3.2rem}
+  #pr-form .grid:first-of-type>div:nth-child(3),#pr-form .grid:first-of-type>div:nth-child(4),#pr-form .grid:first-of-type>div:nth-child(11){grid-column:1/-1}
+}
+@media print{#mob-bar,#mob-backdrop,#mob-sheet-wrap{display:none!important}}
+</style>
 </head>
 <body class="flex h-screen overflow-hidden">
 
@@ -71,7 +114,7 @@
         </div>
     </div>
 
-    <aside class="hidden md:flex w-72 bg-slate-950 text-slate-400 flex-col z-50 no-print">
+    <aside id="side-nav" class="hidden md:flex w-72 bg-slate-950 text-slate-400 flex-col z-50 no-print">
         <div class="p-8 text-white font-extrabold flex items-center gap-3 border-b border-slate-800/50">
             <div class="bg-blue-600 p-2 rounded-xl text-white shadow-lg"><i data-lucide="shield"></i></div>
             <div class="flex flex-col uppercase">
@@ -89,6 +132,7 @@
             <button onclick="switchTab('motorpool')" id="nav-motorpool" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="wrench"></i> <span class="font-bold">Motorpool Logs</span></button>
             <button onclick="switchTab('po')" id="nav-po" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="file-text"></i> <span class="font-bold">Purchase Orders</span></button>
             <button onclick="switchTab('pos')" id="nav-pos" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="shopping-cart"></i> <span class="font-bold">POS & Item Ledger</span></button>
+            <button onclick="switchTab('payroll')" id="nav-payroll" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="banknote"></i> <span class="font-bold">Payroll Settlement</span></button>
             <button onclick="switchTab('finance')" id="nav-finance" class="w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white"><i data-lucide="credit-card"></i> <span class="font-bold">Unified Ledger</span></button>
             <button onclick="switchTab('users')" id="nav-users" class="admin-only w-full flex items-center gap-4 p-4 rounded-2xl transition hover:text-white text-blue-400"><i data-lucide="user-cog"></i> <span class="font-bold">User Access</span></button>
         </nav>
@@ -113,13 +157,14 @@
     <input type="file" id="inv-photo-input" accept="image/*" class="hidden" onchange="invPhotoSet(this)">
 
     <main class="flex-1 flex flex-col overflow-hidden">
-        <header class="h-20 bg-white border-b px-6 flex items-center justify-between no-print">
-            <h1 id="tab-title" class="text-lg font-black text-slate-800 uppercase tracking-widest italic">Executive Board</h1>
-            <div class="flex gap-2">
+        <header class="min-h-16 md:min-h-20 py-2 bg-white border-b px-3 md:px-6 flex items-center justify-between gap-2 no-print shrink-0">
+            <button id="mob-menu-btn" onclick="mobToggleNav()" class="md:hidden p-3 rounded-xl bg-slate-100 text-slate-700 font-black text-lg leading-none" aria-label="Menu">☰</button>
+            <h1 id="tab-title" class="flex-1 md:flex-none truncate text-base md:text-lg font-black text-slate-800 uppercase tracking-widest italic">Executive Board</h1>
+            <div id="hdr-actions" class="hidden md:flex flex-wrap justify-end gap-2">
                 <button id="sync-pill" onclick="openSyncModal()" class="flex items-center gap-2 bg-slate-100 text-slate-600 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border" title="Google Sheet sync"><span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="sync-pill-text">Sheet: Off</span></button>
                 <button onclick="openScanner('open')" class="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg" title="Scan a ticket QR code"><i data-lucide="scan-line" class="w-4 h-4"></i> Scan QR</button>
                 <div class="relative group">
-                    <button class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">Data Tools</button>
+                    <button onclick="const d=this.nextElementSibling;d.style.display=d.style.display==='block'?'':'block'" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">Data Tools</button>
                     <div class="absolute right-0 mt-2 w-48 bg-white border rounded-2xl shadow-xl hidden group-hover:block z-[60]">
                         <button onclick="exportCSV()" class="w-full text-left p-4 hover:bg-slate-50 text-[10px] font-black uppercase border-b">Export CSV (Excel-Ready)</button>
                         <label class="editor-only w-full block p-4 hover:bg-slate-50 text-[10px] font-black uppercase cursor-pointer">
@@ -131,11 +176,15 @@
                 <button onclick="printDept()" class="bg-indigo-100 text-indigo-700 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase border border-indigo-200">Print Ledger</button>
                 <button onclick="posOpen()" class="editor-only bg-teal-700 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ POS Sale</button>
                 <button onclick="openModal('po')" class="editor-only bg-blue-900 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ New Order (PO)</button>
-                <button onclick="openModal('payroll-settlement')" class="editor-only bg-purple-700 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Settlement</button>
+                <button onclick="switchTab('payroll')" class="editor-only bg-purple-700 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Settlement</button>
                 <button onclick="openModal('exp')" class="editor-only bg-red-600 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Expense</button>
                 <button onclick="openModal('rev')" class="editor-only bg-green-600 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Income</button>
                 <button onclick="openModal('staff')" class="editor-only bg-blue-600 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Staff</button>
                 <button onclick="openModal('reg')" class="editor-only bg-slate-800 text-white px-5 py-2.5 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Asset</button>
+            </div>
+            <div class="md:hidden flex items-center gap-2">
+                <button onclick="openScanner('open')" class="p-3 rounded-xl bg-emerald-600 text-white font-black text-[10px] uppercase" aria-label="Scan QR">Scan</button>
+                <button onclick="mobSheet(true)" class="p-3 px-4 rounded-xl bg-blue-600 text-white font-black text-[11px] uppercase shadow-lg">＋ Add</button>
             </div>
         </header>
 
@@ -398,10 +447,98 @@
                 <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
                     <table class="w-full text-left">
                         <thead class="bg-slate-950 text-white text-[10px] font-black uppercase">
-                            <tr><th class="p-6">Date & Time</th><th class="p-6">Unit</th><th class="p-6">Transaction</th><th class="p-6">Description</th><th class="p-6">Reference</th><th class="p-6">Remarks</th><th class="p-6">Entered By</th><th class="p-6 text-right">Amount</th><th class="p-6 text-center no-print">Actions</th></tr>
+                            <tr><th class="p-6">Date & Time</th><th class="p-6">Major › Sub 1 › Sub 2</th><th class="p-6">Transaction</th><th class="p-6">Description</th><th class="p-6">Reference</th><th class="p-6">Remarks</th><th class="p-6">Entered By</th><th class="p-6 text-right">Amount</th><th class="p-6 text-center no-print">Actions</th></tr>
                         </thead>
                         <tbody id="list-finance" class="divide-y text-sm font-bold"></tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- PAYROLL SETTLEMENT (integrated from PAYROLL-SETTLEMENT-OFFICIAL) -->
+            <div id="tab-payroll" class="tab-content">
+                <div class="flex flex-wrap gap-2 mb-5 no-print">
+                    <button id="pr-btn-ts" onclick="prSub('ts')" class="px-6 py-3 rounded-2xl font-black text-[10px] uppercase border">Timesheet Data Entry</button>
+                    <button id="pr-btn-pl" onclick="prSub('pl')" class="px-6 py-3 rounded-2xl font-black text-[10px] uppercase border">Payroll &amp; Ledger</button>
+                </div>
+
+                <!-- TIMESHEET -->
+                <div id="pr-ts" class="space-y-5">
+                    <div class="pr-edit bg-white rounded-3xl border shadow-sm p-6 no-print">
+                        <p class="text-[10px] font-black uppercase text-slate-500 mb-3">Timesheet Lists (comma separated) &mdash; employees are also pulled from Staff</p>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Periods</label><input type="text" id="pr-cfg-p" oninput="prCfgSave()" placeholder="e.g. 2026-12 1st half, 2026-12 2nd half" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Extra Names</label><input type="text" id="pr-cfg-n" oninput="prCfgSave()" placeholder="Names not in Staff" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Task IDs</label><input type="text" id="pr-cfg-t" oninput="prCfgSave()" placeholder="e.g. HAUL-01, LOAD-02" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Hour Types</label><input type="text" id="pr-cfg-v" oninput="prCfgSave()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl border shadow-sm overflow-x-auto">
+                        <table class="w-full text-left min-w-[900px]">
+                            <thead class="bg-slate-950 text-white text-[10px] font-black uppercase"><tr><th class="p-3">Period</th><th class="p-3">Date</th><th class="p-3">Employee</th><th class="p-3">Task</th><th class="p-3">Type</th><th class="p-3">In</th><th class="p-3">Out</th><th class="p-3">Break (min)</th><th class="p-3">Total Hrs</th><th class="p-3 no-print"></th></tr></thead>
+                            <tbody id="pr-ts-body" class="divide-y text-xs font-bold"></tbody>
+                        </table>
+                    </div>
+                    <div class="pr-edit flex flex-wrap gap-2 no-print">
+                        <button onclick="prTsAdd()" class="bg-green-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg">+ Add Row</button>
+                        <button onclick="prTsCsv()" class="bg-amber-500 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Export CSV</button>
+                        <label class="bg-orange-500 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase cursor-pointer">Load CSV<input type="file" accept=".csv" class="hidden" onchange="prTsLoadCsv(this)"></label>
+                        <button onclick="prTsClear()" class="bg-red-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Clear Timesheet</button>
+                    </div>
+                    <div class="bg-white rounded-3xl border shadow-sm p-6">
+                        <p class="text-[10px] font-black uppercase text-slate-500 mb-3">Hours Summary (by period &amp; employee)</p>
+                        <div class="overflow-x-auto"><table class="w-full text-left text-xs font-bold"><thead id="pr-sum-head" class="bg-slate-900 text-white text-[10px] font-black uppercase"></thead><tbody id="pr-sum-body" class="divide-y"></tbody></table></div>
+                    </div>
+                </div>
+
+                <!-- PAYROLL & LEDGER -->
+                <div id="pr-pl" class="space-y-5 hidden">
+                    <div id="pr-form" class="pr-edit bg-white rounded-3xl border shadow-sm p-6 space-y-4 no-print" oninput="prLive()" onchange="prLive()">
+                        <p class="text-[10px] font-black uppercase text-purple-700">Personnel &amp; Earnings</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Period From</label><input type="date" id="pr-from" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Period To</label><input type="date" id="pr-to" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Personnel</label><select id="pr-name" onchange="prPickStaff()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Classification</label><select id="pr-type" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="regular">Regular Employee</option><option value="piece">Contracted (Piece Rate)</option></select></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Base Rate (₱/hr)</label><input type="number" step="0.01" id="pr-rate" placeholder="0.00" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Regular Hrs</label><input type="number" step="0.01" id="pr-h-reg" placeholder="0" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">OT Hrs (1.25x)</label><input type="number" step="0.01" id="pr-h-ot" placeholder="0" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Rest Day (1.30x)</label><input type="number" step="0.01" id="pr-h-rd" placeholder="0" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Special Hol (1.30x)</label><input type="number" step="0.01" id="pr-h-sh" placeholder="0" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Legal Hol (2.00x)</label><input type="number" step="0.01" id="pr-h-lh" placeholder="0" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Major Category (Unit)</label><select id="pr-unit" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></select></div>
+                        </div>
+                        <p class="text-[10px] font-black uppercase text-emerald-700 pt-2">Logistics Categories (Itemized Earnings)</p>
+                        <div id="pr-lg" class="space-y-2"></div>
+                        <p class="text-[10px] font-black uppercase text-red-700 pt-2">Itemized Additional Deductions</p>
+                        <div id="pr-dd" class="space-y-2"></div>
+                        <p class="text-[10px] font-black uppercase text-slate-600 pt-2">Adjustments &amp; Finalize</p>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Other Adj (₱, + / −)</label><input type="number" step="0.01" id="pr-adj" placeholder="0.00" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Cash Advance (₱)</label><input type="number" step="0.01" id="pr-adv" placeholder="0.00" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Post to unit ledger as</label><select id="pr-post" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="net">Net payout (cash out)</option><option value="tcc">Total company cost (gross + ER shares + 13th)</option></select></div>
+                            <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">General Payroll Notes</label><input type="text" id="pr-notes" placeholder="Notes" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"></div>
+                        </div>
+                        <div id="pr-live" class="bg-slate-50 p-4 rounded-2xl border text-xs font-bold text-slate-600 space-y-1"></div>
+                        <div class="flex gap-3">
+                            <button onclick="prAdd()" class="flex-1 bg-purple-700 text-white py-4 rounded-xl font-black text-[10px] uppercase shadow-lg">Add to Ledger &amp; Post to Unit Ledger</button>
+                            <button onclick="prClearForm()" class="px-6 bg-slate-100 text-slate-700 py-4 rounded-xl font-black text-[10px] uppercase">Clear Form</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
+                        <div class="p-5 flex flex-wrap items-center justify-between gap-3 border-b no-print">
+                            <p class="text-[10px] font-black uppercase text-slate-700">Payroll Ledger <span id="pr-count" class="ml-2 bg-slate-100 text-slate-500 px-3 py-1 rounded-full">0 records</span></p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="prCsv()" class="bg-amber-500 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase">Export CSV</button>
+                                <button onclick="prSaveJson()" class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase">Backup (JSON)</button>
+                                <label class="pr-edit bg-purple-700 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase cursor-pointer">Restore (JSON)<input type="file" accept=".json" class="hidden" onchange="prLoadJson(this)"></label>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto"><table class="w-full text-left">
+                            <thead class="bg-purple-900 text-white text-[10px] font-black uppercase"><tr><th class="p-4">Period</th><th class="p-4">Name</th><th class="p-4">Category</th><th class="p-4">Class</th><th class="p-4 text-right">Gross</th><th class="p-4 text-right">Net</th><th class="p-4 text-center no-print">Print / Actions</th></tr></thead>
+                            <tbody id="pr-ledger" class="divide-y text-xs font-bold"></tbody>
+                        </table></div>
+                    </div>
                 </div>
             </div>
 
@@ -451,173 +588,19 @@
         </section>
     </main>
 
+    <div id="mob-backdrop" onclick="mobToggleNav(false)"></div>
+    <nav id="mob-bar" class="no-print">
+        <button id="mn-dashboard" onclick="switchTab('dashboard')"><i data-lucide="layout-dashboard"></i>Board</button>
+        <button id="mn-fleet" onclick="switchTab('fleet')"><i data-lucide="truck"></i>Units</button>
+        <button id="mn-pos" onclick="switchTab('pos')"><i data-lucide="shopping-cart"></i>POS</button>
+        <button id="mn-finance" onclick="switchTab('finance')"><i data-lucide="credit-card"></i>Ledger</button>
+        <button id="mn-payroll" onclick="switchTab('payroll')"><i data-lucide="banknote"></i>Payroll</button>
+        <button onclick="mobToggleNav(true)"><i data-lucide="menu"></i>More</button>
+    </nav>
+    <div id="mob-sheet-wrap" class="no-print" onclick="if(event.target===this)mobSheet(false)"><div id="mob-sheet"></div></div>
+
     <!-- MODALS -->
 
-    <!-- PAYROLL SETTLEMENT COMPLIANT MODAL -->
-    <div id="modal-payroll-settlement" class="hidden fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
-            <div class="flex items-center gap-3 mb-4 border-b pb-4">
-                <div class="bg-purple-600 p-2 rounded-xl text-white shadow-lg"><i data-lucide="award"></i></div>
-                <div>
-                    <h2 class="text-xl font-black uppercase text-purple-900 italic">Payroll Settlement</h2>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Official Verification Module 1 (2026 Regulatory Compliant)</p>
-                </div>
-            </div>
-            <div class="space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Settlement Period From</label>
-                        <input type="date" id="ps-from-date" class="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Settlement Period To</label>
-                        <input type="date" id="ps-to-date" class="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Target Personnel</label>
-                        <select id="ps-staff-select" class="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs" onchange="autoFillPsRate()"></select>
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Base Calculation Rate (₱/hr)</label>
-                        <input type="number" id="ps-rate-display" class="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs" placeholder="0.00" oninput="calculateSettlementTotal()">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 gap-3">
-                    <div>
-                        <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Employment / Engagement Category</label>
-                        <select id="ps-employment-type" class="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs">
-                            <option value="REGULAR">REGULAR EMPLOYEE</option>
-                            <option value="PIECE_RATE_NO_EE_ER">PIECE RATE WITHOUT EMPLOYEE EMPLOYER RELATIONSHIP</option>
-                        </select>
-                    </div>
-                </div>
-                <hr class="border-slate-100">
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-                    <div>
-                        <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Regular Hours</label>
-                        <input type="number" id="ps-hrs-reg" oninput="calculateSettlementTotal()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs" value="0">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">OT Hours (1.25x)</label>
-                        <input type="number" id="ps-hrs-ot" oninput="calculateSettlementTotal()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs" value="0">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Rest Day (1.30x)</label>
-                        <input type="number" id="ps-hrs-rd" oninput="calculateSettlementTotal()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs" value="0">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Spl Hol (1.30x)</label>
-                        <input type="number" id="ps-hrs-sh" oninput="calculateSettlementTotal()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs" value="0">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Legal Hol (2.00x)</label>
-                        <input type="number" id="ps-hrs-hol" oninput="calculateSettlementTotal()" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs" value="0">
-                    </div>
-                </div>
-                <div>
-                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-2">Other Manual Deductions / Adjustments (₱) & Additional Adjustments (₱) with notes</label>
-                    <div class="space-y-2 border border-slate-100 p-3 rounded-2xl bg-white" id="ps-deductions-container">
-                        <div class="grid grid-cols-12 gap-2 items-center text-[10px] font-black uppercase text-slate-400 px-2">
-                            <div class="col-span-3">Category Name</div>
-                            <div class="col-span-2">Qty</div>
-                            <div class="col-span-2">Rate</div>
-                            <div class="col-span-3">Internal Notes</div>
-                            <div class="col-span-2 text-right">Amount</div>
-                        </div>
-                        <!-- DEDUCTIONS -->
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-category" placeholder="Category 1">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-notes" placeholder="Internal notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-red-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-category" placeholder="Category 2">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-notes" placeholder="Internal notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-red-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-category" placeholder="Category 3">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-notes" placeholder="Internal notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-red-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-category" placeholder="Category 4">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-notes" placeholder="Internal notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-red-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-category" placeholder="Category 5">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-slate-50 font-bold text-xs ded-notes" placeholder="Internal notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-red-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <!-- ADDITIONAL ADJUSTMENTS -->
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-category" placeholder="Addition 1">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-notes" placeholder="Additional notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-emerald-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-category" placeholder="Addition 2">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-notes" placeholder="Additional notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-emerald-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-category" placeholder="Addition 3">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-notes" placeholder="Additional notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-emerald-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-category" placeholder="Addition 4">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-notes" placeholder="Additional notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-emerald-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                        <div class="ps-ded-row grid grid-cols-12 gap-2">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-category" placeholder="Addition 5">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-qty" placeholder="0">
-                            <input type="number" oninput="calculateSettlementTotal()" class="col-span-2 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-rate" placeholder="0.00">
-                            <input type="text" class="col-span-3 p-2.5 rounded-xl bg-emerald-50 border-emerald-200 font-bold text-xs ded-notes" placeholder="Additional notes">
-                            <div class="col-span-2 p-2.5 text-right text-xs font-black text-emerald-600 self-center ded-amount-label">₱0.00</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-slate-50 p-4 rounded-2xl border text-xs font-bold text-slate-600 space-y-1">
-                    <div class="flex justify-between"><span>SSS Bimonthly Contribution Allocation (5%):</span><span id="lbl-sss">₱0.00</span></div>
-                    <div class="flex justify-between"><span>PhilHealth Bimonthly Allocation (2.5%):</span><span id="lbl-ph">₱0.00</span></div>
-                    <div class="flex justify-between"><span>Pag-IBIG Bimonthly Allocation (Fixed Cap):</span><span id="lbl-pagibig">₱0.00</span></div>
-                    <div class="flex justify-between text-green-600"><span>13th Month Bimonthly Accrual Value:</span><span id="lbl-13th">₱0.00</span></div>
-                </div>
-                <div class="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl mt-4">
-                    <span class="text-xs font-black uppercase tracking-wider">Net Settlement Amount:</span>
-                    <span id="ps-grand-total" class="text-xl font-black text-purple-400">₱0.00</span>
-                </div>
-            </div>
-            <div class="flex gap-3 mt-8">
-                <button onclick="closeModal('payroll-settlement')" class="flex-1 py-4 font-black text-[10px] bg-slate-100 rounded-xl uppercase">Cancel</button>
-                <button onclick="executeOfficialSettlement()" class="flex-1 py-4 font-black text-[10px] bg-purple-700 text-white rounded-xl uppercase shadow-lg">Post & Print Slip</button>
-            </div>
-        </div>
-    </div>
-    
     <!-- PO MODAL -->
     <div id="modal-pos" class="hidden fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-6xl rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[94vh]">
@@ -958,7 +941,7 @@
 
     <!-- TICKET VIEWER MODAL -->
     <div id="modal-ticket" class="hidden fixed inset-0 bg-slate-900/90 z-[130] flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[94vh]">
+        <div id="ticket-box" class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[94vh]">
             <div class="flex items-start justify-between mb-4">
                 <div>
                     <h2 class="text-xl font-black uppercase text-blue-600 italic">Ticket</h2>
@@ -966,6 +949,7 @@
                 </div>
                 <button onclick="closeModal('ticket')" class="p-2 rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
+            <div class="flex gap-2 mb-3"><button id="fmt-btn-a4" onclick="rcptSetFmt('a4')" class="flex-1 py-2 rounded-xl font-black text-[10px] uppercase border">A4</button><button id="fmt-btn-pos58" onclick="rcptSetFmt('pos58')" class="flex-1 py-2 rounded-xl font-black text-[10px] uppercase border">POS 58 mm</button></div>
             <div id="ticket-view" class="bg-white border border-dashed border-slate-300 rounded-xl p-3 overflow-x-auto"></div>
             <div class="flex gap-3 mt-4">
                 <button onclick="closeModal('ticket')" class="flex-1 py-4 font-black text-[10px] bg-slate-100 rounded-xl uppercase">Close</button>
@@ -2370,6 +2354,7 @@ global.FOS_QR={
             document.querySelectorAll('nav button').forEach(el => el.classList.remove('nav-active'));
             const btn = document.getElementById('nav-' + tabId);
             if(btn) btn.classList.add('nav-active');
+            if (window.mobNavSync) mobNavSync(tabId);
             document.getElementById('tab-title').innerText = tabId === 'dashboard' ? 'Executive Board' : tabId.toUpperCase();
         }
 
@@ -2467,169 +2452,6 @@ global.FOS_QR={
             document.getElementById(totalLabelId).innerText = php(sumTotal);
         }
 
-        function autoFillPsRate() {
-            const idx = document.getElementById('ps-staff-select').value;
-            if(idx !== "" && db.staff[idx]) {
-                const hourlyEstimation = (db.staff[idx].rate / 26) / 8;
-                document.getElementById('ps-rate-display').value = hourlyEstimation.toFixed(2);
-                calculateSettlementTotal();
-            }
-        }
-
-        function calculateSettlementTotal() {
-            const staffIdx = document.getElementById('ps-staff-select').value;
-            const baseRate = parseFloat(document.getElementById('ps-rate-display').value) || 0;
-            const regHrs = parseFloat(document.getElementById('ps-hrs-reg').value) || 0;
-            const otHrs = parseFloat(document.getElementById('ps-hrs-ot').value) || 0;
-            const rdHrs = parseFloat(document.getElementById('ps-hrs-rd').value) || 0;
-            const shHrs = parseFloat(document.getElementById('ps-hrs-sh').value) || 0;
-            const holHrs = parseFloat(document.getElementById('ps-hrs-hol').value) || 0;
-            
-            let manualDeductions = 0;
-            document.querySelectorAll('#ps-deductions-container .ps-ded-row').forEach(row => {
-                const qty = parseFloat(row.querySelector('.ded-qty').value) || 0;
-                const rate = parseFloat(row.querySelector('.ded-rate').value) || 0;
-                const amt = qty * rate;
-                row.querySelector('.ded-amount-label').innerText = php(amt);
-                
-                const categoryInput = row.querySelector('.ded-category');
-                const isAddition = categoryInput && (categoryInput.placeholder.includes('Addition') || categoryInput.value.toLowerCase().includes('addition') || categoryInput.classList.contains('bg-emerald-50'));
-                if (isAddition) {
-                    manualDeductions -= amt;
-                } else {
-                    manualDeductions += amt;
-                }
-            });
-            
-            const grossBasic = baseRate * regHrs;
-            const otPay = baseRate * 1.25 * otHrs;
-            const rdPay = baseRate * 1.30 * rdHrs;
-            const shPay = baseRate * 1.30 * shHrs;
-            const holPay = baseRate * 2.00 * holHrs;
-            const grossEarnings = grossBasic + otPay + rdPay + shPay + holPay;
-            
-            let sssEE = 0, phEE = 0, pagibigEE = 0;
-            let thMonthAccrual = grossBasic / 12;
-
-            if(staffIdx !== "" && db.staff[staffIdx]) {
-                const mSalary = db.staff[staffIdx].rate || 0;
-                sssEE = (mSalary * 0.05) / 2;
-                const phBase = Math.min(mSalary, 100000);
-                phEE = (phBase * 0.025) / 2;
-                pagibigEE = 100;
-            }
-
-            document.getElementById('lbl-sss').innerText = php(sssEE);
-            document.getElementById('lbl-ph').innerText = php(phEE);
-            document.getElementById('lbl-pagibig').innerText = php(pagibigEE);
-            document.getElementById('lbl-13th').innerText = php(thMonthAccrual);
-
-            const totalDeductions = manualDeductions + sssEE + phEE + pagibigEE;
-            const net = grossEarnings - totalDeductions;
-            
-            document.getElementById('ps-grand-total').innerText = php(net);
-        }
-
-        function executeOfficialSettlement() {
-            const staffIdx = document.getElementById('ps-staff-select').value;
-            const fDate = document.getElementById('ps-from-date').value;
-            const tDate = document.getElementById('ps-to-date').value;
-            
-            if(staffIdx === "" || !fDate || !tDate) {
-                return alert("Please fulfill all operational parameter fields.");
-            }
-            
-            const staffMem = db.staff[staffIdx];
-            const employmentType = document.getElementById('ps-employment-type') ? document.getElementById('ps-employment-type').value : 'REGULAR';
-            const baseRate = parseFloat(document.getElementById('ps-rate-display').value) || 0;
-            const regHrs = parseFloat(document.getElementById('ps-hrs-reg').value) || 0;
-            const otHrs = parseFloat(document.getElementById('ps-hrs-ot').value) || 0;
-            const rdHrs = parseFloat(document.getElementById('ps-hrs-rd').value) || 0;
-            const shHrs = parseFloat(document.getElementById('ps-hrs-sh').value) || 0;
-            const holHrs = parseFloat(document.getElementById('ps-hrs-hol').value) || 0;
-            
-            let manualDeductions = 0;
-            let manualDeductionsList = [];
-            document.querySelectorAll('#ps-deductions-container .ps-ded-row').forEach(row => {
-                const category = row.querySelector('.ded-category').value.trim();
-                const qty = parseFloat(row.querySelector('.ded-qty').value) || 0;
-                const rate = parseFloat(row.querySelector('.ded-rate').value) || 0;
-                const notes = row.querySelector('.ded-notes').value.trim();
-                const amt = qty * rate;
-                if (category !== "" && amt > 0) {
-                    const isAddition = row.querySelector('.ded-category').classList.contains('bg-emerald-50');
-                    manualDeductionsList.push({ category, qty, rate, notes, amount: amt, isAddition: isAddition });
-                    if (isAddition) {
-                        manualDeductions -= amt;
-                    } else {
-                        manualDeductions += amt;
-                    }
-                }
-            });
-            
-            const grossBasic = baseRate * regHrs;
-            const otPay = baseRate * 1.25 * otHrs;
-            const rdPay = baseRate * 1.30 * rdHrs;
-            const shPay = baseRate * 1.30 * shHrs;
-            const holPay = baseRate * 2.00 * holHrs;
-            const grossEarnings = grossBasic + otPay + rdPay + shPay + holPay;
-            
-            const mSalary = staffMem.rate || 0;
-            const sssEE = (mSalary * 0.05) / 2;
-            const sssER = ((mSalary * 0.10) / 2) + (mSalary > 15000 ? 15 : 0);
-            const phEE = (Math.min(mSalary, 100000) * 0.025) / 2;
-            const phER = phEE;
-            const pagibigEE = 100;
-            const pagibigER = 100;
-            const thMonth = grossBasic / 12;
-            
-            const totalDeductions = manualDeductions + sssEE + phEE + pagibigEE;
-            const net = grossEarnings - totalDeductions;
-            
-            db.finance.push({
-                enteredBy: activeUser ? activeUser.name : 'unknown',
-                date: getNow(),
-                unitId: staffMem.unitId || "OVERHEAD",
-                type: 'COST',
-                desc: `[2026 Law Compliant Settlement] Bimonthly Payout for ${staffMem.name} (${fDate} to ${tDate})`,
-                amount: net,
-                isSettlement: true,
-                staffName: staffMem.name,
-                staffRole: staffMem.role,
-                employmentType: employmentType,
-                fDate: fDate,
-                tDate: tDate,
-                baseRate: baseRate,
-                regHrs: regHrs,
-                otHrs: otHrs,
-                rdHrs: rdHrs,
-                shHrs: shHrs,
-                holHrs: holHrs,
-                manualDeductions: manualDeductions,
-                manualDeductionsList: manualDeductionsList,
-                sssEE: sssEE,
-                sssER: sssER,
-                phEE: phEE,
-                phER: phER,
-                pagibigEE: pagibigEE,
-                pagibigER: pagibigER,
-                thMonth: thMonth
-            });
-            
-            document.querySelectorAll('#ps-deductions-container .ps-ded-row').forEach(row => {
-                row.querySelector('.ded-category').value = '';
-                row.querySelector('.ded-qty').value = '';
-                row.querySelector('.ded-rate').value = '';
-                row.querySelector('.ded-notes').value = '';
-                row.querySelector('.ded-amount-label').innerText = '₱0.00';
-            });
-            
-            closeModal('payroll-settlement');
-            refresh();
-            
-            printTicket(db.finance.length - 1);
-        }
-
         function refresh() {
             ensureTids();
             if (window.ensureNewColls) ensureNewColls();
@@ -2649,15 +2471,12 @@ global.FOS_QR={
             document.getElementById('l-staff').innerText = db.staff.filter(s => s.dept === "Logistics Department" || s.dept === "Logistics / Hauling").length;
 
             const unitOpts = db.fleet.map(f => `<option value="${f.id}">${f.id}</option>`).join('') + `<option value="OVERHEAD">GENERAL OVERHEAD</option>`;
-            ['m-unit', 'rev-unit', 's-unit', 'exp-unit', 'po-unit', 'pos-unit'].forEach(id => {
-                if(document.getElementById(id)) document.getElementById(id).innerHTML = unitOpts;
+            ['m-unit', 'rev-unit', 's-unit', 'exp-unit', 'po-unit', 'pos-unit', 'pr-unit'].forEach(id => {
+                const el = document.getElementById(id); if (el) { const v = el.value; el.innerHTML = unitOpts; if (v) el.value = v; }
             });
             
             document.getElementById('m-part-idx').innerHTML = `<option value="">-- LABOR ONLY --</option>` + 
                 db.inventory.map((item, i) => `<option value="${i}">${item.name} (${item.qty})</option>`).join('');
-
-            document.getElementById('ps-staff-select').innerHTML = `<option value="">-- Select Employee --</option>` +
-                db.staff.map((s, i) => `<option value="${i}">${s.name} [${s.role}]</option>`).join('');
 
             const canEdit = activeUser.role === 'admin' || activeUser.role === 'editor';
 
@@ -2695,7 +2514,7 @@ global.FOS_QR={
                     <td class="p-6"><span class="block font-black">#PO-${1000 + i}</span><span class="text-[9px] text-slate-400">${p.date}</span></td>
                     <td class="p-6 uppercase text-blue-600 font-black">${p.vendor}</td>
                     <td class="p-6 text-xs uppercase text-slate-500">${p.item}</td>
-                    <td class="p-6 font-bold text-indigo-600 italic">${p.unitId}</td>
+                    <td class="p-6 font-bold text-indigo-600 italic">${catLabelHtml(p)}</td>
                     <td class="p-6 text-right font-black">${php(p.amount)}</td>
                     <td class="p-6 text-center no-print space-x-2">
                         <button onclick="printPOTicket(${i})" class="text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>
@@ -2703,7 +2522,7 @@ global.FOS_QR={
                     </td>
                 </tr>`).reverse().join('');
 
-            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px] whitespace-nowrap">${ex.date}<span class="block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-black tracking-wider w-fit">${esc(ex.tid)}</span></td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${ex.unitId}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs text-slate-500 font-bold min-w-[260px]">${ledgerDescHtml(ex)}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="viewTicket(${i})" title="View ticket &amp; QR" class="text-slate-600 hover:text-blue-600"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printTicket(${i})" title="Print ticket" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
+            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px] whitespace-nowrap">${ex.date}<span class="block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-black tracking-wider w-fit">${esc(ex.tid)}</span></td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${catLabelHtml(ex)}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs text-slate-500 font-bold min-w-[260px]">${ledgerDescHtml(ex)}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="viewTicket(${i})" title="View ticket &amp; QR" class="text-slate-600 hover:text-blue-600"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printTicket(${i})" title="Print ticket" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
 
             document.getElementById('list-users').innerHTML = Object.keys(userDb).map(u => `<tr><td class="p-6 uppercase font-black">${u}</td><td class="p-6"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-[9px] font-black uppercase">${userDb[u].role}</span></td><td class="p-6 text-center"><button onclick="removeUser('${u}')" class="text-red-400"><i data-lucide="user-x"></i></button></td></tr>`).join('');
 
@@ -2715,10 +2534,7 @@ global.FOS_QR={
         function printStaffSlip(idx) {
             const data = db.staff[idx];
             const html = `<div class="receipt-print-only"><div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;"><h2 style="margin: 0; font-size: 18px;">ULLSWATER CORP</h2><p style="margin: 0; font-size: 10px;">PAYROLL ADVISORY / STAFF SLIP</p></div><div style="font-size: 12px; line-height: 1.6;"><p><strong>NAME:</strong> ${data.name}</p><p><strong>DEPARTMENT:</strong> ${data.dept}</p><p><strong>POSITION:</strong> ${data.role}</p><p><strong>ASSIGNED UNIT:</strong> ${data.unitId}</p><div style="border-top: 1px solid #000; border-bottom: 1px solid #000; margin: 10px 0; padding: 5px 0; font-size: 16px; text-align: right;"><strong>RATE: ${php(data.rate)}</strong></div></div><div style="margin-top: 30px; border-top: 1px solid #000; padding-top: 5px; font-size: 8px; text-align: center;">EMPLOYEE SIGNATURE</div><div style="text-align: center; margin-top: 20px; font-size: 9px;"><p>Generated: ${getNow()}</p></div></div>`;
-            const w = window.open('', '_blank');
-            w.document.write(`<html><head><style>body { font-family: sans-serif; padding: 20px; } .receipt-print-only { width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; }</style></head><body>${html}</body></html>`);
-            w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            printHtml(html);
         }
 
         // ---------- MULTI-UNIT SELECTION + COLLATED SOA ----------
@@ -2888,7 +2704,7 @@ global.FOS_QR={
             const extra = `.reprint { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:9px; letter-spacing:1px; text-transform:uppercase; font-weight:700; padding:5px 10px; margin-bottom:12px; border-radius:4px; text-align:center; } @media print { .reprint { display:none; } }`;
             w.document.write(`<html><head><meta charset="UTF-8"><title>${attrEsc(e.ref)} - Collated SOA</title><style>${e.css} ${extra}</style></head><body><div class="reprint">Copy from ledger &middot; originally generated ${attrEsc(e.generated)} by ${attrEsc(e.user)}</div>${e.html}</body></html>`);
             w.document.close();
-            if (doPrint) setTimeout(() => { w.print(); w.close(); }, 500);
+            if (doPrint) setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
         }
 
         function loadSoa(id) {
@@ -2899,6 +2715,7 @@ global.FOS_QR={
             document.getElementById('fleet-filter-to').value = e.to || '';
             soaAdj = { adjs: [], ...JSON.parse(JSON.stringify(e.adj || {})) };
             ['taxes', 'adds', 'deds', 'adjs'].forEach(k => { if (!Array.isArray(soaAdj[k])) soaAdj[k] = []; });
+            if (e.cat) { soaCat = Object.assign({ depth: 1, f1: [], f2: [] }, JSON.parse(JSON.stringify(e.cat))); soaCatSave(); }
             adjSave(); renderAdj(); refresh();
             const missing = e.units.filter(u => !db.fleet.some(f => f.id === u));
             alert(`${e.ref} reloaded: ${selectedUnits.size} unit(s), coverage period and adjustments restored. Click "Generate Collated SOA" to print it again with current data.` + (missing.length ? `\n\nNote: no longer registered: ${missing.join(', ')}.` : ''));
@@ -2925,16 +2742,10 @@ global.FOS_QR={
                 : 'Full historical record';
 
             const tx = db.finance
-                .filter(x => selectedUnits.has(x.unitId) && fallsInPeriod(x.date))
+                .filter(x => selectedUnits.has(x.unitId) && fallsInPeriod(x.date) && catPass(x))
                 .sort((a, b) => parseTxDate(a.date) - parseTxDate(b.date));
 
-            const rows = ids.map(id => {
-                const u = db.fleet.find(f => f.id === id);
-                const rev = tx.filter(t => t.unitId === id && t.type === 'REVENUE').reduce((a, b) => a + b.amount, 0);
-                const exp = tx.filter(t => t.unitId === id && t.type === 'COST').reduce((a, b) => a + b.amount, 0);
-                const labor = db.staff.filter(x => x.unitId === id).reduce((a, b) => a + b.rate, 0);
-                return { id, name: u ? u.name : '', rev, exp, net: rev - exp, labor };
-            });
+            const rows = catRows(ids, tx);
             const T = rows.reduce((a, r) => ({ rev: a.rev + r.rev, exp: a.exp + r.exp, net: a.net + r.net, labor: a.labor + r.labor }), { rev: 0, exp: 0, net: 0, labor: 0 });
             const neg = v => v < 0 ? ' neg' : '';
             const seq = soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1;
@@ -2973,10 +2784,10 @@ global.FOS_QR={
                     </table>
                 </div>`;
             const ledgerHtml = rows.map((r, i) => {
-                const ut = tx.filter(t => t.unitId === r.id);
+                const ut = r.tx;
                 return `<div class="unit">
                     <div class="unit-head">
-                        <div><span class="unit-no">UNIT ${i + 1} OF ${rows.length}</span><span class="unit-id">${esc(r.id)}</span><span class="unit-name">${esc(r.name)}</span></div>
+                        <div><span class="unit-no">${soaCat.depth > 1 ? 'GROUP' : 'UNIT'} ${i + 1} OF ${rows.length}</span><span class="unit-id">${esc(r.id)}</span><span class="unit-name">${esc(r.name)}</span></div>
                         <div class="stats">
                             <div><label>Income</label><span>${php(r.rev)}</span></div>
                             <div><label>Expenses</label><span>${php(r.exp)}</span></div>
@@ -3074,7 +2885,7 @@ global.FOS_QR={
             const html = `
                 <div class="head">
                     <div class="brand"><h1>ULLSWATER</h1><p>Corporation &middot; Fleet Operations</p></div>
-                    <div class="title"><h2>Collated Statement of Account</h2><p>Ref. ${ref}</p></div>
+                    <div class="title"><h2>Collated Statement of Account</h2><p>Ref. ${ref}</p><p>Computed by: ${esc(catDescribe())}</p></div>
                 </div>
                 <div class="meta">
                     <div><label>Units Covered (${ids.length})</label><span>${ids.map(esc).join(', ')}</span></div>
@@ -3089,14 +2900,14 @@ global.FOS_QR={
                     <div class="kpi"><label>Transactions</label><span>${tx.length}</span></div>
                 </div>
 
-                <h3>Section 1 &middot; Summary per Unit</h3>
+                <h3>Section 1 &middot; Summary per ${catDepthName()}</h3>
                 <table>
-                    <thead><tr><th>Unit</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net Performance</th><th class="num">Personnel (Monthly)</th></tr></thead>
+                    <thead><tr><th>${catDepthName()}</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net Performance</th><th class="num">Personnel (Monthly)</th></tr></thead>
                     <tbody>${summaryHtml}</tbody>
                     <tfoot><tr><td>TOTAL</td><td class="num">${php(T.rev)}</td><td class="num">${php(T.exp)}</td><td class="num${neg(T.net)}">${php(T.net)}</td><td class="num">${php(T.labor)}</td></tr></tfoot>
                 </table>
 
-                <h3>Section 2 &middot; Detailed Transactions by Unit</h3>
+                <h3>Section 2 &middot; Detailed Transactions by ${catDepthName()}</h3>
                 ${ledgerHtml}
 
                 <h3>Section 3 &middot; Consolidated Totals</h3>
@@ -3138,12 +2949,12 @@ global.FOS_QR={
                 units: ids, from: fFrom, to: fTo,
                 periodText: (fFrom || fTo) ? `${fmtFilterDate(fFrom) || 'Start'} – ${fmtFilterDate(fTo) || 'Present'}` : 'Full record',
                 rev: T.rev, exp: T.exp, net: T.net, finalBal,
-                adj: JSON.parse(JSON.stringify(soaAdj)),
+                adj: JSON.parse(JSON.stringify(soaAdj)), cat: JSON.parse(JSON.stringify(soaCat)),
                 css, html
             });
             w.document.write(`<html><head><meta charset="UTF-8"><title>${ref} - Collated SOA</title><style>${css}</style></head><body>${html}</body></html>`);
             w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
             refresh();
         }
 
@@ -3208,7 +3019,7 @@ global.FOS_QR={
             const w = window.open('', '_blank');
             w.document.write(`<html><head><title>SOA - ${unitId}</title></head><body style="padding:40px;">${html}</body></html>`);
             w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
         }
 
         function exportCSV() {
@@ -3274,14 +3085,14 @@ global.FOS_QR={
 
         function printPOTicket(idx) {
             const data = db.po[idx];
-            const html = `<div class="receipt-print-only"><div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;"><h2 style="margin: 0; font-size: 18px;">ULLSWATER PO</h2><p style="margin: 0; font-size: 10px;">PURCHASE ORDER #${1000+idx}</p></div><div style="font-size: 12px; line-height: 1.6;"><p><strong>VENDOR:</strong> ${data.vendor}</p><p><strong>UNIT:</strong> ${data.unitId}</p><p><strong>PARTICULARS:</strong> ${data.item}</p><div style="border-top: 1px solid #000; border-bottom: 1px solid #000; margin: 10px 0; padding: 5px 0; font-size: 16px; text-align: right;"><strong>TOTAL: ${php(data.amount)}</strong></div></div></div>`;
-            const w = window.open('', '_blank'); w.document.write(html); w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            const html = `<div class="receipt-print-only"><div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;"><h2 style="margin: 0; font-size: 18px;">ULLSWATER PO</h2><p style="margin: 0; font-size: 10px;">PURCHASE ORDER #${1000+idx}</p></div><div style="font-size: 12px; line-height: 1.6;"><p><strong>VENDOR:</strong> ${data.vendor}</p><p><strong>UNIT:</strong> ${data.unitId}${data.sub1 ? ' › ' + data.sub1 : ''}${data.sub2 ? ' › ' + data.sub2 : ''}</p><p><strong>PARTICULARS:</strong> ${data.item}</p><div style="border-top: 1px solid #000; border-bottom: 1px solid #000; margin: 10px 0; padding: 5px 0; font-size: 16px; text-align: right;"><strong>TOTAL: ${php(data.amount)}</strong></div></div></div>`;
+            printHtml(html);
         }
 
-        function ticketHtmlFor(idx) {
+        function ticketHtmlFor(idx, fmt) {
             ensureTids();
             const data = db.finance[idx];
+            if (data.payrollId) return payslipHtml(data.payrollId, fmt || rcptFmt);
             let ticketHtml = '';
             
             if (data.isSettlement) {
@@ -3367,15 +3178,14 @@ global.FOS_QR={
             return ticketHtml;
         }
 
-        function printTicket(idx) { printHtml(ticketHtmlFor(idx)); }
+        function printTicket(idx) { rcptChoose(f => rcptPrint(ticketHtmlFor(idx, f), f)); }
 
         function dtVal(val) { return val; }
 
         function printMotorpoolTicket(idx) {
             const data = db.maint[idx];
-            const html = `<div class="receipt-print-only"><div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;"><h2 style="margin: 0; font-size: 18px;">MOTORPOOL LOG</h2><p style="margin: 0; font-size: 10px;">JOB ORDER TICKET</p></div><div style="font-size: 12px; line-height: 1.6;"><p><strong>UNIT:</strong> ${data.unitId}</p><p><strong>DATE:</strong> ${data.date}</p><p><strong>MECHANIC NOTES:</strong> ${data.jobs}</p><p><strong>PART USED:</strong> ${data.partName} (Qty: ${data.partQty})</p></div><div style="margin-top: 40px; border-top: 1px solid #000; padding-top: 5px; font-size: 8px; text-align: center;">MECHANIC / SUPERVISOR SIGNATURE</div></div>`;
-            const w = window.open('', '_blank'); w.document.write(html); w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
+            const html = `<div class="receipt-print-only"><div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px;"><h2 style="margin: 0; font-size: 18px;">MOTORPOOL LOG</h2><p style="margin: 0; font-size: 10px;">JOB ORDER TICKET</p></div><div style="font-size: 12px; line-height: 1.6;"><p><strong>UNIT:</strong> ${data.unitId}${data.sub1 ? ' › ' + data.sub1 : ''}${data.sub2 ? ' › ' + data.sub2 : ''}</p><p><strong>DATE:</strong> ${data.date}</p><p><strong>MECHANIC NOTES:</strong> ${data.jobs}</p><p><strong>PART USED:</strong> ${data.partName} (Qty: ${data.partQty})</p></div><div style="margin-top: 40px; border-top: 1px solid #000; padding-top: 5px; font-size: 8px; text-align: center;">MECHANIC / SUPERVISOR SIGNATURE</div></div>`;
+            printHtml(html);
         }
 
         function printDept() {
@@ -3421,15 +3231,15 @@ global.FOS_QR={
                     db.finance.push({ enteredBy: activeUser ? activeUser.name : 'unknown',
                         date: getNow(),
                         unitId: unitId,
-                        type: 'COST',
+                        type: 'COST', ...catVals('m'),
                         desc: `[Motorpool] Used ${partQty}x ${p.name} for maintenance`,
                         amount: partQty * p.cost
                     });
                 }
             }
 
-            db.maint.push({ unitId, jobs, partName, partQty, date: getNow() });
-            document.getElementById('m-jobs').value = '';
+            db.maint.push({ unitId, ...catVals('m'), jobs, partName, partQty, date: getNow() });
+            document.getElementById('m-jobs').value = ''; catClear('m');
             document.getElementById('m-part-qty').value = '';
             refresh();
         }
@@ -3458,10 +3268,10 @@ global.FOS_QR={
             if(grandTotal <= 0) return alert("Please include at least one valid item line with quantity and price.");
 
             const fullItemDesc = itemsSummary.join(', ');
-            db.po.push({ date, vendor, item: fullItemDesc, amount: grandTotal, unitId, notes });
-            db.finance.push({ enteredBy: activeUser ? activeUser.name : 'unknown', date, unitId, type: 'COST', desc: `[PO] ${vendor} - ${fullItemDesc}`, amount: grandTotal });
+            db.po.push({ date, vendor, item: fullItemDesc, amount: grandTotal, unitId, notes, ...catVals('po') });
+            db.finance.push({ enteredBy: activeUser ? activeUser.name : 'unknown', date, unitId, ...catVals('po'), type: 'COST', desc: `[PO] ${vendor} - ${fullItemDesc}`, amount: grandTotal });
 
-            document.getElementById('po-vendor').value = '';
+            document.getElementById('po-vendor').value = ''; catClear('po');
             document.getElementById('po-notes').value = '';
             document.querySelectorAll('#po-items-container input').forEach(inp => inp.value = '');
             document.querySelectorAll('#po-items-container .item-amount-label').forEach(lbl => lbl.innerText = '₱0.00');
@@ -3495,8 +3305,8 @@ global.FOS_QR={
 
             const fullDesc = `[${cat}] ${itemsSummary.join(', ')}`;
             const tid = genTid('EXP', date);
-            db.finance.push({ date, unitId, type: 'COST', desc: fullDesc, amount: grandTotal, ref: document.getElementById('exp-ref').value.trim(), remarks: document.getElementById('exp-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, cat, items: itemsList });
-            ['exp-ref','exp-remarks'].forEach(id => document.getElementById(id).value = '');
+            db.finance.push({ date, unitId, ...catVals('exp'), type: 'COST', desc: fullDesc, amount: grandTotal, ref: document.getElementById('exp-ref').value.trim(), remarks: document.getElementById('exp-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, cat, items: itemsList });
+            ['exp-ref','exp-remarks'].forEach(id => document.getElementById(id).value = ''); catClear('exp');
 
             document.querySelectorAll('#exp-items-container input').forEach(inp => inp.value = '');
             document.querySelectorAll('#exp-items-container .item-amount-label').forEach(lbl => lbl.innerText = '₱0.00');
@@ -3530,8 +3340,8 @@ global.FOS_QR={
 
             const fullDesc = itemsSummary.join(', ');
             const tid = genTid('INC', date);
-            db.finance.push({ date, unitId, type: 'REVENUE', desc: fullDesc, amount: grandTotal, ref: document.getElementById('rev-ref').value.trim(), remarks: document.getElementById('rev-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, items: itemsList });
-            ['rev-ref','rev-remarks'].forEach(id => document.getElementById(id).value = '');
+            db.finance.push({ date, unitId, ...catVals('rev'), type: 'REVENUE', desc: fullDesc, amount: grandTotal, ref: document.getElementById('rev-ref').value.trim(), remarks: document.getElementById('rev-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, items: itemsList });
+            ['rev-ref','rev-remarks'].forEach(id => document.getElementById(id).value = ''); catClear('rev');
 
             document.querySelectorAll('#rev-items-container input').forEach(inp => inp.value = '');
             document.querySelectorAll('#rev-items-container .item-amount-label').forEach(lbl => lbl.innerText = '₱0.00');
@@ -3551,9 +3361,9 @@ global.FOS_QR={
             const notes = document.getElementById('s-notes').value.trim();
 
             if(!name || isNaN(rate)) return alert("Please enter staff name and monthly salary rate.");
-            db.staff.push({ name, dept, role, unitId, rate, notes, timestamp: getNow() });
+            db.staff.push({ name, dept, role, unitId, ...catVals('s'), rate, notes, timestamp: getNow() });
             
-            document.getElementById('s-name').value = '';
+            document.getElementById('s-name').value = ''; catClear('s');
             document.getElementById('s-rate').value = '';
             document.getElementById('s-notes').value = '';
             closeModal('staff');
@@ -3595,6 +3405,8 @@ global.FOS_QR={
 
         function removeItem(dept, idx) {
             if(confirm("Confirm record deletion?")) {
+                const _it = db[dept][idx];
+                if (dept === 'finance' && _it && _it.payrollId && db.payroll) db.payroll.records = (db.payroll.records || []).filter(r => r.id !== _it.payrollId);
                 db[dept].splice(idx, 1);
                 refresh();
             }
@@ -3724,13 +3536,13 @@ global.FOS_QR={
         // ---------- ticket view model + QR payload ----------
         function vmFromEntry(e, idx) {
             const ei = entryItems(e);
-            return { tid: e.tid, k: e.type === 'REVENUE' ? 'R' : 'C', dateStr: e.date, unitId: e.unitId || '', cat: ei.cat, ref: e.ref || '', remarks: e.remarks || '', by: e.enteredBy || '', items: ei.items, total: +e.amount || 0, local: true, idx };
+            return { tid: e.tid, k: e.type === 'REVENUE' ? 'R' : 'C', dateStr: e.date, unitId: e.unitId || '', sub1: e.sub1 || '', sub2: e.sub2 || '', cat: ei.cat, ref: e.ref || '', remarks: e.remarks || '', by: e.enteredBy || '', items: ei.items, total: +e.amount || 0, local: true, idx };
         }
         // FOS1:[kind, ticketNo, dateISO, unit, category, ref, remarks, enteredBy, [[desc, qty, price], ...]]
         function tktPayload(vm) {
             const idOnly = 'FOS1:' + JSON.stringify([vm.k, vm.tid]);
             if (vm.k === 'S') return idOnly;
-            const build = (rem, dlen) => 'FOS1:' + JSON.stringify([vm.k, vm.tid, txToIso(vm.dateStr), vm.unitId, vm.cat, vm.ref, rem, vm.by, vm.items.map(i => [dlen ? i.desc.slice(0, dlen) : i.desc, i.qty, i.price])]);
+            const build = (rem, dlen) => 'FOS1:' + JSON.stringify([vm.k, vm.tid, txToIso(vm.dateStr), vm.unitId, vm.cat, vm.ref, rem, vm.by, vm.items.map(i => [dlen ? i.desc.slice(0, dlen) : i.desc, i.qty, i.price]), vm.sub1 || '', vm.sub2 || '']);
             const LIM = 640;   // keeps the printed QR coarse enough for any phone camera
             let s = build(vm.remarks, 0);
             if (byteLen(s) > LIM) s = build(String(vm.remarks).slice(0, 40), 0);
@@ -3743,7 +3555,7 @@ global.FOS_QR={
             const svg = qrSvg(payload);
             if (!svg) return '';
             return `<div style="text-align:center;margin-top:12px;border-top:1px dashed #000;padding-top:10px;page-break-inside:avoid;">
-                <div style="width:50mm;height:50mm;margin:0 auto;">${svg}</div>
+                <div class="qr-box" style="width:50mm;height:50mm;margin:0 auto;">${svg}</div>
                 <div style="font-size:12px;font-weight:bold;letter-spacing:1px;margin-top:4px;">${esc(tid)}</div>
                 <div style="font-size:8px;margin-top:2px;">SCAN TO RETRIEVE THIS TICKET OR AUTO-FILL AN ENTRY</div>
             </div>`;
@@ -3764,7 +3576,7 @@ global.FOS_QR={
                     <p style="margin:4px 0 0;font-size:12px;font-weight:bold;letter-spacing:1px;">${inc ? 'INCOME RECEIPT' : 'EXPENSE VOUCHER'}</p>
                 </div>
                 <table style="width:100%;border-collapse:collapse;font-size:11px;">
-                    ${meta('TICKET NO.', vm.tid)}${meta('DATE', vm.dateStr)}${meta('UNIT', vm.unitId)}${meta('TYPE', inc ? 'INCOME' : 'EXPENSE')}${meta('CATEGORY', vm.cat)}${meta('REFERENCE', vm.ref)}
+                    ${meta('TICKET NO.', vm.tid)}${meta('DATE', vm.dateStr)}${meta('MAJOR CAT.', vm.unitId)}${meta('SUB-CAT 1', vm.sub1)}${meta('SUB-CAT 2', vm.sub2)}${meta('TYPE', inc ? 'INCOME' : 'EXPENSE')}${meta('CATEGORY', vm.cat)}${meta('REFERENCE', vm.ref)}
                 </table>
                 <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;border-top:1px solid #000;">
                     <tr><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #000;">PARTICULARS</td><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;text-align:right;border-bottom:1px solid #000;">AMOUNT</td></tr>
@@ -3778,33 +3590,31 @@ global.FOS_QR={
             </div>`;
         }
 
-        function printHtml(html) {
-            const w = window.open('', '_blank');
-            if (!w) { alert('Pop-up blocked. Allow pop-ups for this page to print tickets.'); return; }
-            w.document.write(`<html><head><meta charset="UTF-8"><title>Ticket</title><style>body { font-family: sans-serif; padding: 20px; } .receipt-print-only { width: 80mm; margin: 0 auto; font-family: 'Courier New', monospace; } svg { display: block; } @media print { body { padding: 0; } }</style></head><body>${html}</body></html>`);
-            w.document.close();
-            setTimeout(() => { w.print(); w.close(); }, 500);
-        }
-        const wrapTicket = html => `<div style="width:80mm;max-width:100%;margin:0 auto;">${html}</div>`;
+        function printHtml(html) { rcptChoose(f => rcptPrint(html, f)); }
+        const wrapTicket = html => `<div class="fmt-${rcptFmt}" style="max-width:100%;margin:0 auto;">${html}</div>`;
 
         // ---------- in-app ticket viewer ----------
         let tktView = null;
         function viewTicket(idx) {
             ensureTids();
             tktView = { idx };
-            document.getElementById('ticket-view').innerHTML = wrapTicket(ticketHtmlFor(idx));
+            document.getElementById('ticket-view').innerHTML = wrapTicket(ticketHtmlFor(idx, rcptFmt));
             document.getElementById('ticket-sub').innerText = db.finance[idx] ? db.finance[idx].tid : '';
-            openModal('ticket');
+            openModal('ticket'); rcptSyncBtns();
         }
         function viewVm(vm) {
             tktView = { vm };
             document.getElementById('ticket-view').innerHTML = wrapTicket(tktVoucherHtml(vm));
             document.getElementById('ticket-sub').innerText = vm.tid + ' · preview (not in this ledger)';
-            openModal('ticket');
+            openModal('ticket'); rcptSyncBtns();
         }
         function printViewedTicket() {
             if (!tktView) return;
-            if (tktView.vm) printHtml(tktVoucherHtml(tktView.vm)); else printTicket(tktView.idx);
+            const f = rcptFmt;
+            if (tktView.vm) return rcptPrint(tktVoucherHtml(tktView.vm), f);
+            const e = db.finance[tktView.idx];
+            if (f === 'a4' && e && e.pos && (db.pos || []).some(x => x.no === e.pos)) return printPOS(e.pos, 'a4');
+            rcptPrint(ticketHtmlFor(tktView.idx, f), f);
         }
 
         // ---------- posting toast ----------
@@ -3837,7 +3647,7 @@ global.FOS_QR={
                     const out = { kind: a[0], tid: String(a[1]).toUpperCase() };
                     if (a.length > 3 && Array.isArray(a[8])) {
                         const num = v => Math.max(0, +v || 0);
-                        out.data = { dateIso: String(a[2] || ''), unitId: String(a[3] || ''), cat: String(a[4] || '').slice(0, 60), ref: String(a[5] || '').slice(0, 120), remarks: String(a[6] || '').slice(0, 500), by: String(a[7] || '').slice(0, 60),
+                        out.data = { dateIso: String(a[2] || ''), unitId: String(a[3] || ''), sub1: String(a[9] || '').slice(0, 60), sub2: String(a[10] || '').slice(0, 60), cat: String(a[4] || '').slice(0, 60), ref: String(a[5] || '').slice(0, 120), remarks: String(a[6] || '').slice(0, 500), by: String(a[7] || '').slice(0, 60),
                             items: a[8].slice(0, 50).map(r => ({ desc: String(r[0] || '').slice(0, 200), qty: num(r[1]), price: (+r[2] || 0) })).filter(r => r.desc || r.qty * r.price > 0) };
                     }
                     return out;
@@ -3851,7 +3661,7 @@ global.FOS_QR={
             if (idx >= 0) { const e = db.finance[idx]; return e.isSettlement ? { settlement: true, tid: e.tid, idx } : vmFromEntry(e, idx); }
             if (parsed.data && parsed.kind !== 'S') {
                 const d = parsed.data;
-                return { tid: parsed.tid, k: parsed.kind, dateStr: d.dateIso ? parseInputToLocaleString(d.dateIso) : getNow(), unitId: d.unitId, cat: d.cat, ref: d.ref, remarks: d.remarks, by: d.by, items: d.items, total: d.items.reduce((a, i) => a + i.qty * i.price, 0), local: false, idx: -1 };
+                return { tid: parsed.tid, k: parsed.kind, dateStr: d.dateIso ? parseInputToLocaleString(d.dateIso) : getNow(), unitId: d.unitId, sub1: d.sub1 || '', sub2: d.sub2 || '', cat: d.cat, ref: d.ref, remarks: d.remarks, by: d.by, items: d.items, total: d.items.reduce((a, i) => a + i.qty * i.price, 0), local: false, idx: -1 };
             }
             return null;
         }
@@ -3865,6 +3675,7 @@ global.FOS_QR={
             document.getElementById(p + '-date').value = txToIso(vm.dateStr);
             const unitSel = document.getElementById(p + '-unit');
             unitSel.value = vm.unitId;
+            if (document.getElementById(p + '-sub1')) { document.getElementById(p + '-sub1').value = vm.sub1 || ''; document.getElementById(p + '-sub2').value = vm.sub2 || ''; }
             if (unitSel.value !== vm.unitId) { unitSel.value = 'OVERHEAD'; if (vm.unitId) notes.push(`unit ${vm.unitId} isn't in this fleet, set to GENERAL OVERHEAD`); }
             if (p === 'exp') {
                 const cs = document.getElementById('exp-cat'); cs.value = vm.cat;
@@ -4343,6 +4154,7 @@ const cmpNat = (a, b) => String(a).localeCompare(String(b), undefined, { numeric
 // ---------- inventory ledger store ----------
 function ensureNewColls() {
     if (!Array.isArray(db.pos)) db.pos = [];
+    if (window.prDb) prDb();
     if (!Array.isArray(db.invLedger)) db.invLedger = [];
     if (!db.invLedger.length && (db.inventory || []).length) {   // one-time opening balances for stock that already exists
         db.inventory.forEach(i => db.invLedger.push({ date: i.timestamp || getNow(), item: i.name, type: 'OPEN', qty: +i.qty || 0, cost: +i.cost || 0, unitId: '', ref: 'OPENING BALANCE', by: '' }));
@@ -4472,9 +4284,9 @@ function doPOS() {
     const finItems = items.map(i => ({ desc: i.desc, qty: i.qty, price: i.price, amount: i.amount }));
     if (t.disc) finItems.push({ desc: 'Discount', qty: 1, price: -t.disc, amount: -t.disc });
     const tendered = parseFloat($id('pos-tender').value) || 0;
-    db.pos.push({ no, date, unitId, customer: cust, payment: pay, ref, remarks, lines: items, subtotal: t.sub, discount: t.disc, amount: t.total, tendered, enteredBy: by });
-    db.finance.push({ date, unitId, type: 'REVENUE', cat: 'POS', desc: composeDesc(finItems, 'POS'), amount: t.total, items: finItems, ref: no, remarks: [ref, remarks].filter(Boolean).join(' · '), party: cust, payment: pay, pos: no, enteredBy: by, tid: genTid('INC', date) });
-    closeModal('pos'); refresh(); switchTab('pos');
+    db.pos.push({ no, date, unitId, ...catVals('pos'), customer: cust, payment: pay, ref, remarks, lines: items, subtotal: t.sub, discount: t.disc, amount: t.total, tendered, enteredBy: by });
+    db.finance.push({ date, unitId, ...catVals('pos'), type: 'REVENUE', cat: 'POS', desc: composeDesc(finItems, 'POS'), amount: t.total, items: finItems, ref: no, remarks: [ref, remarks].filter(Boolean).join(' · '), party: cust, payment: pay, pos: no, enteredBy: by, tid: genTid('INC', date) });
+    catClear('pos'); closeModal('pos'); refresh(); switchTab('pos');
     if (window.fosToast) fosToast(`Sale <b>${esc(no)}</b> completed · ${php(t.total)}`);
     posView(no);
 }
@@ -4495,7 +4307,7 @@ function renderPOS() {
     const ed = canEditNow(), td = txDateParts(getNow());
     const today = db.pos.filter(s => { const q = txDateParts(s.date); return q && td && q.y === td.y && q.mo === td.mo && q.d === td.d; });
     $id('pos-today').innerText = `Today: ${today.length} sale${today.length === 1 ? '' : 's'} · ${php(today.reduce((a, s) => a + s.amount, 0))}`;
-    body.innerHTML = [...db.pos].reverse().map(p => `<tr><td class="p-4"><span class="block font-black font-mono">${esc(p.no)}</span><span class="text-[9px] text-slate-400">${esc(p.date)}</span></td><td class="p-4 uppercase">${esc(p.customer)}</td><td class="p-4"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-teal-100 text-teal-700">${esc(p.payment)}</span></td><td class="p-4 text-blue-600 uppercase italic">${esc(p.unitId) || '--'}</td><td class="p-4 text-slate-500 min-w-[220px]">${p.lines.map(l => `${fmtQty(l.qty)}× ${esc(l.desc)}`).join('<br>')}</td><td class="p-4 text-right font-black text-green-600">${php(p.amount)}</td><td class="p-4 text-center no-print space-x-2 whitespace-nowrap"><button onclick="posView('${esc(p.no)}')" class="text-slate-600 hover:text-blue-600" title="View receipt &amp; QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printPOS('${esc(p.no)}')" class="text-slate-600 hover:text-blue-600" title="Print 80mm receipt"><i data-lucide="printer" class="w-4 h-4"></i></button><button onclick="printPOS('${esc(p.no)}','a4')" class="text-slate-600 hover:text-blue-600" title="Print A4 receipt"><i data-lucide="file-text" class="w-4 h-4"></i></button>${ed ? `<button onclick="posVoid('${esc(p.no)}')" class="text-red-400" title="Void sale"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">No POS sales yet.</td></tr>';
+    body.innerHTML = [...db.pos].reverse().map(p => `<tr><td class="p-4"><span class="block font-black font-mono">${esc(p.no)}</span><span class="text-[9px] text-slate-400">${esc(p.date)}</span></td><td class="p-4 uppercase">${esc(p.customer)}</td><td class="p-4"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-teal-100 text-teal-700">${esc(p.payment)}</span></td><td class="p-4 text-blue-600 uppercase italic">${esc(p.unitId) || '--'}</td><td class="p-4 text-slate-500 min-w-[220px]">${p.lines.map(l => `${fmtQty(l.qty)}× ${esc(l.desc)}`).join('<br>')}</td><td class="p-4 text-right font-black text-green-600">${php(p.amount)}</td><td class="p-4 text-center no-print space-x-2 whitespace-nowrap"><button onclick="posView('${esc(p.no)}')" class="text-slate-600 hover:text-blue-600" title="View receipt &amp; QR"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printPOS('${esc(p.no)}','pos58')" class="text-slate-600 hover:text-blue-600" title="Print POS 58mm receipt"><i data-lucide="printer" class="w-4 h-4"></i></button><button onclick="printPOS('${esc(p.no)}','a4')" class="text-slate-600 hover:text-blue-600" title="Print A4 receipt"><i data-lucide="file-text" class="w-4 h-4"></i></button>${ed ? `<button onclick="posVoid('${esc(p.no)}')" class="text-red-400" title="Void sale"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">No POS sales yet.</td></tr>';
 }
 function posVm(no) {
     const p = (db.pos || []).find(x => x.no === no); if (!p) return null;
@@ -4507,7 +4319,7 @@ function posQr(v, mm) {
     const svg = qrSvg(tktPayload(vmFromEntry(v.e, v.fi)));
     return svg ? `<div style="width:${mm}mm;height:${mm}mm;margin:0 auto;">${svg}</div>` : '';
 }
-// 80mm thermal receipt, same look and QR as the ledger tickets (scan it to pull up / import the ledger entry)
+// POS 58mm thermal receipt, same look and QR as the ledger tickets (scan it to pull up / import the ledger entry)
 function posReceiptHtml(no) {
     const v = posVm(no); if (!v) return '';
     const p = v.p, tid = v.e ? v.e.tid : '';
@@ -4524,7 +4336,7 @@ function posReceiptHtml(no) {
             <p style="margin:4px 0 0;font-size:12px;font-weight:bold;letter-spacing:2px;">SALES RECEIPT</p>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            ${meta('RECEIPT NO.', p.no)}${meta('TICKET NO.', tid)}${meta('DATE', p.date)}${meta('CUSTOMER', p.customer)}${meta('PAYMENT', p.payment)}${meta('UNIT', p.unitId)}${meta('OR / INV', p.ref)}${meta('CASHIER', p.enteredBy)}
+            ${meta('RECEIPT NO.', p.no)}${meta('TICKET NO.', tid)}${meta('DATE', p.date)}${meta('CUSTOMER', p.customer)}${meta('PAYMENT', p.payment)}${meta('MAJOR CAT.', p.unitId)}${meta('SUB-CAT 1', p.sub1)}${meta('SUB-CAT 2', p.sub2)}${meta('OR / INV', p.ref)}${meta('CASHIER', p.enteredBy)}
         </table>
         <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;border-top:1px solid #000;">
             <tr><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #000;">ITEM</td><td style="padding:3px 0;font-size:9px;font-weight:bold;letter-spacing:1px;text-align:right;border-bottom:1px solid #000;">AMOUNT</td></tr>
@@ -4566,7 +4378,7 @@ function posInvoiceA4(no) {
         .thanks{text-align:center;margin-top:24px;font-weight:bold;letter-spacing:2px;font-size:11px;color:#0f766e}
     </style></head><body>
         <div class="top"><div class="co"><h1>ULLSWATER CORPORATION</h1><p>Point of Sale</p></div><div class="doc"><h2>SALES RECEIPT</h2><p>Receipt No. <b>${esc(p.no)}</b></p>${tid ? `<p>Ticket No. <b>${esc(tid)}</b></p>` : ''}<p>${esc(p.date)}</p></div></div>
-        <div class="info"><div class="box"><small>Customer</small><span>${esc(p.customer)}</span></div><div class="box"><small>Payment</small><span>${esc(p.payment)}</span></div><div class="box"><small>Unit / Account</small><span>${esc(p.unitId) || '—'}</span></div>
+        <div class="info"><div class="box"><small>Customer</small><span>${esc(p.customer)}</span></div><div class="box"><small>Payment</small><span>${esc(p.payment)}</span></div><div class="box"><small>Major / Sub-categories</small><span>${esc([p.unitId, p.sub1, p.sub2].filter(Boolean).join(' › ')) || '—'}</span></div>
             <div class="box"><small>OR / Invoice No.</small><span>${esc(p.ref) || '—'}</span></div><div class="box"><small>Cashier</small><span>${esc(p.enteredBy)}</span></div><div class="box"><small>Items</small><span>${p.lines.length} line${p.lines.length === 1 ? '' : 's'}</span></div></div>
         <table class="items"><thead><tr><th class="c">#</th><th>Item</th><th class="r">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
         <div class="bottom"><div class="qr">${posQr(v, 38)}${tid ? `<div class="t">${esc(tid)}</div><div class="s">SCAN TO RETRIEVE THIS TICKET FROM THE LEDGER</div>` : ''}</div>
@@ -4577,17 +4389,18 @@ function posInvoiceA4(no) {
     </body></html>`;
 }
 function printPOS(no, fmt) {
+    if (!fmt) return rcptChoose(f => printPOS(no, f));
     if (fmt === 'a4') {
         const w = window.open('', '_blank'); if (!w) return alert('Pop-up blocked. Allow pop-ups for this page to print.');
         w.document.write(posInvoiceA4(no)); w.document.close(); setTimeout(() => { w.print(); }, 500);
-    } else printHtml(posReceiptHtml(no));
+    } else rcptPrint(posReceiptHtml(no), 'pos58');
 }
 function posView(no) { const i = db.finance.findIndex(e => e.pos === no); if (i >= 0) viewTicket(i); }
 
 // ---------- PIVOT ----------
-const PV_DIMS = [['unit', 'Unit'], ['type', 'Income / Expense'], ['category', 'Category'], ['source', 'Source'], ['item', 'Item / Particular'], ['month', 'Month'], ['year', 'Year'], ['by', 'Entered By'], ['ref', 'Reference No.'], ['tid', 'Ticket No.'], ['party', 'Vendor / Customer'], ['payment', 'Payment Method']];
+const PV_DIMS = [['unit', 'Major Category (Unit)'], ['sub1', 'Sub-category 1'], ['sub2', 'Sub-category 2'], ['type', 'Income / Expense'], ['category', 'Category'], ['source', 'Source'], ['item', 'Item / Particular'], ['month', 'Month'], ['year', 'Year'], ['by', 'Entered By'], ['ref', 'Reference No.'], ['tid', 'Ticket No.'], ['party', 'Vendor / Customer'], ['payment', 'Payment Method']];
 const PV_MEAS = [['net', 'Net (Income − Expense)'], ['inc', 'Income'], ['exp', 'Expense'], ['qty', 'Quantity'], ['cnt', 'No. of lines']];
-const PV_DEF = { rows: 'unit', rows2: '', cols: 'type', measure: 'net', limit: true, filters: {} };
+const PV_DEF = { rows: 'unit', rows2: '', rows3: '', cols: 'type', measure: 'net', limit: true, filters: {} };
 let pvCfg = (() => { try { return Object.assign({}, PV_DEF, JSON.parse(localStorage.getItem('ULLSWATER_PIVOT_V1')) || {}); } catch (e) { return Object.assign({}, PV_DEF); } })();
 const pvOpen = new Set(); let pvOpts = {}, pvLast = null;
 const pvSave = () => { try { localStorage.setItem('ULLSWATER_PIVOT_V1', JSON.stringify(pvCfg)); } catch (e) {} };
@@ -4602,10 +4415,10 @@ function pvFacts() {
         const p = txDateParts(e.date) || {}, d = String(e.desc || '');
         const source = e.isSettlement ? 'Settlement' : e.type === 'REVENUE' ? (/^\[POS\]/.test(d) ? 'POS' : 'Income') : /^\[PO\]/.test(d) ? 'PO' : /^\[Motorpool\]/.test(d) ? 'Motorpool' : 'Expense';
         const ei = entryItems(e);
-        const base = { unit: e.unitId || '—', type: e.type === 'REVENUE' ? 'Income' : 'Expense', sign: e.type === 'REVENUE' ? 1 : -1, source, category: ei.cat || e.cat || '—', month: p.y ? p.y + '-' + p.mo : '—', year: p.y || '—', by: e.enteredBy || '—', ref: e.ref || '—', tid: e.tid || '—', party: e.party || '—', payment: e.payment || '—' };
+        const base = { unit: e.unitId || '—', sub1: e.sub1 || '—', sub2: e.sub2 || '—', type: e.type === 'REVENUE' ? 'Income' : 'Expense', sign: e.type === 'REVENUE' ? 1 : -1, source, category: ei.cat || e.cat || '—', month: p.y ? p.y + '-' + p.mo : '—', year: p.y || '—', by: e.enteredBy || '—', ref: e.ref || '—', tid: e.tid || '—', party: e.party || '—', payment: e.payment || '—' };
         ei.items.forEach(i => out.push(Object.assign({}, base, { item: i.desc || '—', qty: ei.structured && i.desc !== 'Discount' ? i.qty : 0, amount: i.qty * i.price })));
     });
-    (db.staff || []).forEach(s => out.push({ unit: s.unitId || '—', type: 'Expense', sign: -1, source: 'Payroll', category: s.dept || 'Payroll', item: s.name, month: '—', year: '—', by: '—', ref: '—', tid: '—', party: s.role || '—', payment: '—', qty: 0, amount: +s.rate || 0 }));
+    (db.staff || []).forEach(s => out.push({ unit: s.unitId || '—', sub1: s.sub1 || '—', sub2: s.sub2 || '—', type: 'Expense', sign: -1, source: 'Payroll', category: s.dept || 'Payroll', item: s.name, month: '—', year: '—', by: '—', ref: '—', tid: '—', party: s.role || '—', payment: '—', qty: 0, amount: +s.rate || 0 }));
     return out;
 }
 function pvSet(k, v) { pvCfg[k] = v; pvSave(); renderPivot(); }
@@ -4625,8 +4438,8 @@ function pvCompute() {
     Object.keys(pvCfg.filters).forEach(k => { const a = pvCfg.filters[k]; if (a && a.length) r = r.filter(f => a.includes(String(f[k]))); });
     if (pvCfg.measure === 'inc') r = r.filter(f => f.sign > 0); else if (pvCfg.measure === 'exp') r = r.filter(f => f.sign < 0);
     const val = f => ({ net: f.sign * f.amount, inc: f.amount, exp: f.amount, qty: f.qty, cnt: 1 })[pvCfg.measure];
-    const two = pvCfg.rows2 && pvCfg.rows2 !== pvCfg.rows;
-    const rk = f => two ? f[pvCfg.rows] + ' › ' + f[pvCfg.rows2] : String(f[pvCfg.rows]), ck = f => pvCfg.cols ? String(f[pvCfg.cols]) : 'Total';
+    const lv = pvLv(), two = lv.length > 1;
+    const rk = f => lv.map(k => String(f[k])).join(' › '), ck = f => pvCfg.cols ? String(f[pvCfg.cols]) : 'Total';
     const cell = {}, rt = {}, ct = {}; let grand = 0;
     r.forEach(f => { const a = rk(f), b = ck(f), v = val(f); (cell[a] = cell[a] || {})[b] = ((cell[a] || {})[b] || 0) + v; rt[a] = (rt[a] || 0) + v; ct[b] = (ct[b] || 0) + v; grand += v; });
     return { rows: Object.keys(rt).sort(cmpNat), cols: Object.keys(ct).sort(cmpNat), cell, rt, ct, grand, n: r.length, two };
@@ -4647,12 +4460,12 @@ function renderPivot() {
     const head = P.cols.map(c => `<th class="p-3 text-right">${esc(c)}</th>`).join('');
     const body = P.rows.map(r => `<tr><td class="p-3 uppercase">${esc(r)}</td>${P.cols.map(c => { const v = (P.cell[r] || {})[c] || 0; return `<td class="p-3 text-right ${pvCls(v)}">${pvFmt(v)}</td>`; }).join('')}<td class="p-3 text-right font-black ${pvCls(P.rt[r])}">${pvFmt(P.rt[r])}</td></tr>`).join('');
     const foot = `<tr class="bg-slate-100 font-black"><td class="p-3 uppercase">Grand total</td>${P.cols.map(c => `<td class="p-3 text-right ${pvCls(P.ct[c])}">${pvFmt(P.ct[c])}</td>`).join('')}<td class="p-3 text-right ${pvCls(P.grand)}">${pvFmt(P.grand)}</td></tr>`;
-    host.innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        ${fl('Rows', pvSel('pv-rows', PV_DIMS, pvCfg.rows, 'pvRows'))}${fl('Then by (optional)', pvSel('pv-rows2', PV_DIMS, pvCfg.rows2, 'pvRows2', '— none —'))}${fl('Columns', pvSel('pv-cols', PV_DIMS, pvCfg.cols, 'pvCols', '— none —'))}${fl('Values', pvSel('pv-meas', PV_MEAS, pvCfg.measure, 'pvMeas'))}
+    host.innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        ${fl('Rows', pvSel('pv-rows', PV_DIMS, pvCfg.rows, 'pvRows'))}${fl('Then by (optional)', pvSel('pv-rows2', PV_DIMS, pvCfg.rows2, 'pvRows2', '— none —'))}${fl('Then by (3rd level)', pvSel('pv-rows3', PV_DIMS, pvCfg.rows3, 'pvRows3', '— none —'))}${fl('Columns', pvSel('pv-cols', PV_DIMS, pvCfg.cols, 'pvCols', '— none —'))}${fl('Values', pvSel('pv-meas', PV_MEAS, pvCfg.measure, 'pvMeas'))}
         <label class="flex items-end gap-2 pb-3 text-[11px] font-black uppercase text-slate-500"><input type="checkbox" class="accent-teal-600 w-4 h-4" ${pvCfg.limit ? 'checked' : ''} onchange="pvSet('limit',this.checked)"> Only ticked units${selectedUnits.size ? ` (${selectedUnits.size})` : ''}</label></div>
         <div><div class="flex items-center justify-between mb-2"><p class="text-[10px] font-black uppercase text-slate-500">Pick references to include (all unless narrowed)</p><div class="flex gap-2"><button onclick="pvClear()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Clear picks</button><button onclick="pvReset()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Reset layout</button></div></div><div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-2 items-start">${filters}</div></div>
-        <div class="flex flex-wrap gap-2"><button onclick="pvPrint()" class="bg-teal-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Print Pivot Statement</button><button onclick="pvCsv()" class="bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">Export CSV</button></div>
-        <div class="overflow-x-auto border rounded-2xl"><table id="pv-table" class="w-full text-left text-xs font-bold"><thead class="bg-slate-900 text-white text-[10px] font-black uppercase"><tr><th class="p-3">${esc(pvLabel(pvCfg.rows))}${P.two ? ' › ' + esc(pvLabel(pvCfg.rows2)) : ''}</th>${head}<th class="p-3 text-right">Total</th></tr></thead><tbody class="divide-y">${body || `<tr><td colspan="${P.cols.length + 2}" class="p-8 text-center text-slate-300 italic">Nothing matches the current picks and period.</td></tr>`}</tbody><tfoot>${P.rows.length ? foot : ''}</tfoot></table></div>`;
+        <div class="flex flex-wrap gap-2"><button onclick="pvPrint()" class="bg-teal-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase shadow-lg flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Print Pivot Statement</button><button onclick="pvPreset()" class="bg-indigo-100 text-indigo-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border border-indigo-200">Preset: Major › Sub 1 › Sub 2</button><button onclick="pvCsv()" class="bg-slate-100 text-slate-700 px-4 py-3 rounded-xl font-black text-[10px] uppercase border">Export CSV</button></div>
+        <div class="overflow-x-auto border rounded-2xl"><table id="pv-table" class="w-full text-left text-xs font-bold"><thead class="bg-slate-900 text-white text-[10px] font-black uppercase"><tr><th class="p-3">${esc(pvLvLabel())}</th>${head}<th class="p-3 text-right">Total</th></tr></thead><tbody class="divide-y">${body || `<tr><td colspan="${P.cols.length + 2}" class="p-8 text-center text-slate-300 italic">Nothing matches the current picks and period.</td></tr>`}</tbody><tfoot>${P.rows.length ? foot : ''}</tfoot></table></div>`;
     if (window.lucide) lucide.createIcons();
 }
 const pvRows = v => pvSet('rows', v), pvRows2 = v => pvSet('rows2', v), pvCols = v => pvSet('cols', v), pvMeas = v => pvSet('measure', v);
@@ -4660,7 +4473,7 @@ function pvDescribe() {
     const f = Object.keys(pvCfg.filters).filter(k => (pvCfg.filters[k] || []).length).map(k => `${pvLabel(k)}: ${pvCfg.filters[k].map(esc).join(', ')}`);
     const per = ($id('fleet-filter-from').value || $id('fleet-filter-to').value) ? `Period ${fmtFilterDate($id('fleet-filter-from').value) || 'start'} to ${fmtFilterDate($id('fleet-filter-to').value) || 'now'}` : 'All dates';
     const meas = PV_MEAS.find(m => m[0] === pvCfg.measure)[1];
-    return `${meas} by ${pvLabel(pvCfg.rows)}${pvCfg.rows2 ? ' › ' + pvLabel(pvCfg.rows2) : ''}${pvCfg.cols ? ' / ' + pvLabel(pvCfg.cols) : ''} · ${per}${pvCfg.limit && selectedUnits.size ? ' · Units: ' + [...selectedUnits].map(esc).join(', ') : ''}${f.length ? '<br>Picks → ' + f.join(' | ') : ''}`;
+    return `${meas} by ${pvLvLabel()}${pvCfg.cols ? ' / ' + pvLabel(pvCfg.cols) : ''} · ${per}${pvCfg.limit && selectedUnits.size ? ' · Units: ' + [...selectedUnits].map(esc).join(', ') : ''}${f.length ? '<br>Picks → ' + f.join(' | ') : ''}`;
 }
 function pvPrint() {
     const t = $id('pv-table').cloneNode(true);
@@ -4668,15 +4481,486 @@ function pvPrint() {
     fosDoc('Pivot Statement', pvDescribe(), t.outerHTML);
 }
 function pvCsv() {
-    const P = pvLast || pvCompute(), lab = pvLabel(pvCfg.rows) + (P.two ? ' > ' + pvLabel(pvCfg.rows2) : '');
+    const P = pvLast || pvCompute(), lab = pvLv().map(pvLabel).join(' > ');
     const lines = [[lab].concat(P.cols, ['Total'])].concat(P.rows.map(r => [r].concat(P.cols.map(c => (P.cell[r] || {})[c] || 0), [P.rt[r]])), [['Grand total'].concat(P.cols.map(c => P.ct[c]), [P.grand])]);
     dl('pivot_statement.csv', lines.map(l => l.map(csvCell).join(',')).join('\n'));
 }
 
 function renderNewModules() {
-    [renderPOS, renderIL, renderPivot].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+    [catInit, renderPOS, renderIL, renderPivot, renderPayroll, renderSoaCat, catRefreshAll].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
 }
 
+
+/* ===================================================================
+   v11 ADDITIONS
+   1) Receipt print formats: A4 and POS 58 mm
+   2) Major Category / Sub-category 1 / Sub-category 2 on every entry
+   3) Payroll Settlement (Official) integrated: timesheet + ledger
+   =================================================================== */
+
+// ---------- 1. RECEIPT FORMATS (A4 / POS 58mm) ----------
+let rcptFmt = (() => { try { return localStorage.getItem('FOS_RCPT_FMT') === 'a4' ? 'a4' : 'pos58'; } catch (e) { return 'pos58'; } })();
+const RCPT_CSS = `
+.fmt-pos58 .receipt-print-only{width:52mm!important;max-width:100%;margin:0 auto!important;padding:2mm 1mm!important;zoom:.88}
+.fmt-pos58 .qr-box{width:40mm!important;height:40mm!important}
+.fmt-pos58 .receipt-print-only td{white-space:normal!important}
+.fmt-pos58 .receipt-print-only td[style*="font-size:15px"]{font-size:12px!important}
+.fmt-pos58 .receipt-print-only td[style*="font-size:14px"]{font-size:12px!important}
+.fmt-pos58 .receipt-print-only table{max-width:100%}
+.fmt-a4 .receipt-print-only{width:118mm!important;margin:0 auto!important;padding:8mm!important;zoom:1.45;border:1px solid #000}
+.fmt-a4 .qr-box{width:30mm!important;height:30mm!important}
+#ticket-view .fmt-a4 .receipt-print-only{zoom:.8}
+#ticket-view .pa4{zoom:.5}`;
+(() => { const st = document.createElement('style'); st.textContent = RCPT_CSS; document.head.appendChild(st); })();
+
+function rcptSaveFmt(f) { rcptFmt = f === 'a4' ? 'a4' : 'pos58'; try { localStorage.setItem('FOS_RCPT_FMT', rcptFmt); } catch (e) {} }
+function rcptPrint(html, fmt) {
+    fmt = fmt === 'a4' ? 'a4' : 'pos58';
+    const w = window.open('', '_blank');
+    if (!w) { alert('Pop-up blocked. Allow pop-ups for this page to print.'); return; }
+    const page = fmt === 'a4' ? '@page{size:A4;margin:12mm}' : '@page{size:58mm auto;margin:0}';
+    w.document.write(`<html><head><meta charset="UTF-8"><title>${fmt === 'a4' ? 'A4' : 'POS 58mm'} Receipt</title><style>@media print{.no-print{display:none!important}}body{margin:0;font-family:sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}svg{display:block}${page}${RCPT_CSS}</style></head><body class="fmt-${fmt}"><div class="no-print" style="position:sticky;top:0;z-index:9;background:#0f172a;color:#fff;padding:8px;text-align:center;font:700 12px sans-serif"><button onclick="window.print()" style="padding:10px 18px;font-weight:700;border-radius:8px;border:0;background:#2563eb;color:#fff">Print</button> <button onclick="window.close()" style="padding:10px 18px;border-radius:8px;border:0">Close</button></div>${html}</body></html>`);
+    w.document.close();
+    setTimeout(() => { w.focus(); w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+}
+// small chooser dialog: A4 or POS 58mm
+function rcptChoose(cb) {
+    const old = document.getElementById('rcpt-choose'); if (old) old.remove();
+    const m = document.createElement('div');
+    m.id = 'rcpt-choose'; m.className = 'fixed inset-0 bg-slate-900/90 z-[400] flex items-center justify-center p-4';
+    const btn = (f, t, s) => `<button data-f="${f}" class="w-full text-left p-4 rounded-2xl border-2 ${rcptFmt === f ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'} hover:border-blue-600"><span class="block font-black uppercase text-sm">${t}</span><span class="block text-[10px] font-bold text-slate-400 uppercase mt-1">${s}</span></button>`;
+    m.innerHTML = `<div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3"><h2 class="text-lg font-black uppercase text-blue-600 italic">Print Format</h2>${btn('pos58', 'POS 58 mm', 'Thermal roll receipt')}${btn('a4', 'A4', 'Full page document')}<button data-f="" class="w-full py-3 rounded-xl bg-slate-100 font-black text-[10px] uppercase">Cancel</button></div>`;
+    m.onclick = ev => {
+        const b = ev.target.closest('button'); if (ev.target === m && !b) return m.remove();
+        if (!b) return;
+        m.remove();
+        if (b.dataset.f) { rcptSaveFmt(b.dataset.f); cb(rcptFmt); }
+    };
+    document.body.appendChild(m);
+}
+function rcptSyncBtns() {
+    ['a4', 'pos58'].forEach(f => { const b = $id('fmt-btn-' + f); if (b) b.className = 'flex-1 py-2 rounded-xl font-black text-[10px] uppercase border ' + (rcptFmt === f ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500'); });
+    const box = $id('ticket-box'); if (box) box.classList.toggle('max-w-2xl', rcptFmt === 'a4'), box.classList.toggle('max-w-md', rcptFmt !== 'a4');
+}
+function rcptSetFmt(f) {
+    rcptSaveFmt(f); rcptSyncBtns();
+    if (!tktView) return;
+    $id('ticket-view').innerHTML = wrapTicket(tktView.vm ? tktVoucherHtml(tktView.vm) : ticketHtmlFor(tktView.idx, rcptFmt));
+}
+
+// ---------- 2. MAJOR CATEGORY / SUB-CATEGORY 1 / SUB-CATEGORY 2 ----------
+const CAT_P = ['exp', 'rev', 'po', 'pos', 'm', 's', 'pr'];
+function catInit() {
+    CAT_P.forEach(p => {
+        const sel = $id(p + '-unit'); if (!sel || $id(p + '-sub1')) return;
+        const par = sel.parentElement;
+        const cell = (par && par.tagName === 'DIV' && par.querySelector(':scope > label')) ? par : sel;
+        const lab = cell !== sel ? cell.querySelector(':scope > label') : null;
+        if (lab) lab.textContent = 'Major Category (Unit)';
+        let prev = cell;
+        [1, 2].forEach(n => {
+            const inp = document.createElement('input');
+            inp.type = 'text'; inp.id = `${p}-sub${n}`; inp.setAttribute('list', `${p}-dl${n}`); inp.autocomplete = 'off';
+            inp.placeholder = `Sub-category ${n}`; inp.className = sel.className;
+            const dl = document.createElement('datalist'); dl.id = `${p}-dl${n}`;
+            if (n === 1) inp.addEventListener('input', () => catRefresh(p));
+            let el;
+            if (cell !== sel) {
+                el = document.createElement('div'); el.className = cell.className;
+                const l = document.createElement('label'); l.className = lab.className; l.textContent = `Sub-category ${n}`;
+                el.append(l, inp, dl);
+            } else { el = document.createElement('span'); el.style.display = 'contents'; el.append(inp, dl); inp.style.marginTop = '.75rem'; }
+            prev.after(el); prev = el;
+        });
+        sel.addEventListener('change', () => catRefresh(p));
+    });
+}
+function catRefresh(p) {
+    const u = $id(p + '-unit'); if (!u) return;
+    const s1 = ($id(p + '-sub1') || {}).value || '';
+    const s1set = new Set(), s2set = new Set();
+    [...(db.finance || []), ...(db.po || []), ...(db.maint || []), ...(db.staff || [])].forEach(e => {
+        if (e.unitId !== u.value) return;
+        if (e.sub1) s1set.add(e.sub1);
+        if (e.sub2 && (!s1 || e.sub1 === s1)) s2set.add(e.sub2);
+    });
+    const fill = (id, set) => { const d = $id(id); if (d) d.innerHTML = [...set].sort(cmpNat).map(v => `<option value="${attrEsc(v)}">`).join(''); };
+    fill(`${p}-dl1`, s1set); fill(`${p}-dl2`, s2set);
+}
+const catRefreshAll = () => CAT_P.forEach(catRefresh);
+const catVals = p => ({ sub1: (($id(p + '-sub1') || {}).value || '').trim(), sub2: (($id(p + '-sub2') || {}).value || '').trim() });
+const catClear = p => ['sub1', 'sub2'].forEach(k => { const e = $id(`${p}-${k}`); if (e) e.value = ''; });
+const catLabel = e => [e.unitId, e.sub1, e.sub2].filter(Boolean).join(' › ');
+const catLabelHtml = e => `<span class="block">${esc(e.unitId)}</span>` + ((e.sub1 || e.sub2) ? `<span class="block text-[9px] text-slate-500 normal-case not-italic font-bold">${[e.sub1, e.sub2].filter(Boolean).map(esc).join(' › ')}</span>` : '');
+
+// ---- collated statement: group / filter by Major, Sub 1, Sub 2 ----
+let soaCat = (() => { try { return Object.assign({ depth: 1, f1: [], f2: [] }, JSON.parse(localStorage.getItem('ULLSWATER_SOA_CAT')) || {}); } catch (e) { return { depth: 1, f1: [], f2: [] }; } })();
+let soaOpts = { f1: [], f2: [] };
+const soaCatSave = () => { try { localStorage.setItem('ULLSWATER_SOA_CAT', JSON.stringify(soaCat)); } catch (e) {} };
+const catDepthName = () => ['Major Category', 'Major › Sub 1', 'Major › Sub 1 › Sub 2'][(soaCat.depth || 1) - 1];
+const catPass = x => (!soaCat.f1.length || soaCat.f1.includes(x.sub1 || '')) && (!soaCat.f2.length || soaCat.f2.includes(x.sub2 || ''));
+function catDescribe() {
+    const f = [];
+    if (soaCat.f1.length) f.push('Sub 1: ' + soaCat.f1.map(v => v || '(none)').join(', '));
+    if (soaCat.f2.length) f.push('Sub 2: ' + soaCat.f2.map(v => v || '(none)').join(', '));
+    return catDepthName() + (f.length ? ' · ' + f.join(' | ') : '');
+}
+function soaCatSet(k, v) { soaCat[k] = v; if (k === 'depth') soaCat.depth = +v; soaCatSave(); refresh(); }
+function soaCatTog(k, i, on) {
+    const all = soaOpts[k]; let cur = soaCat[k].length ? soaCat[k].slice() : all.slice(); const v = all[i];
+    cur = on ? [...new Set([...cur, v])] : cur.filter(x => x !== v);
+    soaCat[k] = (cur.length === all.length || !cur.length) ? [] : cur; soaCatSave(); refresh();
+}
+function soaCatClear() { soaCat.f1 = []; soaCat.f2 = []; soaCatSave(); refresh(); }
+const soaOpen = new Set();
+function renderSoaCat() {
+    let host = $id('soa-cat-panel');
+    if (!host) {
+        const bar = $id('unit-sel-bar'); if (!bar) return;
+        host = document.createElement('div'); host.id = 'soa-cat-panel';
+        host.className = 'bg-white border rounded-3xl p-5 mb-6 no-print'; bar.after(host);
+    }
+    const base = (db.finance || []).filter(x => (!selectedUnits.size || selectedUnits.has(x.unitId)) && fallsInPeriod(x.date));
+    const s1 = [...new Set(base.map(x => x.sub1 || ''))].sort(cmpNat);
+    const s2 = [...new Set(base.filter(x => !soaCat.f1.length || soaCat.f1.includes(x.sub1 || '')).map(x => x.sub2 || ''))].sort(cmpNat);
+    soaOpts = { f1: s1, f2: s2 };
+    const box = (k, l, list) => {
+        const sel = soaCat[k], n = sel.length || list.length;
+        return `<details class="bg-slate-50 rounded-xl" ${soaOpen.has(k) ? 'open' : ''} ontoggle="this.open ? soaOpen.add('${k}') : soaOpen.delete('${k}')"><summary class="cursor-pointer p-3 text-[10px] font-black uppercase text-slate-600 select-none">${l} <span class="${sel.length ? 'text-indigo-600' : 'text-slate-400'}">(${n}/${list.length})</span></summary><div class="px-3 pb-3 max-h-48 overflow-y-auto space-y-1">${list.map((v, i) => `<label class="flex items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" class="accent-indigo-600" ${!sel.length || sel.includes(v) ? 'checked' : ''} onchange="soaCatTog('${k}',${i},this.checked)"> ${v ? esc(v) : '<i class="text-slate-400">(none)</i>'}</label>`).join('') || '<p class="text-[10px] text-slate-300 italic">No entries</p>'}</div></details>`;
+    };
+    host.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-3"><div><p class="text-[10px] font-black uppercase text-indigo-700">Collated Statement &mdash; compute by Major Category / Sub-category 1 / Sub-category 2</p><p class="text-xs font-bold text-slate-500">Tick the units above, choose how deep to group, and narrow by sub-category. The printed collated SOA is computed this way.</p></div><button onclick="soaCatClear()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Clear sub-filters</button></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start"><div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Group statement by</label><select onchange="soaCatSet('depth',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="1" ${soaCat.depth == 1 ? 'selected' : ''}>Major Category only</option><option value="2" ${soaCat.depth == 2 ? 'selected' : ''}>Major › Sub-category 1</option><option value="3" ${soaCat.depth == 3 ? 'selected' : ''}>Major › Sub 1 › Sub 2</option></select></div>${box('f1', 'Sub-category 1', s1)}${box('f2', 'Sub-category 2', s2)}</div>`;
+}
+// rows of the collated statement at the chosen depth
+function catRows(ids, tx) {
+    const d = soaCat.depth || 1, out = [];
+    const mk = (label, name, list, labor) => { const rev = list.filter(t => t.type === 'REVENUE').reduce((a, b) => a + b.amount, 0), exp = list.filter(t => t.type === 'COST').reduce((a, b) => a + b.amount, 0); return { id: label, name, rev, exp, net: rev - exp, labor, tx: list }; };
+    ids.forEach(id => {
+        const u = db.fleet.find(f => f.id === id), nm = u ? u.name : '', ut = tx.filter(t => t.unitId === id);
+        const labor = db.staff.filter(x => x.unitId === id).reduce((a, b) => a + b.rate, 0);
+        if (d === 1) return out.push(mk(id, nm, ut, labor));
+        const keys = [...new Set(ut.map(t => d === 2 ? (t.sub1 || '') : (t.sub1 || '') + '\u0001' + (t.sub2 || '')))].sort(cmpNat);
+        if (!keys.length) return out.push(mk(id, nm, [], labor));
+        keys.forEach((k, i) => {
+            const [a, b] = k.split('\u0001');
+            const m = t => (t.sub1 || '') === a && (d === 2 || (t.sub2 || '') === (b || ''));
+            out.push(mk(`${id} › ${a || '(none)'}${d > 2 ? ' › ' + (b || '(none)') : ''}`, nm, ut.filter(m), i === 0 ? labor : 0));
+        });
+    });
+    return out;
+}
+
+// ---------- 3. PAYROLL SETTLEMENT (OFFICIAL) ----------
+const PR_TYPES = 'Regular, Overtime, Rest Day, Special Holiday, Legal Holiday';
+const prCsvList = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+function prDb() {
+    if (!db.payroll || typeof db.payroll !== 'object') db.payroll = {};
+    const P = db.payroll;
+    if (!P.cfg) P.cfg = { periods: '', names: '', tasks: '', types: PR_TYPES };
+    if (!Array.isArray(P.ts)) P.ts = [];
+    if (!Array.isArray(P.records)) P.records = [];
+    return P;
+}
+const prSave = () => { try { localStorage.setItem('ULLSWATER_FLEET_APEX_V10', JSON.stringify(db)); } catch (e) {} };
+const prNames = () => [...new Set([...(db.staff || []).map(s => s.name), ...prCsvList(prDb().cfg.names)])];
+let prSubTab = 'ts';
+function prSub(t) {
+    prSubTab = t;
+    $id('pr-ts').classList.toggle('hidden', t !== 'ts'); $id('pr-pl').classList.toggle('hidden', t !== 'pl');
+    [['ts', 'pr-btn-ts'], ['pl', 'pr-btn-pl']].forEach(([k, id]) => $id(id).className = 'px-6 py-3 rounded-2xl font-black text-[10px] uppercase border ' + (k === t ? 'bg-slate-900 text-white' : 'bg-white text-slate-500'));
+}
+function prCfgSave() {
+    const c = prDb().cfg;
+    c.periods = $id('pr-cfg-p').value; c.names = $id('pr-cfg-n').value; c.tasks = $id('pr-cfg-t').value; c.types = $id('pr-cfg-v').value;
+    prSave(); prRenderTs(); prRenderNames();
+}
+// --- timesheet ---
+function prHours(r) {
+    if (!r.ti || !r.to) return +r.tot || 0;
+    const t = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    let d = t(r.to) - t(r.ti); if (d < 0) d += 1440;
+    return Math.max(0, (d - (parseFloat(r.b) || 0)) / 60);
+}
+function prTsAdd() {
+    const P = prDb(), c = P.cfg, id = P.ts.length ? Math.max(...P.ts.map(r => r.id)) + 1 : 1, last = P.ts[P.ts.length - 1] || {};
+    P.ts.push({ id, p: last.p || prCsvList(c.periods)[0] || '', d: last.d || new Date().toISOString().slice(0, 10), n: last.n || prNames()[0] || '', t: last.t || prCsvList(c.tasks)[0] || '', v: prCsvList(c.types || PR_TYPES)[0] || 'Regular', ti: '', to: '', b: '', tot: 0 });
+    prSave(); prRenderTs();
+}
+function prTsSet(id, f, v) {
+    const r = prDb().ts.find(x => x.id === id); if (!r) return;
+    r[f] = v;
+    if (['ti', 'to', 'b'].includes(f)) { r.tot = +prHours(r).toFixed(2); const el = $id('pr-tot-' + id); if (el) el.value = r.tot.toFixed(2); }
+    prSave(); prRenderSum();
+}
+function prTsDel(id) { const P = prDb(); P.ts = P.ts.filter(r => r.id !== id); prSave(); prRenderTs(); }
+function prTsClear() { if (confirm('Clear every timesheet row? Payroll ledger records are not affected.')) { prDb().ts = []; prSave(); prRenderTs(); } }
+function prRenderTs() {
+    const body = $id('pr-ts-body'); if (!body) return;
+    const P = prDb(), c = P.cfg, per = prCsvList(c.periods), nm = prNames(), tk = prCsvList(c.tasks), tp = prCsvList(c.types || PR_TYPES);
+    const sel = (id, f, list, v) => { const L = (!v || list.includes(v)) ? list : [v, ...list]; return `<select onchange="prTsSet(${id},'${f}',this.value)" class="w-full p-2 rounded-lg bg-slate-50 text-xs font-bold">${L.length ? '' : '<option value="">—</option>'}${L.map(o => `<option value="${attrEsc(o)}" ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`; };
+    const inp = (id, f, type, v, extra) => `<input type="${type}" value="${attrEsc(v)}" onchange="prTsSet(${id},'${f}',this.value)" class="w-full p-2 rounded-lg bg-slate-50 text-xs font-bold" ${extra || ''}>`;
+    body.innerHTML = P.ts.map(r => `<tr><td class="p-2">${sel(r.id, 'p', per, r.p)}</td><td class="p-2">${inp(r.id, 'd', 'date', r.d)}</td><td class="p-2">${sel(r.id, 'n', nm, r.n)}</td><td class="p-2">${sel(r.id, 't', tk, r.t)}</td><td class="p-2">${sel(r.id, 'v', tp, r.v)}</td><td class="p-2">${inp(r.id, 'ti', 'time', r.ti)}</td><td class="p-2">${inp(r.id, 'to', 'time', r.to)}</td><td class="p-2">${inp(r.id, 'b', 'number', r.b, 'min="0"')}</td><td class="p-2"><input id="pr-tot-${r.id}" disabled value="${(+r.tot || 0).toFixed(2)}" class="w-20 p-2 rounded-lg bg-slate-100 text-xs font-black"></td><td class="p-2 no-print pr-edit"><button onclick="prTsDel(${r.id})" class="text-red-500 font-black">✕</button></td></tr>`).join('') || '<tr><td colspan="10" class="p-8 text-center text-slate-300 italic">No timesheet rows yet. Click “+ Add Row”.</td></tr>';
+    prRenderSum();
+}
+function prSummary() {
+    const P = prDb(), tp = prCsvList(P.cfg.types || PR_TYPES), sum = {};
+    P.ts.forEach(r => {
+        const k = r.p + '\u0001' + r.n;
+        if (!sum[k]) { sum[k] = { p: r.p, n: r.n, h: {} }; tp.forEach(x => sum[k].h[x] = 0); }
+        if (r.v in sum[k].h) sum[k].h[r.v] += +r.tot || 0;
+    });
+    return { tp, rows: Object.keys(sum).sort().map(k => sum[k]) };
+}
+function prRenderSum() {
+    const head = $id('pr-sum-head'); if (!head) return;
+    const { tp, rows } = prSummary();
+    head.innerHTML = `<tr><th class="p-3">Period</th><th class="p-3">Name</th>${tp.map(x => `<th class="p-3 text-right">${esc(x)}</th>`).join('')}<th class="p-3 text-right">Total</th><th class="p-3 no-print pr-edit"></th></tr>`;
+    $id('pr-sum-body').innerHTML = rows.map((e, i) => `<tr><td class="p-3">${esc(e.p)}</td><td class="p-3 uppercase">${esc(e.n)}</td>${tp.map(x => `<td class="p-3 text-right">${e.h[x].toFixed(2)}</td>`).join('')}<td class="p-3 text-right font-black">${tp.reduce((a, x) => a + e.h[x], 0).toFixed(2)}</td><td class="p-3 no-print pr-edit"><button onclick="prPush(${i})" class="bg-purple-700 text-white px-3 py-1.5 rounded-lg font-black text-[10px] uppercase">Push to Payroll →</button></td></tr>`).join('') || `<tr><td colspan="${tp.length + 4}" class="p-6 text-center text-slate-300 italic">Nothing to summarize.</td></tr>`;
+    applyPrPerm();
+}
+function prPush(i) {
+    const e = prSummary().rows[i]; if (!e) return;
+    prSub('pl'); prRenderNames(); $id('pr-name').value = e.n; prPickStaff();
+    const m = { 'pr-h-reg': 'Regular', 'pr-h-ot': 'Overtime', 'pr-h-rd': 'Rest Day', 'pr-h-sh': 'Special Holiday', 'pr-h-lh': 'Legal Holiday' };
+    Object.keys(m).forEach(id => $id(id).value = +(e.h[m[id]] || 0).toFixed(2) || '');
+    prLive(); fosToast(`Pushed <b>${esc(e.n)}</b> · ${esc(e.p)} hours to the payroll form`);
+}
+// timesheet CSV
+function prCsvParse(text) {
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x.trim() !== '')) rows.push(row); row = []; }
+        else cur += ch;
+    }
+    row.push(cur); if (row.some(x => x.trim() !== '')) rows.push(row);
+    return rows;
+}
+function prTsCsv() {
+    const L = [['Period', 'Date', 'Employee', 'Task', 'Type', 'In', 'Out', 'Break', 'Total']].concat(prDb().ts.map(r => [r.p, r.d, r.n, r.t, r.v, r.ti, r.to, r.b, (+r.tot || 0).toFixed(2)]));
+    dl('Ullswater_Timesheets.csv', L.map(l => l.map(csvCell).join(',')).join('\n'));
+}
+function prTsLoadCsv(input) {
+    const f = input.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = e => {
+        const rows = prCsvParse(String(e.target.result)).slice(1);
+        if (!confirm(`Replace the timesheet with the ${rows.length} row(s) in this CSV (mirror update)?`)) return;
+        prDb().ts = rows.map((c, i) => { const r = { id: i + 1, p: c[0] || '', d: c[1] || '', n: c[2] || '', t: c[3] || '', v: c[4] || '', ti: c[5] || '', to: c[6] || '', b: c[7] || '', tot: parseFloat(c[8]) || 0 }; if (r.ti && r.to) r.tot = +prHours(r).toFixed(2); return r; });
+        prSave(); prRenderTs(); input.value = '';
+    };
+    rd.readAsText(f);
+}
+// --- payroll form ---
+function prBuildRows() {
+    const mk = (cls, ph, tone, defs) => defs.map((n, i) => `<div class="grid grid-cols-12 gap-2 ${cls}"><input type="text" class="pr-n col-span-12 md:col-span-3 p-2.5 rounded-xl ${tone} font-bold text-xs" value="${attrEsc(n)}" placeholder="${ph} ${i + 1}"><input type="number" step="0.01" class="pr-q col-span-3 md:col-span-2 p-2.5 rounded-xl ${tone} font-bold text-xs" placeholder="Qty"><input type="number" step="0.01" class="pr-r col-span-3 md:col-span-2 p-2.5 rounded-xl ${tone} font-bold text-xs" placeholder="Rate"><input type="text" class="pr-m col-span-6 md:col-span-3 p-2.5 rounded-xl ${tone} font-bold text-xs" placeholder="Internal notes"><div class="pr-a col-span-12 md:col-span-2 text-right text-xs font-black self-center">₱0.00</div></div>`).join('');
+    const hdr = `<div class="hidden md:grid grid-cols-12 gap-2 text-[10px] font-black uppercase text-slate-400 px-1"><div class="col-span-3">Category Name</div><div class="col-span-2">Qty</div><div class="col-span-2">Rate</div><div class="col-span-3">Internal Notes</div><div class="col-span-2 text-right">Amount</div></div>`;
+    $id('pr-lg').innerHTML = hdr + mk('pr-lg-row', 'Category', 'bg-emerald-50', ['Hauled Items', 'Loading Services', 'Receiving/Stock', 'Equipment Rental', 'Category 5', 'Category 6', 'Category 7', 'Category 8', 'Category 9', 'Category 10']);
+    $id('pr-dd').innerHTML = hdr + mk('pr-dd-row', 'Deduction', 'bg-red-50', ['Uniform/Equip', 'Insurance/HMO', 'Tax (WHT)', 'Union/Assoc', 'Misc Deduct', 'Deduction 6', 'Deduction 7', 'Deduction 8', 'Deduction 9', 'Deduction 10']);
+}
+function prRowsOf(cls) {
+    return [...document.querySelectorAll('.' + cls)].map(r => {
+        const qty = parseFloat(r.querySelector('.pr-q').value) || 0, amt = parseFloat(r.querySelector('.pr-r').value) || 0;
+        return { el: r, name: r.querySelector('.pr-n').value.trim(), qty, amt, subtotal: qty * amt, note: r.querySelector('.pr-m').value.trim() };
+    });
+}
+function prCompute() {
+    const g = id => parseFloat($id(id).value) || 0, rate = g('pr-rate'), type = $id('pr-type').value;
+    const hrs = { hR: g('pr-h-reg'), hO: g('pr-h-ot'), hRD: g('pr-h-rd'), hS: g('pr-h-sh'), hL: g('pr-h-lh') };
+    const hourly = hrs.hR * rate + hrs.hO * rate * 1.25 + hrs.hRD * rate * 1.30 + hrs.hS * rate * 1.30 + hrs.hL * rate * 2.00;
+    const lgAll = prRowsOf('pr-lg-row'), ddAll = prRowsOf('pr-dd-row');
+    lgAll.forEach(r => r.el.querySelector('.pr-a').textContent = php(r.subtotal)); ddAll.forEach(r => r.el.querySelector('.pr-a').textContent = php(r.subtotal));
+    const strip = a => a.filter(r => r.subtotal > 0).map(r => ({ name: r.name, qty: r.qty, amt: r.amt, subtotal: r.subtotal, note: r.note }));
+    const logistics = strip(lgAll), extraDeductions = strip(ddAll);
+    const logTotal = logistics.reduce((a, b) => a + b.subtotal, 0), dedTotal = extraDeductions.reduce((a, b) => a + b.subtotal, 0);
+    const adj = g('pr-adj'), adv = g('pr-adv'), gross = hourly + logTotal + adj;
+    let eeS = 0, erS = 0, eePH = 0, erPH = 0, eePI = 0, erPI = 0, a13 = 0;
+    if (type === 'regular') {
+        const msc = Math.min(Math.max(gross, 5000), 35000); eeS = msc * 0.05; erS = msc * 0.10;
+        const phB = Math.min(Math.max(gross, 10000), 100000); eePH = (phB * 0.05) * 0.5; erPH = eePH;
+        eePI = Math.min(gross, 10000) * 0.02; erPI = eePI; a13 = gross / 12;
+    }
+    const net = gross - (eeS + eePH + eePI + adv + dedTotal);
+    return { rate, type, hrs, hourly, logistics, extraDeductions, logTotal, dedTotal, adj, adv, gross, eeS, erS, eePH, erPH, eePI, erPI, a13, net, tcc: type === 'regular' ? gross + erS + erPH + erPI + a13 : gross };
+}
+function prLive() {
+    const el = $id('pr-live'); if (!el) return;
+    const c = prCompute(), L = (a, b, cls) => `<div class="flex justify-between ${cls || ''}"><span>${a}</span><span>${b}</span></div>`;
+    el.innerHTML = L('Hourly earnings', php(c.hourly)) + L('Itemized logistics earnings', php(c.logTotal)) + L('Other adjustments', php(c.adj)) + L('GROSS EARNINGS', php(c.gross), 'font-black text-slate-900 border-t pt-1') +
+        (c.type === 'regular' ? L('SSS (employee 5% of MSC)', '−' + php(c.eeS)) + L('PhilHealth (employee 2.5%)', '−' + php(c.eePH)) + L('Pag-IBIG (employee 2%, cap ₱10,000 base)', '−' + php(c.eePI)) : '<div class="text-[10px] italic text-slate-400">Piece-rate: no statutory deductions applied.</div>') +
+        L('Cash advance', '−' + php(c.adv)) + L('Itemized deductions', '−' + php(c.dedTotal)) +
+        `<div class="flex justify-between items-center bg-slate-900 text-white p-3 rounded-xl mt-2"><span class="uppercase tracking-wider">Net take-home pay</span><span class="text-lg font-black text-purple-300">${php(c.net)}</span></div>` +
+        (c.type === 'regular' ? L('Employer cost (ER SSS + PH + Pag-IBIG + 13th accrual)', php(c.erS + c.erPH + c.erPI + c.a13), 'text-[10px] text-slate-400') : '');
+}
+function prPickStaff() {
+    const s = (db.staff || []).find(x => x.name === $id('pr-name').value);
+    if (s) {
+        $id('pr-rate').value = (s.rate / 26 / 8).toFixed(2);
+        if (s.unitId && [...$id('pr-unit').options].some(o => o.value === s.unitId)) $id('pr-unit').value = s.unitId;
+        if (s.sub1 != null && $id('pr-sub1')) $id('pr-sub1').value = s.sub1 || '';
+        if (s.sub2 != null && $id('pr-sub2')) $id('pr-sub2').value = s.sub2 || '';
+        catRefresh('pr');
+    }
+    prLive();
+}
+function prRenderNames() {
+    const s = $id('pr-name'); if (!s) return;
+    const cur = s.value, L = prNames();
+    s.innerHTML = '<option value="">-- Select Personnel --</option>' + L.map(n => `<option value="${attrEsc(n)}">${esc(n)}</option>`).join('');
+    if (L.includes(cur)) s.value = cur;
+}
+function prClearForm() {
+    ['pr-h-reg', 'pr-h-ot', 'pr-h-rd', 'pr-h-sh', 'pr-h-lh', 'pr-adj', 'pr-adv', 'pr-notes', 'pr-from', 'pr-to'].forEach(id => $id(id).value = '');
+    document.querySelectorAll('.pr-lg-row, .pr-dd-row').forEach(r => r.querySelectorAll('.pr-q,.pr-r,.pr-m').forEach(i => i.value = ''));
+    catClear('pr'); prLive();
+}
+function prAdd() {
+    const name = $id('pr-name').value, from = $id('pr-from').value, to = $id('pr-to').value;
+    if (!name || !from || !to) return alert('Select the personnel and both coverage dates first.');
+    const c = prCompute(); if (c.gross <= 0 && c.net <= 0) return alert('Enter hours, itemized earnings or an adjustment first.');
+    const P = prDb(), id = 'pr_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cat = catVals('pr'), unitId = $id('pr-unit').value;
+    const amount = +($id('pr-post').value === 'tcc' ? c.tcc : c.net).toFixed(2);
+    const tid = genTid('STL', getNow());
+    const rec = Object.assign({ id, tid, name, from, to, unitId, notes: $id('pr-notes').value.trim(), postAs: $id('pr-post').value, created: getNow(), by: activeUser ? activeUser.name : '' }, cat, c);
+    P.records.push(rec);
+    db.finance.push({ date: getNow(), unitId, sub1: cat.sub1, sub2: cat.sub2, type: 'COST', cat: 'Payroll', desc: `[Payroll Settlement] ${name} (${from} to ${to})`, amount, isSettlement: true, payrollId: id, staffName: name, enteredBy: activeUser ? activeUser.name : 'unknown', tid });
+    prClearForm(); refresh();
+    fosToast(`Payroll posted <b>${esc(tid)}</b> · net ${php(c.net)}`, { label: 'Print', fn: () => prPrint(id) });
+}
+function prDel(id) {
+    const r = prDb().records.find(x => x.id === id); if (!r) return;
+    if (!confirm(`Delete the payroll record for ${r.name} (${r.from} to ${r.to}) and its posted unit-ledger entry?`)) return;
+    prDb().records = prDb().records.filter(x => x.id !== id);
+    db.finance = db.finance.filter(e => e.payrollId !== id);
+    refresh();
+}
+function renderPayroll() {
+    if (!$id('tab-payroll')) return;
+    const P = prDb(); catInit();
+    const set = (id, v) => { const e = $id(id); if (e && document.activeElement !== e) e.value = v; };
+    set('pr-cfg-p', P.cfg.periods); set('pr-cfg-n', P.cfg.names); set('pr-cfg-t', P.cfg.tasks); set('pr-cfg-v', P.cfg.types || PR_TYPES);
+    prRenderNames();
+    if (!$id('pr-lg').children.length) { prBuildRows(); prSub(prSubTab); }
+    if (!document.activeElement || !document.activeElement.closest('#pr-ts-body')) prRenderTs();
+    $id('pr-count').textContent = `${P.records.length} record${P.records.length === 1 ? '' : 's'}`;
+    const canEdit = canEditNow();
+    $id('pr-ledger').innerHTML = P.records.map(r => `<tr><td class="p-4 text-[11px] whitespace-nowrap">${esc(r.from)} to ${esc(r.to)}<span class="block text-[9px] text-blue-600 font-black">${esc(r.tid)}</span></td><td class="p-4 uppercase">${esc(r.name)}</td><td class="p-4 text-[10px] text-slate-500 uppercase">${esc(catLabel(r)) || '—'}</td><td class="p-4 uppercase">${r.type === 'piece' ? 'Piece rate' : 'Regular'}</td><td class="p-4 text-right">${php(r.gross)}</td><td class="p-4 text-right font-black">${php(r.net)}</td><td class="p-4 text-center no-print whitespace-nowrap space-x-1"><button onclick="prPrint('${r.id}','a4')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-black text-[10px] uppercase" title="Detailed payslip, A4">A4</button><button onclick="prPrint('${r.id}','pos58')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg font-black text-[10px] uppercase" title="POS 58mm slip">POS 58</button>${canEdit ? `<button onclick="prDel('${r.id}')" class="text-red-500 font-black px-2">✕</button>` : ''}</td></tr>`).reverse().join('') || '<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">No payroll records yet.</td></tr>';
+    applyPrPerm(); prLive();
+}
+function applyPrPerm() { const ok = canEditNow(); document.querySelectorAll('#tab-payroll .pr-edit').forEach(e => e.style.display = ok ? '' : 'none'); }
+function prPrint(id, fmt) { if (fmt) return rcptPrint(payslipHtml(id, fmt), fmt); rcptChoose(f => rcptPrint(payslipHtml(id, f), f)); }
+function prCsv() {
+    const L = [['From', 'To', 'Name', 'Type', 'Major', 'Sub1', 'Sub2', 'Gross', 'Net', 'SSS_EE', 'SSS_ER', 'PH_EE', 'PH_ER', 'PI_EE', 'PI_ER', '13thAccrual', 'CashAdvance', 'Notes']]
+        .concat(prDb().records.map(r => [r.from, r.to, r.name, r.type, r.unitId, r.sub1, r.sub2, r.gross, r.net, r.eeS, r.erS, r.eePH, r.erPH, r.eePI, r.erPI, r.a13, r.adv, r.notes]));
+    dl('Ullswater_Payroll_Ledger.csv', L.map(l => l.map(csvCell).join(',')).join('\n'));
+}
+function prSaveJson() { dl('Ullswater_Payroll_Backup.json', JSON.stringify(prDb()), 'application/json'); }
+function prLoadJson(input) {
+    const f = input.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = e => {
+        try {
+            const d = JSON.parse(e.target.result), P = prDb(), have = new Set(P.records.map(r => r.id));
+            const add = (d.records || []).filter(r => r && r.id && !have.has(r.id));
+            P.records.push(...add);
+            if (d.cfg) P.cfg = Object.assign(P.cfg, d.cfg);
+            if (!P.ts.length && Array.isArray(d.ts)) P.ts = d.ts;
+            refresh(); alert(`Payroll backup restored: ${add.length} new record(s) added. (Their unit-ledger postings come from the system backup.)`);
+        } catch (err) { alert('Could not read that file: ' + err); }
+        input.value = '';
+    };
+    rd.readAsText(f);
+}
+// --- payslips ---
+function payslipHtml(id, fmt) {
+    const r = prDb().records.find(x => x.id === id); if (!r) return '<p>Payroll record not found.</p>';
+    return fmt === 'a4' ? payslipA4(r) : payslipPos(r);
+}
+function payslipA4(r) {
+    const pc = r.type === 'piece', h = r.hrs || {}, m = v => php(+v || 0), rate = +r.rate || 0;
+    const lg = (r.logistics || []).map(l => `<tr><td><b>Logistics:</b> ${esc(l.name)}<br><small style="color:#555">(Qty: ${l.qty} × Rate: ${l.amt}) | Note: ${esc(l.note || 'N/A')}</small></td><td align="right" valign="top">${m(l.subtotal)}</td></tr>`).join('');
+    const dd = (r.extraDeductions || []).map(d => `<tr><td><b>Ded:</b> ${esc(d.name)}<br><small style="color:#555">(Qty: ${d.qty} × Rate: ${d.amt}) | Note: ${esc(d.note || 'N/A')}</small></td><td align="right" valign="top">-${m(d.subtotal)}</td></tr>`).join('');
+    return `<div class="pa4" style="width:190mm;max-width:100%;margin:0 auto;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;font-size:12px;line-height:1.4;color:#111">
+<style>.pa4 table{width:100%;border-collapse:collapse;margin:8px 0}.pa4 th{text-align:left;border-bottom:1px solid #ddd;padding:5px}.pa4 td{padding:7px 5px;border-bottom:1px solid #eee}.pa4 .box{border:1px solid #ccc;padding:14px;margin-bottom:14px;background:#fafafa}.pa4 .tot td{font-weight:bold;background:#eee;font-size:14px}.pa4 .cs{font-size:11px;background:#fff;padding:10px;border:1px dashed #ccc}.pa4 .cut{border-top:2px dashed #000;margin:34px 0;text-align:center;position:relative}.pa4 .cut:after{content:'✂--- CONFIDENTIAL OFFICE COPY ---✂';position:absolute;top:-9px;background:#fff;padding:0 10px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:bold;white-space:nowrap}.pa4 .adm{background:#eef2f3;padding:16px;border:1px solid #bdc3c7;border-radius:5px}</style>
+<div style="text-align:center;border-bottom:2px solid #2c3e50;margin-bottom:16px;padding-bottom:8px"><h1 style="margin:0;color:#2c3e50;font-size:24px">ULLSWATER CORPORATION</h1><h3 style="margin:4px 0;color:#7f8c8d">TRANSPARENT PAYROLL SETTLEMENT</h3><p style="margin:2px 0"><b>Coverage:</b> ${esc(r.from)} to ${esc(r.to)} &nbsp;|&nbsp; <b>Ticket:</b> ${esc(r.tid)}</p></div>
+<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><span><b>PERSONNEL:</b> ${esc(r.name)}</span><span><b>CLASSIFICATION:</b> ${pc ? 'PIECE RATE (CONTRACTED)' : 'REGULAR EMPLOYEE'}</span></div>
+<div style="margin-bottom:10px"><b>CATEGORY:</b> ${esc(catLabel(r)) || '—'}</div>
+<div class="box"><b style="font-size:14px;color:#2980b9">1. EARNINGS &amp; COMPUTATIONS</b><table><thead><tr><th>Description &amp; Detailed Computation</th><th align="right">Amount</th></tr></thead>
+<tr><td><b>Timekeeping (Hours-Based)</b><div class="cs">Base Rate: ${m(rate)}/hr<br>• Regular: ${h.hR || 0} hrs × 1.0 = ${m((h.hR || 0) * rate)}<br>• Overtime: ${h.hO || 0} hrs × 1.25 = ${m((h.hO || 0) * rate * 1.25)}<br>• Rest Day: ${h.hRD || 0} hrs × 1.30 = ${m((h.hRD || 0) * rate * 1.30)}<br>• Special Holiday: ${h.hS || 0} hrs × 1.30 = ${m((h.hS || 0) * rate * 1.30)}<br>• Legal Holiday: ${h.hL || 0} hrs × 2.0 = ${m((h.hL || 0) * rate * 2)}</div></td><td align="right" valign="top">${m(r.hourly)}</td></tr>
+${lg}<tr><td><b>Other Adjustments / Incentives</b></td><td align="right">${m(r.adj)}</td></tr><tr class="tot"><td>TOTAL GROSS EARNINGS</td><td align="right">${m(r.gross)}</td></tr></table></div>
+<div class="box"><b style="font-size:14px;color:#c0392b">2. DEDUCTIONS &amp; CASH ADVANCES</b><table><thead><tr><th>Description</th><th align="right">Amount</th></tr></thead>
+${!pc ? `<tr><td>Statutory: SSS Premium (Employee Share)</td><td align="right">-${m(r.eeS)}</td></tr><tr><td>Statutory: PhilHealth (Employee Share)</td><td align="right">-${m(r.eePH)}</td></tr><tr><td>Statutory: Pag-IBIG (Employee Share)</td><td align="right">-${m(r.eePI)}</td></tr>` : '<tr><td colspan="2"><small><i>Piece-rate: No statutory deductions applied.</i></small></td></tr>'}
+<tr><td>Cash Advance Settlements</td><td align="right">-${m(r.adv)}</td></tr>${dd}<tr class="tot"><td>NET TAKE-HOME PAY</td><td align="right">${m(r.net)}</td></tr></table></div>
+<div class="box" style="background:#fff7e6;border-color:#ffe58f"><b>GENERAL DISCLOSURE / PAYROLL NOTES:</b><p style="margin:5px 0">${esc(r.notes || 'No additional notes for this period.')}</p></div>
+<div style="margin-top:36px;display:flex;justify-content:space-around;text-align:center"><div style="width:200px;border-top:1px solid #000;padding-top:5px">Approved By</div><div style="width:200px;border-top:1px solid #000;padding-top:5px">Employee Signature</div></div>
+<div class="cut"></div>
+<div class="adm"><h4 style="margin:0 0 8px">EMPLOYER FINANCIAL SUMMARY (INTERNAL)</h4><table><tr><td>Direct Compensation (Gross):</td><td align="right">${m(r.gross)}</td></tr>
+${!pc ? `<tr><td>Employer SSS Contribution:</td><td align="right">${m(r.erS)}</td></tr><tr><td>Employer PhilHealth Share:</td><td align="right">${m(r.erPH)}</td></tr><tr><td>Employer Pag-IBIG Share:</td><td align="right">${m(r.erPI)}</td></tr><tr><td><b>13th Month Accrual (Reserve):</b></td><td align="right"><b>${m(r.a13)}</b></td></tr><tr class="tot"><td>TOTAL COMPANY COST (TCC):</td><td align="right">${m(r.gross + r.erS + r.erPH + r.erPI + r.a13)}</td></tr>` : '<tr><td colspan="2">N/A: Standard Contractor Pricing.</td></tr>'}</table></div></div>`;
+}
+function payslipPos(r) {
+    const pc = r.type === 'piece', h = r.hrs || {}, rate = +r.rate || 0;
+    const L = (a, b, bold) => `<tr><td style="padding:1px 4px 1px 0;${bold ? 'font-weight:bold;' : ''}word-break:break-word;">${a}</td><td style="padding:1px 0;text-align:right;white-space:nowrap;${bold ? 'font-weight:bold;' : ''}">${b}</td></tr>`;
+    const hr = (lbl, hrs, mult) => hrs ? L(`${lbl} ${hrs}h x${mult}`, php(hrs * rate * mult)) : '';
+    const note = n => n ? `<tr><td colspan="2" style="font-size:9px;font-style:italic;padding:0 0 2px 8px;">${esc(n)}</td></tr>` : '';
+    return `<div class="receipt-print-only" style="font-family:'Courier New',Courier,monospace;color:#000;font-size:11px;line-height:1.35;">
+<div style="text-align:center;border-bottom:2px dashed #000;padding-bottom:8px;margin-bottom:8px;"><h2 style="margin:0;font-size:16px;">ULLSWATER CORP</h2><p style="margin:2px 0 0;font-size:10px;">PAYROLL SETTLEMENT SLIP</p><p style="margin:2px 0 0;font-size:9px;">${esc(r.from)} to ${esc(r.to)}</p></div>
+<table style="width:100%;border-collapse:collapse;font-size:10px;">${L('<b>NAME</b>', esc(r.name))}${L('<b>CLASS</b>', pc ? 'PIECE RATE' : 'REGULAR')}${catLabel(r) ? L('<b>CATEGORY</b>', esc(catLabel(r))) : ''}${L('<b>TICKET</b>', esc(r.tid))}</table>
+<div style="border-top:1px solid #000;margin-top:6px;padding-top:3px;font-weight:bold;font-size:9px;letter-spacing:1px;">EARNINGS</div>
+<table style="width:100%;border-collapse:collapse;font-size:10px;">${hr('Regular', h.hR, 1)}${hr('Overtime', h.hO, 1.25)}${hr('Rest Day', h.hRD, 1.3)}${hr('Spl Hol', h.hS, 1.3)}${hr('Legal Hol', h.hL, 2)}
+${(r.logistics || []).map(l => L(esc(l.name) + ` ${l.qty}x${l.amt}`, php(l.subtotal)) + note(l.note)).join('')}${r.adj ? L('Adjustments', php(r.adj)) : ''}
+<tr><td colspan="2" style="border-top:1px solid #000;height:0;padding:0"></td></tr>${L('GROSS', php(r.gross), true)}</table>
+<div style="border-top:1px solid #000;margin-top:6px;padding-top:3px;font-weight:bold;font-size:9px;letter-spacing:1px;">DEDUCTIONS</div>
+<table style="width:100%;border-collapse:collapse;font-size:10px;">${!pc ? L('SSS (EE)', '-' + php(r.eeS)) + L('PhilHealth (EE)', '-' + php(r.eePH)) + L('Pag-IBIG (EE)', '-' + php(r.eePI)) : L('Piece rate', 'no statutory')}${r.adv ? L('Cash advance', '-' + php(r.adv)) : ''}
+${(r.extraDeductions || []).map(d => L(esc(d.name) + ` ${d.qty}x${d.amt}`, '-' + php(d.subtotal)) + note(d.note)).join('')}</table>
+<table style="width:100%;border-collapse:collapse;margin-top:6px;border-top:2px solid #000;">${L('NET PAY', php(r.net), true).replace(/font-weight:bold;/g, 'font-weight:bold;font-size:14px;')}</table>
+${r.notes ? `<div style="margin-top:6px;font-size:9px;"><b>NOTES:</b> ${esc(r.notes)}</div>` : ''}
+<div style="margin-top:30px;border-top:1px solid #000;padding-top:4px;font-size:8px;text-align:center;">RECEIVED BY / EMPLOYEE SIGNATURE</div>
+${tktQrBlock(r.tid, tktPayload({ k: 'S', tid: r.tid }))}</div>`;
+}
+
+// ---------- boot ----------
+function v11Boot() { try { catInit(); catRefreshAll(); } catch (e) { console.error(e); } }
+document.addEventListener('DOMContentLoaded', v11Boot);
+
+const pvLv = () => [pvCfg.rows, pvCfg.rows2, pvCfg.rows3].filter((k, i, a) => k && a.indexOf(k) === i);
+const pvLvLabel = () => pvLv().map(pvLabel).join(' › ');
+const pvRows3 = v => pvSet('rows3', v);
+function pvPreset() { pvCfg.rows = 'unit'; pvCfg.rows2 = 'sub1'; pvCfg.rows3 = 'sub2'; pvSave(); renderPivot(); }
+
+// ---------- v12 MOBILE ----------
+const MOB_TABS = ['dashboard', 'fleet', 'pos', 'finance', 'payroll'];
+function mobToggleNav(force) {
+    const nav = $id('side-nav'), bd = $id('mob-backdrop');
+    const open = force === undefined ? !nav.classList.contains('mob-open') : !!force;
+    nav.classList.toggle('mob-open', open); bd.classList.toggle('show', open);
+}
+function mobNavSync(tab) {
+    mobToggleNav(false);
+    document.querySelectorAll('#mob-bar button').forEach(b => b.classList.toggle('on', b.id === 'mn-' + tab));
+    const sec = document.querySelector('main section'); if (sec) sec.scrollTop = 0;
+}
+function mobSheet(open) {
+    const w = $id('mob-sheet-wrap'); if (!w) return;
+    if (!open) return w.classList.remove('show');
+    const ed = canEditNow(), adm = activeUser && activeUser.role === 'admin';
+    const b = (t, fn, cls, need) => (need && !ed) ? '' : `<button onclick="mobSheet(false);${fn}" class="${cls} text-white rounded-2xl px-3 py-3 font-black text-[11px] uppercase shadow">${t}</button>`;
+    const lab = (t, inner, cls) => ed ? `<label class="${cls} text-white rounded-2xl px-3 py-3 font-black text-[11px] uppercase shadow flex items-center justify-center text-center cursor-pointer">${t}${inner}</label>` : '';
+    w.firstElementChild.innerHTML = `<div class="flex items-center justify-between mb-3"><p class="font-black uppercase text-sm text-slate-800">Quick Actions</p><button onclick="mobSheet(false)" class="p-2 px-3 rounded-xl bg-slate-100 font-black">✕</button></div>
+    <p class="text-[10px] font-black uppercase text-slate-400 mb-2">Add entry</p>
+    <div class="grid grid-cols-2 gap-2 mb-4">${b('+ POS Sale', 'posOpen()', 'bg-teal-700', 1)}${b('+ Expense', "openModal('exp')", 'bg-red-600', 1)}${b('+ Income', "openModal('rev')", 'bg-green-600', 1)}${b('+ Purchase Order', "openModal('po')", 'bg-blue-900', 1)}${b('Payroll Settlement', "switchTab('payroll')", 'bg-purple-700', 1)}${b('+ Staff', "openModal('staff')", 'bg-indigo-600', 1)}${b('+ Asset / Unit', "openModal('reg')", 'bg-slate-800', 1)}${b('Scan QR', "openScanner('open')", 'bg-emerald-600')}</div>
+    <p class="text-[10px] font-black uppercase text-slate-400 mb-2">Data &amp; tools</p>
+    <div class="grid grid-cols-2 gap-2">${b('Print Ledger', 'printDept()', 'bg-indigo-500')}${b('Export CSV', 'exportCSV()', 'bg-amber-600')}${lab('Import CSV', '<input type="file" class="hidden" onchange="mobSheet(false);importCSV(this)">', 'bg-orange-600')}${b('Google Sheet Sync', 'openSyncModal()', 'bg-slate-600')}${b('Backup (JSON)', 'saveJSON()', 'bg-blue-600')}${lab('Restore (JSON)', '<input type="file" class="hidden" onchange="mobSheet(false);loadJSON(this)">', 'bg-green-700')}${b('Logout', 'logout()', 'bg-slate-500')}</div>`;
+    w.classList.add('show');
+}
+function mobBoot() {
+    document.querySelectorAll('.item-qty').forEach(i => i.placeholder = 'Qty');
+    document.querySelectorAll('.item-price').forEach(i => i.placeholder = 'Price ₱');
+    mobNavSync(currentTab || 'dashboard');
+}
+document.addEventListener('DOMContentLoaded', mobBoot);
 </script>
 </body>
 </html>
