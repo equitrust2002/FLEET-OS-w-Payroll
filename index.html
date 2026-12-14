@@ -231,11 +231,13 @@ html{-webkit-text-size-adjust:100%}
 
             <!-- DASHBOARD -->
             <div id="tab-dashboard" class="tab-content active">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     <div class="bg-white p-6 rounded-3xl border shadow-sm"><p class="text-green-600 text-[10px] font-black uppercase">Revenue</p><h2 id="d-rev" class="text-2xl font-black">₱0.00</h2></div>
                     <div class="bg-white p-6 rounded-3xl border shadow-sm"><p class="text-red-500 text-[10px] font-black uppercase">Direct Costs</p><h2 id="d-pay" class="text-2xl font-black">₱0.00</h2></div>
                     <div class="bg-slate-900 p-6 rounded-3xl text-white shadow-xl"><p class="text-blue-400 text-[10px] font-black uppercase">Net Margin</p><h2 id="d-margin" class="text-2xl font-black">₱0.00</h2></div>
                     <div class="bg-white p-6 rounded-3xl border shadow-sm"><p class="text-slate-400 text-[10px] font-black uppercase">Total Staffing</p><h2 id="d-labor" class="text-2xl font-black">₱0.00</h2></div>
+                    <div class="bg-white p-6 rounded-3xl border shadow-sm" title="Charges, deductions, adjustments and taxes from Collated SOA records switched ON, for the coverage period"><p class="text-amber-600 text-[10px] font-black uppercase">SOA Adjustments</p><h2 id="d-soa" class="text-2xl font-black">₱0.00</h2></div>
+                    <div class="bg-slate-900 p-6 rounded-3xl text-white shadow-xl"><p class="text-emerald-400 text-[10px] font-black uppercase">Final Margin (after SOA)</p><h2 id="d-final" class="text-2xl font-black">₱0.00</h2></div>
                 </div>
             </div>
 
@@ -278,7 +280,7 @@ html{-webkit-text-size-adjust:100%}
                             <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-600"></i>
                             <div>
                                 <p class="text-[10px] font-black uppercase text-indigo-700">Statement Adjustments</p>
-                                <p class="text-xs font-bold text-slate-500">Tax, additional charges and deductions shown at the bottom of the collated SOA. Click to edit.</p>
+                                <p class="text-xs font-bold text-slate-500">Tax, additional charges and deductions shown at the bottom of the collated SOA. Each amount can be split equally, by revenue or by net across the units. Click to edit.</p>
                             </div>
                         </div>
                         <span id="adj-badge" class="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-3 py-1 rounded-full whitespace-nowrap">None set</span>
@@ -307,10 +309,11 @@ html{-webkit-text-size-adjust:100%}
                 <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
                     <table class="w-full text-left">
                         <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400">
-                            <tr><th class="p-6 w-12 no-print"><input type="checkbox" id="unit-select-all" onchange="toggleAllUnits(this.checked)" class="w-5 h-5 cursor-pointer accent-blue-600" title="Select all units"></th><th class="p-6">Unit ID / Timestamp</th><th class="p-6">Income</th><th class="p-6">Expense/Maint</th><th class="p-6">Personnel</th><th class="p-6">Net</th><th class="p-6 text-center no-print">Actions</th></tr>
+                            <tr><th class="p-6 w-12 no-print"><input type="checkbox" id="unit-select-all" onchange="toggleAllUnits(this.checked)" class="w-5 h-5 cursor-pointer accent-blue-600" title="Select all units"></th><th class="p-6">Unit ID / Timestamp</th><th class="p-6">Income</th><th class="p-6">Expense/Maint</th><th class="p-6">Personnel</th><th class="p-6">Net</th><th class="p-6" title="Share of charges, deductions, adjustments and taxes from applied Collated SOA records">SOA Adj.</th><th class="p-6">Final (Net + SOA)</th><th class="p-6 text-center no-print">Actions</th></tr>
                         </thead>
                         <tbody id="list-fleet" class="divide-y text-sm font-bold"></tbody>
                     </table>
+                    <p class="px-6 py-3 text-[10px] font-bold text-slate-400 border-t no-print">SOA Adj. = this unit's share of charges, deductions, adjustments and taxes from Collated SOA Ledger records that are switched ON (Unit Perf. column) and overlap the coverage period above. Edit or import the ledger and these figures update.</p>
                 </div>
 
                 <!-- PIVOT STATEMENT BUILDER -->
@@ -343,10 +346,20 @@ html{-webkit-text-size-adjust:100%}
                             <span id="soa-ledger-count" class="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-3 py-1 rounded-full whitespace-nowrap">0 records</span>
                         </div>
                     </div>
+                    <div class="px-5 py-3 bg-blue-50 border-b border-blue-100 flex flex-wrap items-center justify-between gap-3">
+                        <p id="soa-sel-count" class="text-xs font-bold text-slate-500"></p>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btn-soa-consol" onclick="soaConsolidate()" class="bg-blue-600 text-white px-4 py-2.5 rounded-xl font-black text-[10px] uppercase shadow opacity-50 pointer-events-none">Collate Selected into One Statement</button>
+                            <button onclick="soaExport()" class="bg-white border text-slate-700 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase">Export CSV</button>
+                            <button onclick="document.getElementById('soa-import-file').click()" class="bg-white border text-slate-700 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase editor-only">Import CSV</button>
+                            <button onclick="soaSel.clear();renderSoaLedger()" class="bg-white border text-slate-500 px-4 py-2.5 rounded-xl font-black text-[10px] uppercase">Clear</button>
+                            <input type="file" id="soa-import-file" accept=".csv,text/csv" class="hidden" onchange="soaImport(this)">
+                        </div>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
                             <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400">
-                                <tr><th class="p-4">Ref No.</th><th class="p-4">Generated</th><th class="p-4">Units</th><th class="p-4">Coverage</th><th class="p-4 text-right">Net Perf.</th><th class="p-4 text-right">Final Balance</th><th class="p-4 text-center">Actions</th></tr>
+                                <tr><th class="p-4 w-10"><input type="checkbox" id="soa-sel-all" onchange="soaSelAll(this.checked)" class="w-4 h-4 cursor-pointer accent-blue-600" title="Select all shown"></th><th class="p-4">Ref No.</th><th class="p-4">Generated</th><th class="p-4">Units</th><th class="p-4">Coverage</th><th class="p-4 text-right">Net Perf.</th><th class="p-4 text-right">Final Balance</th><th class="p-4 text-center" title="Feed this record's adjustments into Unit Performance">Unit Perf.</th><th class="p-4 text-center">Actions</th></tr>
                             </thead>
                             <tbody id="list-soa-ledger" class="divide-y text-xs font-bold"></tbody>
                         </table>
@@ -2599,6 +2612,7 @@ global.FOS_QR={
         }
 
         function refresh() {
+            soaCacheClear();
             ensureTids();
             if (window.ensureNewColls) ensureNewColls();
             const validFinance = db.finance.filter(x => fallsInPeriod(x.date));
@@ -2612,6 +2626,9 @@ global.FOS_QR={
             document.getElementById('d-pay').innerText = php(totalCost);
             document.getElementById('d-margin').innerText = php(totalRev - (totalCost + totalLabor));
             document.getElementById('d-labor').innerText = php(totalLabor);
+            const totalSoa = db.fleet.reduce((a, f) => a + soaUnitAdj(f.id).tot, 0);
+            document.getElementById('d-soa').innerText = php(totalSoa);
+            document.getElementById('d-final').innerText = php(totalRev - (totalCost + totalLabor) + totalSoa);
 
             document.getElementById('l-active').innerText = db.fleet.length;
             document.getElementById('l-staff').innerText = db.staff.filter(s => s.dept === "Logistics Department" || s.dept === "Logistics / Hauling").length;
@@ -2631,7 +2648,8 @@ global.FOS_QR={
                 const uCost = validFinance.filter(x => x.unitId === f.id && x.type === 'COST').reduce((a,b) => a + b.amount, 0);
                 const uLabor = db.staff.filter(s => s.unitId === f.id).reduce((a,b) => a + b.rate, 0);
                 const net = uRev - (uCost + uLabor);
-                return `<tr class="${selectedUnits.has(f.id) ? 'bg-blue-50/60' : ''}"><td class="p-6 no-print"><input type="checkbox" class="unit-check w-5 h-5 cursor-pointer accent-blue-600" value="${f.id}" ${selectedUnits.has(f.id) ? 'checked' : ''} onchange="toggleUnit('${f.id}', this.checked)"></td><td class="p-6 uppercase"><span class="block">${f.id}</span><span class="text-[9px] text-slate-400 font-bold block">${f.name}</span></td><td class="p-6 text-green-600">${php(uRev)}</td><td class="p-6 text-red-600">${php(uCost)}</td><td class="p-6 text-indigo-600">${php(uLabor)}</td><td class="p-6 font-black ${net >= 0 ? 'text-blue-600' : 'text-orange-600'}">${php(net)}</td><td class="p-6 text-center no-print space-x-2"><button onclick="printUnitStatement('${f.id}')" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('fleet', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('fleet', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`;
+                const sa = soaUnitAdj(f.id);
+                return `<tr class="${selectedUnits.has(f.id) ? 'bg-blue-50/60' : ''}"><td class="p-6 no-print"><input type="checkbox" class="unit-check w-5 h-5 cursor-pointer accent-blue-600" value="${f.id}" ${selectedUnits.has(f.id) ? 'checked' : ''} onchange="toggleUnit('${f.id}', this.checked)"></td><td class="p-6 uppercase"><span class="block">${f.id}</span><span class="text-[9px] text-slate-400 font-bold block">${f.name}</span></td><td class="p-6 text-green-600">${php(uRev)}</td><td class="p-6 text-red-600">${php(uCost)}</td><td class="p-6 text-indigo-600">${php(uLabor)}</td><td class="p-6 font-black ${net >= 0 ? 'text-blue-600' : 'text-orange-600'}">${php(net)}</td><td class="p-6 ${sa.tot < 0 ? 'text-red-600' : 'text-slate-600'}" title="${attrEsc(sa.items.map(i => i.ref + ' ' + i.label + ': ' + php(i.amt)).join('\n'))}">${sa.items.length ? php(sa.tot) : '--'}</td><td class="p-6 font-black ${net + sa.tot >= 0 ? 'text-blue-600' : 'text-orange-600'}">${php(net + sa.tot)}</td><td class="p-6 text-center no-print space-x-2"><button onclick="printUnitStatement('${f.id}')" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('fleet', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('fleet', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`;
             }).join('');
 
             updateUnitSelBar();
@@ -2753,7 +2771,7 @@ global.FOS_QR={
         }
 
         function adjAdd(kind) {
-            soaAdj[kind].push(kind === 'taxes' ? { label: '', rate: 0, base: 'adj', effect: 'add' } : kind === 'adjs' ? { label: '', amount: 0, effect: 'add' } : { label: '', amount: 0 });
+            soaAdj[kind].push(kind === 'taxes' ? { label: '', rate: 0, base: 'adj', effect: 'add' } : kind === 'adjs' ? { label: '', amount: 0, effect: 'add', split: 'equal' } : { label: '', amount: 0, split: 'equal' });
             adjSave(); renderAdj();
         }
         function adjRemove(kind, i) { soaAdj[kind].splice(i, 1); adjSave(); renderAdj(); }
@@ -2764,11 +2782,13 @@ global.FOS_QR={
 
         function renderAdj() {
             const inp = 'w-full p-2.5 rounded-lg bg-white font-bold text-xs';
+            const splitSel = (k, i, x) => `<select onchange="adjSet('${k}', ${i}, 'split', this.value)" title="How this amount is shared among the units on the statement" class="${inp} !w-32"><option value="equal" ${(x.split || 'equal') === 'equal' ? 'selected' : ''}>Split equally</option><option value="rev" ${x.split === 'rev' ? 'selected' : ''}>By revenue</option><option value="net" ${x.split === 'net' ? 'selected' : ''}>By net</option></select>`;
             const del = (k, i) => `<button onclick="adjRemove('${k}', ${i})" class="text-red-400 hover:text-red-600 shrink-0 px-1" title="Remove"><i data-lucide="x" class="w-4 h-4"></i></button>`;
             const amtRow = (k, list, ph) => list.map((x, i) => `
                 <div class="flex items-center gap-2 bg-slate-50 rounded-xl p-2">
                     <input type="text" value="${attrEsc(x.label)}" placeholder="${ph}" oninput="adjSet('${k}', ${i}, 'label', this.value)" class="${inp}">
                     <input type="number" step="0.01" value="${x.amount || ''}" placeholder="0.00" oninput="adjSet('${k}', ${i}, 'amount', this.value)" class="${inp} !w-28 text-right">
+                    ${splitSel(k, i, x)}
                     ${del(k, i)}
                 </div>`).join('') || '<p class="text-[10px] font-bold text-slate-300 italic p-2">Nothing added</p>';
 
@@ -2780,12 +2800,13 @@ global.FOS_QR={
                         <input type="text" value="${attrEsc(x.label)}" placeholder="e.g. Rate correction / Rounding" oninput="adjSet('adjs', ${i}, 'label', this.value)" class="${inp}">
                         ${del('adjs', i)}
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-3 gap-2">
                         <select onchange="adjSet('adjs', ${i}, 'effect', this.value)" class="${inp}">
                             <option value="add" ${x.effect !== 'ded' ? 'selected' : ''}>Add (+)</option>
                             <option value="ded" ${x.effect === 'ded' ? 'selected' : ''}>Deduct (−)</option>
                         </select>
                         <input type="number" step="0.01" value="${x.amount || ''}" placeholder="0.00" oninput="adjSet('adjs', ${i}, 'amount', this.value)" class="${inp} text-right">
+                        ${splitSel('adjs', i, x)}
                     </div>
                 </div>`).join('') || '<p class="text-[10px] font-bold text-slate-300 italic p-2">Nothing added</p>';
             document.getElementById('adj-taxes').innerHTML = soaAdj.taxes.map((x, i) => `
@@ -2824,21 +2845,32 @@ global.FOS_QR={
             const all = soaRecs();
             const q = (document.getElementById('soa-ledger-search').value || '').toLowerCase().trim();
             const list = all.filter(e => !q || [e.ref, e.user, e.units.join(' '), e.periodText].join(' ').toLowerCase().includes(q)).slice().reverse();
+            [...soaSel].forEach(id => { if (!all.some(x => x.id === id)) soaSel.delete(id); });
+            window.__soaVis = list.map(e => e.id);
             document.getElementById('soa-ledger-count').innerText = `${all.length} record${all.length === 1 ? '' : 's'}`;
-            const isAdmin = activeUser && activeUser.role === 'admin';
-            body.innerHTML = list.map(e => `<tr>
-                <td class="p-4 font-black text-blue-600 whitespace-nowrap">${attrEsc(e.ref)}</td>
-                <td class="p-4 whitespace-nowrap"><span class="block">${attrEsc(e.generated)}</span><span class="text-[9px] text-slate-400 uppercase">by ${attrEsc(e.user)}</span></td>
+            const n = soaSel.size, cnt = document.getElementById('soa-sel-count');
+            if (cnt) {
+                cnt.innerText = n ? `${n} record${n > 1 ? 's' : ''} selected` : 'Tick records to collate them into one statement. Export covers the ticked records, or everything if none are ticked.';
+                const b = document.getElementById('btn-soa-consol'); b.classList.toggle('opacity-50', !n); b.classList.toggle('pointer-events-none', !n);
+                const a = document.getElementById('soa-sel-all'); a.checked = n > 0 && window.__soaVis.every(id => soaSel.has(id)); a.indeterminate = n > 0 && !a.checked;
+            }
+            const isAdmin = activeUser && activeUser.role === 'admin', ed = soaIsEd();
+            body.innerHTML = list.map(e => `<tr class="${soaSel.has(e.id) ? 'bg-blue-50/60' : ''}">
+                <td class="p-4"><input type="checkbox" class="w-4 h-4 cursor-pointer accent-blue-600" ${soaSel.has(e.id) ? 'checked' : ''} onchange="soaSelTog('${e.id}', this.checked)"></td>
+                <td class="p-4 font-black text-blue-600 whitespace-nowrap">${attrEsc(e.ref)}${e.kind === 'consol' ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[8px] font-black uppercase">Consolidated</span>' : ''}</td>
+                <td class="p-4 whitespace-nowrap"><span class="block">${attrEsc(e.generated)}</span><span class="text-[9px] text-slate-400 uppercase">by ${attrEsc(e.user)}${e.edited ? ' &middot; updated ' + attrEsc(e.edited) : ''}</span></td>
                 <td class="p-4"><div class="flex flex-wrap gap-1">${e.units.map(u => `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[9px] font-black">${attrEsc(u)}</span>`).join('')}</div></td>
                 <td class="p-4 text-slate-500">${attrEsc(e.periodText)}</td>
                 <td class="p-4 text-right whitespace-nowrap">${php(e.net)}</td>
                 <td class="p-4 text-right font-black whitespace-nowrap ${e.finalBal < 0 ? 'text-orange-600' : 'text-slate-900'}">${php(e.finalBal)}</td>
+                <td class="p-4 text-center">${e.kind === 'consol' ? '<span class="text-slate-300">&mdash;</span>' : `<button ${ed ? `onclick="soaToggleApply('${e.id}')"` : ''} class="px-3 py-1 rounded-full text-[9px] font-black uppercase ${e.applied === false ? 'bg-slate-100 text-slate-400' : 'bg-green-100 text-green-700'}" title="Feed this record's adjustments into Unit Performance">${e.applied === false ? 'Off' : 'On'}</button>`}</td>
                 <td class="p-4 text-center whitespace-nowrap space-x-2">
                     <button onclick="openSoa('${e.id}', false)" class="text-slate-600 hover:text-blue-600" title="View"><i data-lucide="eye" class="w-4 h-4"></i></button>
                     <button onclick="openSoa('${e.id}', true)" class="text-slate-600 hover:text-blue-600" title="Reprint"><i data-lucide="printer" class="w-4 h-4"></i></button>
-                    <button onclick="loadSoa('${e.id}')" class="text-indigo-500 hover:text-indigo-700" title="Reload selection, period and adjustments"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+                    ${e.kind === 'consol' ? '' : `<button onclick="loadSoa('${e.id}')" class="text-indigo-500 hover:text-indigo-700" title="Reload selection, period and adjustments"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>`}
+                    ${ed ? `<button onclick="soaRegenClick('${e.id}')" class="text-emerald-600 hover:text-emerald-800" title="Recalculate with current transactions and adjustments"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>` : ''}
                     ${isAdmin ? `<button onclick="deleteSoa('${e.id}')" class="text-red-400 hover:text-red-600" title="Delete record"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
-                </td></tr>`).join('') || `<tr><td colspan="7" class="p-8 text-center text-slate-300 italic">${all.length ? 'No records match your search.' : 'No collated statements printed yet.'}</td></tr>`;
+                </td></tr>`).join('') || `<tr><td colspan="9" class="p-8 text-center text-slate-300 italic">${all.length ? 'No records match your search.' : 'No collated statements printed yet.'}</td></tr>`;
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2876,7 +2908,7 @@ global.FOS_QR={
             }
         }
 
-        function printCollatedStatement() {
+        function printCollatedStatement(opt) {
             const ids = db.fleet.map(f => f.id).filter(id => selectedUnits.has(id));
             if (!ids.length) return alert("Select at least one unit first.");
 
@@ -2894,8 +2926,8 @@ global.FOS_QR={
             const rows = catRows(ids, tx);
             const T = rows.reduce((a, r) => ({ rev: a.rev + r.rev, exp: a.exp + r.exp, net: a.net + r.net, labor: a.labor + r.labor }), { rev: 0, exp: 0, net: 0, labor: 0 });
             const neg = v => v < 0 ? ' neg' : '';
-            const seq = soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1;
-            const ref = 'SOA-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(seq).padStart(4, '0');
+            const seq = (opt && opt.seq) || soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1;
+            const ref = (opt && opt.ref) || 'SOA-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(seq).padStart(4, '0');
 
             // Adjustments
             const addList = soaAdj.adds.filter(x => x.amount);
@@ -3087,6 +3119,7 @@ global.FOS_QR={
                 </div>
                 <div class="foot"><span>Ullswater Corporation &mdash; Confidential</span><span>${ref} &middot; ${ids.length} unit(s)</span></div>`;
 
+            if (opt && opt.build) return { css, html, rev: T.rev, exp: T.exp, net: T.net, finalBal };
             const w = window.open('', '_blank');
             if (!w) return alert("Pop-up blocked. Please allow pop-ups for this page to print the statement.");
             soaRecs().push({
@@ -3104,6 +3137,197 @@ global.FOS_QR={
             refresh();
         }
 
+        // ================= SOA LEDGER: multi-select, consolidation, CSV export/import, Unit Performance integration =================
+        let soaSel = new Set();
+        const soaIsEd = () => activeUser && (activeUser.role === 'admin' || activeUser.role === 'editor');
+        function soaSelTog(id, on) { on ? soaSel.add(id) : soaSel.delete(id); renderSoaLedger(); }
+        function soaSelAll(on) { (window.__soaVis || []).forEach(id => on ? soaSel.add(id) : soaSel.delete(id)); renderSoaLedger(); }
+        function soaToggleApply(id) { const r = soaRecs().find(x => x.id === id); if (!r) return; r.applied = r.applied === false; refresh(); }
+        function soaRegenClick(id) { const r = soaRecs().find(x => x.id === id); if (!r) return; soaRegen(r); refresh(); }
+        const soaPeriodText = r => (r.from || r.to) ? `${fmtFilterDate(r.from) || 'Start'} – ${fmtFilterDate(r.to) || 'Present'}` : 'Full record';
+        const soaFmtAmt = v => v < 0 ? '(' + php(-v) + ')' : php(v);
+
+        // run fn with the selection / period / adjustments / category filters of a ledger record, then restore the screen's own
+        function withCtx(r, fn) {
+            const fF = document.getElementById('fleet-filter-from'), fT = document.getElementById('fleet-filter-to');
+            const keep = { u: selectedUnits, a: soaAdj, c: soaCat, f: fF.value, t: fT.value };
+            selectedUnits = new Set(r.units);
+            soaAdj = { adjs: [], taxes: [], adds: [], deds: [], ...JSON.parse(JSON.stringify(r.adj || {})) };
+            soaCat = Object.assign({ depth: 1, f1: [], f2: [] }, JSON.parse(JSON.stringify(r.cat || {})));
+            fF.value = r.from || ''; fT.value = r.to || '';
+            try { return fn(); } finally { selectedUnits = keep.u; soaAdj = keep.a; soaCat = keep.c; fF.value = keep.f; fT.value = keep.t; }
+        }
+
+        // recompute a record from current transactions + its (possibly edited) adjustments
+        function soaRegen(r) {
+            if (r.kind === 'consol') {
+                const ms = (r.members || []).map(id => soaRecs().find(x => x.id === id)).filter(Boolean);
+                ms.forEach(soaRegen);
+                if (!ms.length) return;
+                const b = consolBuild(ms, r.ref);
+                Object.assign(r, { units: b.units, rev: b.rev, exp: b.exp, net: b.net, finalBal: b.finalBal, css: b.css, html: b.html, periodText: `Consolidated · ${ms.length} SOA`, edited: getNow() });
+                return;
+            }
+            if (!r.units.some(u => db.fleet.some(f => f.id === u))) return;
+            const b = withCtx(r, () => printCollatedStatement({ build: true, ref: r.ref, seq: r.seq }));
+            if (b) Object.assign(r, { css: b.css, html: b.html, rev: b.rev, exp: b.exp, net: b.net, finalBal: b.finalBal, periodText: soaPeriodText(r), edited: getNow() });
+            soaCacheClear();
+        }
+
+        // per-unit share of one record's adjustments (split: equal | rev | net). Taxes are applied on each unit's own base.
+        let __soaC = {};
+        function soaCacheClear() { __soaC = {}; }
+        function soaAlloc(r) {
+            if (__soaC[r.id]) return __soaC[r.id];
+            return __soaC[r.id] = withCtx(r, () => {
+                const ids = r.units.filter(id => db.fleet.some(f => f.id === id)); if (!ids.length) return {};
+                const tx = db.finance.filter(x => selectedUnits.has(x.unitId) && fallsInPeriod(x.date) && catPass(x)), U = {}, fixed = {};
+                ids.forEach(id => { const l = tx.filter(t => t.unitId === id), rev = l.filter(t => t.type === 'REVENUE').reduce((a, b) => a + b.amount, 0), exp = l.filter(t => t.type === 'COST').reduce((a, b) => a + b.amount, 0); U[id] = { rev, net: rev - exp, tot: 0, items: [] }; fixed[id] = 0; });
+                const share = (sp, amt, id) => { const k = sp === 'rev' ? 'rev' : sp === 'net' ? 'net' : null; if (!k) return amt / ids.length; const T = ids.reduce((a, i) => a + U[i][k], 0); return T ? amt * U[id][k] / T : amt / ids.length; };
+                const put = (id, label, kind, amt) => { U[id].tot += amt; U[id].items.push({ ref: r.ref, label: label || kind, kind, amt }); };
+                [['adds', 'Charge', -1], ['deds', 'Deduction', -1], ['adjs', 'Adjustment', 0]].forEach(([k, nm, sg]) => soaAdj[k].filter(x => x.amount).forEach(x => ids.forEach(id => {
+                    const a = share(x.split, x.amount, id), v = sg ? sg * a : (x.effect === 'ded' ? -a : a); fixed[id] += v; put(id, x.label, nm, v);
+                })));
+                soaAdj.taxes.filter(x => x.rate).forEach(x => ids.forEach(id => {
+                    const b = x.base || 'adj', base = b === 'rev' ? U[id].rev : b === 'net' ? U[id].net : U[id].net + fixed[id], a = base * x.rate / 100;
+                    put(id, (x.label || 'Tax') + ' (' + x.rate + '%)', 'Tax', x.effect === 'ded' ? -a : a);
+                }));
+                return U;
+            });
+        }
+
+        // Unit Performance: total share of every ON record that overlaps the screen's coverage period
+        function soaUnitAdj(id) {
+            const vf = document.getElementById('fleet-filter-from').value, vt = document.getElementById('fleet-filter-to').value, out = { tot: 0, items: [] };
+            soaRecs().filter(r => r.kind !== 'consol' && r.applied !== false && r.units.includes(id) && (!vf || !r.to || r.to >= vf) && (!vt || !r.from || r.from <= vt)).forEach(r => {
+                const u = (soaAlloc(r) || {})[id]; if (u) { out.tot += u.tot; out.items.push(...u.items); }
+            });
+            return out;
+        }
+
+        // one statement summarising several ledger records
+        function consolBuild(recs, ref) {
+            soaCacheClear();
+            const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), neg = v => v < 0 ? ' neg' : '';
+            const sum = f => recs.reduce((a, r) => a + f(r), 0);
+            const T = { rev: sum(r => r.rev), exp: sum(r => r.exp), net: sum(r => r.net), fin: sum(r => r.finalBal) };
+            const U = {}, A = {};
+            recs.forEach(r => { const al = soaAlloc(r) || {}; Object.keys(al).forEach(id => { const u = al[id], o = U[id] = U[id] || { rev: 0, net: 0, adj: 0, n: 0 }; o.rev += u.rev; o.net += u.net; o.adj += u.tot; o.n++; u.items.forEach(it => { const k = it.kind + '|' + it.label; (A[k] = A[k] || { kind: it.kind, label: it.label, amt: 0 }).amt += it.amt; }); }); });
+            const uids = Object.keys(U).sort(cmpNat), dup = uids.filter(id => U[id].n > 1), units = uids;
+            const rec1 = recs.map(r => `<tr><td><span class="uid">${esc(r.ref)}</span><span class="uname">${esc(r.generated)}</span></td><td>${esc(r.units.join(', '))}</td><td>${esc(r.periodText)}</td><td class="num">${php(r.rev)}</td><td class="num">${php(r.exp)}</td><td class="num strong${neg(r.net)}">${php(r.net)}</td><td class="num">${soaFmtAmt(r.finalBal - r.net)}</td><td class="num strong${neg(r.finalBal)}">${php(r.finalBal)}</td></tr>`).join('');
+            const unitRows = uids.map(id => { const u = U[id], f = db.fleet.find(x => x.id === id); return `<tr><td><span class="uid">${esc(id)}</span><span class="uname">${esc(f ? f.name : '')}</span></td><td class="num">${u.n}</td><td class="num">${php(u.rev)}</td><td class="num">${php(u.rev - u.net)}</td><td class="num strong${neg(u.net)}">${php(u.net)}</td><td class="num">${soaFmtAmt(u.adj)}</td><td class="num strong${neg(u.net + u.adj)}">${php(u.net + u.adj)}</td></tr>`; }).join('');
+            const adjRows = Object.values(A).map(a => `<tr><td>${esc(a.label)}</td><td class="muted">${esc(a.kind)}</td><td class="num">${soaFmtAmt(a.amt)}</td></tr>`).join('');
+            const css = recs[0].css || '';
+            const html = `
+                <div class="head"><div class="brand"><h1>ULLSWATER</h1><p>Corporation &middot; Fleet Operations</p></div>
+                    <div class="title"><h2>Consolidated Statement of Account</h2><p>Ref. ${esc(ref)}</p><p>Summary of ${recs.length} collated SOA record${recs.length > 1 ? 's' : ''}</p></div></div>
+                <div class="meta"><div><label>Records Covered (${recs.length})</label><span>${esc(recs.map(r => r.ref).join(', '))}</span></div><div><label>Units (${units.length})</label><span>${esc(units.join(', '))}</span></div><div><label>Date Generated</label><span>${esc(getNow())}</span></div><div><label>Prepared By</label><span>${esc(activeUser ? activeUser.name : '')}</span></div></div>
+                <div class="kpis"><div class="kpi g"><label>Total Revenue</label><span>${php(T.rev)}</span></div><div class="kpi r"><label>Total Expenses</label><span>${php(T.exp)}</span></div><div class="kpi b"><label>Net Performance</label><span>${php(T.net)}</span></div><div class="kpi"><label>Final Balance</label><span>${php(T.fin)}</span></div></div>
+                <h3>Section 1 &middot; Summary per Collated SOA</h3>
+                <table><thead><tr><th>Statement</th><th>Units</th><th>Coverage</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th><th class="num">Adjustments</th><th class="num">Final Balance</th></tr></thead><tbody>${rec1}</tbody>
+                <tfoot><tr><td colspan="3">TOTAL</td><td class="num">${php(T.rev)}</td><td class="num">${php(T.exp)}</td><td class="num${neg(T.net)}">${php(T.net)}</td><td class="num">${soaFmtAmt(T.fin - T.net)}</td><td class="num${neg(T.fin)}">${php(T.fin)}</td></tr></tfoot></table>
+                <h3>Section 2 &middot; Roll-up per Unit</h3>
+                <table><thead><tr><th>Unit</th><th class="num">Statements</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th><th class="num">Adjustments</th><th class="num">Final Balance</th></tr></thead><tbody>${unitRows}</tbody></table>
+                ${adjRows ? `<h3>Section 3 &middot; Adjustments &amp; Taxes (all statements)</h3><table class="adj"><thead><tr><th>Description</th><th>Type</th><th class="num" style="width:22%">Amount</th></tr></thead><tbody>${adjRows}</tbody><tfoot><tr class="final"><td colspan="2">FINAL BALANCE</td><td class="num${neg(T.fin)}">${php(T.fin)}</td></tr></tfoot></table>` : `<div class="totals"><div class="r net"><span>FINAL BALANCE</span><span>${php(T.fin)}</span></div></div>`}
+                <p class="note">${dup.length ? `Note: ${esc(dup.join(', '))} appear in more than one selected statement &mdash; figures are summed as recorded, so check the coverage periods do not overlap. ` : ''}Each statement's figures were recalculated from current transactions and adjustments when this consolidation was generated.</p>
+                <div class="sign"><div>Prepared By<small>Name / Signature / Date</small></div><div>Certified True and Correct<small>Name / Signature / Date</small></div><div>Approved By<small>Name / Signature / Date</small></div></div>
+                <div class="foot"><span>Ullswater Corporation &mdash; Confidential</span><span>${esc(ref)} &middot; ${recs.length} statement(s)</span></div>`;
+            return { css, html, units, rev: T.rev, exp: T.exp, net: T.net, finalBal: T.fin };
+        }
+
+        function soaConsolidate() {
+            if (!soaIsEd()) return alert('Only admin or editor accounts can generate statements.');
+            const recs = [];
+            soaSel.forEach(id => { const r = soaRecs().find(x => x.id === id); if (!r) return; (r.kind === 'consol' ? (r.members || []).map(m => soaRecs().find(x => x.id === m)) : [r]).forEach(x => { if (x && !recs.includes(x)) recs.push(x); }); });
+            if (!recs.length) return alert('Tick at least one collated SOA record first.');
+            const w = window.open('', '_blank'); if (!w) return alert('Pop-up blocked. Please allow pop-ups for this page.');
+            recs.forEach(soaRegen);
+            const seq = soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1, ref = 'CSOA-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(seq).padStart(4, '0');
+            const b = consolBuild(recs, ref);
+            soaRecs().push({ id: 'soa_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), seq, ref, kind: 'consol', members: recs.map(r => r.id), generated: getNow(), user: activeUser ? activeUser.name : '', units: b.units, from: '', to: '', periodText: `Consolidated · ${recs.length} SOA`, rev: b.rev, exp: b.exp, net: b.net, finalBal: b.finalBal, adj: { taxes: [], adds: [], deds: [], adjs: [] }, cat: { depth: 1, f1: [], f2: [] }, applied: false, css: b.css, html: b.html });
+            w.document.write(`<html><head><meta charset="UTF-8"><title>${ref} - Consolidated SOA</title><style>${b.css}</style></head><body>${b.html}</body></html>`);
+            w.document.close();
+            setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+            soaSel.clear(); refresh();
+        }
+
+        // ---- CSV export / import (one row per adjustment line; edit in Excel, then import) ----
+        const SOA_HEAD = ['Ref', 'Kind', 'Applied_To_Unit_Perf', 'Units', 'Members', 'From', 'To', 'Group_Depth', 'Filter_Sub1', 'Filter_Sub2', 'Section', 'Label', 'Amount_Or_Rate', 'Base', 'Effect', 'Split'];
+        function soaExport() {
+            const recs = soaSel.size ? soaRecs().filter(r => soaSel.has(r.id)) : soaRecs();
+            if (!recs.length) return alert('No ledger records to export.');
+            const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', rows = [SOA_HEAD];
+            recs.forEach(r => {
+                const c = r.cat || {}, a = r.adj || {}, L = [];
+                const head = [r.ref, r.kind || 'soa', r.applied === false ? 'NO' : 'YES', r.units.join(';'), (r.members || []).map(id => (soaRecs().find(x => x.id === id) || {}).ref || '').join(';'), r.from || '', r.to || '', c.depth || 1, (c.f1 || []).join(';'), (c.f2 || []).join(';')];
+                (a.adds || []).forEach(x => L.push(['CHARGE', x.label, x.amount, '', '', x.split || 'equal']));
+                (a.deds || []).forEach(x => L.push(['DEDUCTION', x.label, x.amount, '', '', x.split || 'equal']));
+                (a.adjs || []).forEach(x => L.push(['ADJUSTMENT', x.label, x.amount, '', x.effect || 'add', x.split || 'equal']));
+                (a.taxes || []).forEach(x => L.push(['TAX', x.label, x.rate, x.base || 'adj', x.effect || 'add', '']));
+                if (!L.length) L.push(['', '', '', '', '', '']);
+                L.forEach(l => rows.push(head.concat(l)));
+            });
+            dl('SOA_Ledger_' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+        }
+        function soaCsvParse(t) {
+            t = t.replace(/^\ufeff/, ''); const rows = []; let r = [], c = '', q = false;
+            for (let i = 0; i < t.length; i++) {
+                const ch = t[i];
+                if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+                else if (ch === '"') q = true;
+                else if (ch === ',') { r.push(c); c = ''; }
+                else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; r.push(c); c = ''; rows.push(r); r = []; }
+                else c += ch;
+            }
+            if (c !== '' || r.length) { r.push(c); rows.push(r); }
+            return rows.filter(x => x.some(v => String(v).trim() !== ''));
+        }
+        function soaNormDT(v) {
+            v = String(v || '').trim(); if (!v) return '';
+            if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10) + 'T' + (v.slice(11, 16) || '00:00');
+            const d = new Date(v); if (isNaN(d)) return '';
+            const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+        }
+        function soaImport(inp) {
+            const f = inp.files[0]; inp.value = ''; if (!f) return;
+            if (!soaIsEd()) return alert('Only admin or editor accounts can import.');
+            const rd = new FileReader();
+            rd.onload = () => {
+                try {
+                    const rows = soaCsvParse(String(rd.result)), H = rows.shift().map(h => h.trim()), ix = {}; H.forEach((h, i) => ix[h] = i);
+                    if (ix.Ref === undefined || ix.Units === undefined) throw new Error('Not an SOA ledger export (Ref / Units columns missing).');
+                    const g = (r, k) => (ix[k] === undefined ? '' : String(r[ix[k]] == null ? '' : r[ix[k]]).trim());
+                    const groups = new Map(); rows.forEach(r => { const k = g(r, 'Ref'); if (k) (groups.get(k) || groups.set(k, []).get(k)).push(r); });
+                    let upd = 0, add = 0; const consols = [], unknown = new Set();
+                    groups.forEach((lines, ref) => {
+                        const h = lines[0], ex = soaRecs().find(x => x.ref === ref);
+                        const units = g(h, 'Units').split(';').map(x => x.trim()).filter(Boolean);
+                        units.forEach(u => { if (!db.fleet.some(x => x.id === u)) unknown.add(u); });
+                        const adj = { taxes: [], adds: [], deds: [], adjs: [] }, num = v => parseFloat(String(v).replace(/[₱,\s]/g, '')) || 0;
+                        lines.forEach(l => {
+                            const sec = g(l, 'Section').toUpperCase(), lab = g(l, 'Label'), val = num(g(l, 'Amount_Or_Rate')), sp = g(l, 'Split').toLowerCase(), ef = g(l, 'Effect').toLowerCase() === 'ded' ? 'ded' : 'add', split = ['rev', 'net'].includes(sp) ? sp : 'equal';
+                            if (!sec || !val) return;
+                            if (sec === 'CHARGE') adj.adds.push({ label: lab, amount: val, split });
+                            else if (sec === 'DEDUCTION') adj.deds.push({ label: lab, amount: val, split });
+                            else if (sec === 'ADJUSTMENT') adj.adjs.push({ label: lab, amount: val, effect: ef, split });
+                            else if (sec === 'TAX') { const b = g(l, 'Base').toLowerCase(); adj.taxes.push({ label: lab, rate: val, base: ['rev', 'net', 'adj'].includes(b) ? b : 'adj', effect: ef }); }
+                        });
+                        const kind = g(h, 'Kind').toLowerCase() === 'consol' ? 'consol' : 'soa';
+                        const r = ex || { id: 'soa_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), seq: soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1, ref, generated: getNow(), user: activeUser ? activeUser.name : '', rev: 0, exp: 0, net: 0, finalBal: 0, css: '', html: '' };
+                        const sub = k => g(h, k).split(';').map(x => x.trim()).filter(Boolean);
+                        Object.assign(r, { kind, applied: g(h, 'Applied_To_Unit_Perf').toUpperCase() !== 'NO', units, from: soaNormDT(g(h, 'From')), to: soaNormDT(g(h, 'To')), adj, cat: { depth: Math.min(3, Math.max(1, parseInt(g(h, 'Group_Depth')) || 1)), f1: sub('Filter_Sub1'), f2: sub('Filter_Sub2') } });
+                        if (kind === 'consol') { r.members = sub('Members').map(mr => (soaRecs().find(x => x.ref === mr) || {}).id).filter(Boolean); r.applied = false; consols.push(r); }
+                        if (!ex) { soaRecs().push(r); add++; } else upd++;
+                        if (kind !== 'consol') soaRegen(r);
+                    });
+                    consols.forEach(soaRegen);
+                    soaCacheClear(); refresh();
+                    alert(`Import done: ${upd} record(s) updated, ${add} added. Statements were recalculated and Unit Performance now reflects the edited adjustments.` + (unknown.size ? `\n\nNote: units not registered in this fleet: ${[...unknown].join(', ')}.` : ''));
+                } catch (e) { alert('Import failed: ' + e.message); }
+            };
+            rd.readAsText(f);
+        }
+
         function printUnitStatement(unitId) {
             const trans = db.finance.filter(x => x.unitId === unitId && fallsInPeriod(x.date));
             const staff = db.staff.filter(x => x.unitId === unitId);
@@ -3116,6 +3340,7 @@ global.FOS_QR={
             const revTotal = trans.filter(t => t.type === 'REVENUE').reduce((a, b) => a + b.amount, 0);
             const expTotal = trans.filter(t => t.type === 'COST').reduce((a, b) => a + b.amount, 0);
             const netPerformance = revTotal - expTotal;
+            soaCacheClear(); const sa = soaUnitAdj(unitId);
 
             let html = `<div class="receipt-print-only" style="width: 100%; font-family: monospace; color: black;">
                 <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
@@ -3149,6 +3374,7 @@ global.FOS_QR={
                         <span>NET PERFORMANCE:</span>
                         <span>${php(netPerformance)}</span>
                     </div>
+                    ${sa.items.length ? sa.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:10px;"><span>${i.label} <i>(${i.ref})</i></span><span>${i.amt < 0 ? '(' + php(-i.amt) + ')' : '+ ' + php(i.amt)}</span></div>`).join('') + `<div style="display:flex;justify-content:space-between;border-top:2px solid #000;margin-top:5px;padding-top:5px;font-weight:bold;font-size:14px;"><span>FINAL BALANCE:</span><span>${php(netPerformance + sa.tot)}</span></div>` : ''}
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-top: 50px; border-top: 1px solid #ddd; padding-top: 20px;">
                     <div style="width: 45%; text-align: center;">
