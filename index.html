@@ -2643,9 +2643,10 @@ global.FOS_QR={
 
             const canEdit = activeUser.role === 'admin' || activeUser.role === 'editor';
 
+            const pickedFinance = typeof catPass === 'function' ? validFinance.filter(catPass) : validFinance;
             document.getElementById('list-fleet').innerHTML = db.fleet.map((f, i) => {
-                const uRev = validFinance.filter(x => x.unitId === f.id && x.type === 'REVENUE').reduce((a,b) => a + b.amount, 0);
-                const uCost = validFinance.filter(x => x.unitId === f.id && x.type === 'COST').reduce((a,b) => a + b.amount, 0);
+                const uRev = pickedFinance.filter(x => x.unitId === f.id && x.type === 'REVENUE').reduce((a,b) => a + b.amount, 0);
+                const uCost = pickedFinance.filter(x => x.unitId === f.id && x.type === 'COST').reduce((a,b) => a + b.amount, 0);
                 const uLabor = db.staff.filter(s => s.unitId === f.id).reduce((a,b) => a + b.rate, 0);
                 const net = uRev - (uCost + uLabor);
                 const sa = soaUnitAdj(f.id);
@@ -2909,7 +2910,7 @@ global.FOS_QR={
         }
 
         function printCollatedStatement(opt) {
-            const ids = db.fleet.map(f => f.id).filter(id => selectedUnits.has(id));
+            const ids = db.fleet.map(f => f.id).concat('OVERHEAD').filter(id => selectedUnits.has(id));
             if (!ids.length) return alert("Select at least one unit first.");
 
             const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -4051,7 +4052,7 @@ global.FOS_QR={
             document.getElementById(p + '-date').value = txToIso(vm.dateStr);
             const unitSel = document.getElementById(p + '-unit');
             unitSel.value = vm.unitId;
-            if (document.getElementById(p + '-sub1')) { document.getElementById(p + '-sub1').value = vm.sub1 || ''; document.getElementById(p + '-sub2').value = vm.sub2 || ''; }
+            if (document.getElementById(p + '-sub1')) { catPut(p, 1, vm.sub1); catPut(p, 2, vm.sub2); }
             if (unitSel.value !== vm.unitId) { unitSel.value = 'OVERHEAD'; if (vm.unitId) notes.push(`unit ${vm.unitId} isn't in this fleet, set to GENERAL OVERHEAD`); }
             if (p === 'exp') {
                 const cs = document.getElementById('exp-cat'); cs.value = vm.cat;
@@ -4303,7 +4304,7 @@ global.FOS_QR={
             const st = {};
             SYNC_COLLS.forEach(k => st[k] = db[k] || []);
             st.soaLedger = (db.soaLedger && db.soaLedger.records) || [];
-            st.settings = { soaAdj };
+            st.settings = { soaAdj, cats: db.cats || null };
             if (syncCfg.users) st.users = Object.keys(userDb).map(n => ({ name: n, ...userDb[n] }));
             return st;
         }
@@ -4338,6 +4339,7 @@ global.FOS_QR={
             try {
                 SYNC_COLLS.forEach(k => { if (Array.isArray(st[k])) db[k] = st[k]; });
                 if (Array.isArray(st.soaLedger)) db.soaLedger = { records: st.soaLedger };
+                if (st.settings && st.settings.cats) db.cats = st.settings.cats;
                 if (st.settings && st.settings.soaAdj && typeof st.settings.soaAdj === 'object') {
                     soaAdj = { adjs: [], ...st.settings.soaAdj };
                     ['taxes', 'adds', 'deds', 'adjs'].forEach(k => { if (!Array.isArray(soaAdj[k])) soaAdj[k] = []; });
@@ -4942,20 +4944,84 @@ function catInit() {
             inp.type = 'text'; inp.id = `${p}-sub${n}`; inp.setAttribute('list', `${p}-dl${n}`); inp.autocomplete = 'off';
             inp.placeholder = `Sub-category ${n}`; inp.className = sel.className;
             const dl = document.createElement('datalist'); dl.id = `${p}-dl${n}`;
+            let field = inp;
+            if (CAT_EDIT.includes(p)) {
+                const pick = document.createElement('select'); pick.id = inp.id; pick.className = sel.className + ' flex-1 min-w-0';
+                field = document.createElement('div'); field.className = 'flex gap-1 items-stretch'; field.append(pick);
+                [['+', 'Add', catAdd], ['✎', 'Rename', catRename], ['✕', 'Remove', catRemove]].forEach(([t, tip, fn]) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.title = `${tip} Sub-category ${n}`;
+                    b.setAttribute('aria-label', b.title); b.className = 'px-3 rounded-xl bg-slate-100 border font-black text-sm';
+                    b.onclick = () => fn(p, n); field.append(b);
+                });
+            }
             if (n === 1) inp.addEventListener('input', () => catRefresh(p));
             let el;
             if (cell !== sel) {
                 el = document.createElement('div'); el.className = cell.className;
                 const l = document.createElement('label'); l.className = lab.className; l.textContent = `Sub-category ${n}`;
-                el.append(l, inp, dl);
-            } else { el = document.createElement('span'); el.style.display = 'contents'; el.append(inp, dl); inp.style.marginTop = '.75rem'; }
+                el.append(l, field, dl);
+            } else { el = document.createElement('span'); el.style.display = 'contents'; el.append(field, dl); field.style.marginTop = '.75rem'; }
             prev.after(el); prev = el;
         });
         sel.addEventListener('change', () => catRefresh(p));
     });
 }
+const CAT_EDIT = ['exp', 'rev'];
+function catStore() {
+    if (!db.cats) db.cats = {};
+    ['add1', 'add2', 'del1', 'del2'].forEach(k => { if (!Array.isArray(db.cats[k])) db.cats[k] = []; });
+    return db.cats;
+}
+const catRecords = () => [db.finance, db.po, db.maint, db.staff, db.pos, db.payroll && db.payroll.records].flatMap(a => a || []);
+function catList(n) {
+    const c = catStore();
+    const all = new Set(c['add' + n].concat(catRecords().map(e => e['sub' + n]).filter(Boolean)));
+    return [...all].filter(v => !c['del' + n].includes(v)).sort(cmpNat);
+}
+function catPut(p, n, v) {
+    const el = $id(`${p}-sub${n}`); if (!el) return;
+    if (v && el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+    el.value = v || '';
+}
+function catKeep(n, name) {
+    const c = catStore();
+    c['del' + n] = c['del' + n].filter(v => v !== name);
+    if (!c['add' + n].includes(name)) c['add' + n].push(name);
+}
+function catAdd(p, n) {
+    let name = (prompt(`New Sub-category ${n}:`) || '').trim(); if (!name) return;
+    name = catList(n).find(v => v.toLowerCase() === name.toLowerCase()) || name;
+    catKeep(n, name); refresh(); catPut(p, n, name);
+}
+const catCanChange = () => activeUser && (activeUser.role === 'admin' || activeUser.role === 'editor');
+function catRename(p, n) {
+    const old = $id(`${p}-sub${n}`).value, k = 'sub' + n, f = 'f' + n;
+    if (!catCanChange()) return alert('Only admin or editor can rename.');
+    if (!old) return alert('Select the item to rename first.');
+    const name = (prompt(`Rename "${old}" to (existing records will be updated):`, old) || '').trim(); if (!name || name === old) return;
+    catRecords().forEach(e => { if (e[k] === old) e[k] = name; });
+    const swap = a => [...new Set(a.map(v => v === old ? name : v))];
+    if (db.soaLedger && db.soaLedger.records) db.soaLedger.records = db.soaLedger.records.map(r => r.cat && r.cat[f] && r.cat[f].includes(old) ? Object.assign({}, r, { cat: Object.assign({}, r.cat, { [f]: swap(r.cat[f]) }) }) : r);
+    soaCat[f] = swap(soaCat[f]); soaCatSave();
+    const c = catStore(); c['add' + n] = c['add' + n].filter(v => v !== old);
+    catKeep(n, name); refresh(); catPut(p, n, name);
+}
+function catRemove(p, n) {
+    const old = $id(`${p}-sub${n}`).value;
+    if (!catCanChange()) return alert('Only admin or editor can remove.');
+    if (!old) return alert('Select the item to remove first.');
+    if (!confirm(`Remove "${old}" from the dropdown? Past entries keep it.`)) return;
+    const c = catStore(); c['add' + n] = c['add' + n].filter(v => v !== old); c['del' + n].push(old);
+    $id(`${p}-sub${n}`).value = ''; refresh();
+}
 function catRefresh(p) {
     const u = $id(p + '-unit'); if (!u) return;
+    if (CAT_EDIT.includes(p)) return [1, 2].forEach(n => {
+        const el = $id(`${p}-sub${n}`); if (!el) return;
+        const v = el.value;
+        el.innerHTML = `<option value="">-- Sub-category ${n} --</option>` + catList(n).map(x => `<option value="${attrEsc(x)}">${esc(x)}</option>`).join('');
+        catPut(p, n, v);
+    });
     const s1 = ($id(p + '-sub1') || {}).value || '';
     const s1set = new Set(), s2set = new Set();
     [...(db.finance || []), ...(db.po || []), ...(db.maint || []), ...(db.staff || [])].forEach(e => {
@@ -4964,6 +5030,7 @@ function catRefresh(p) {
         if (e.sub2 && (!s1 || e.sub1 === s1)) s2set.add(e.sub2);
     });
     const fill = (id, set) => { const d = $id(id); if (d) d.innerHTML = [...set].sort(cmpNat).map(v => `<option value="${attrEsc(v)}">`).join(''); };
+    catList(1).forEach(v => s1set.add(v)); catList(2).forEach(v => s2set.add(v));
     fill(`${p}-dl1`, s1set); fill(`${p}-dl2`, s2set);
 }
 const catRefreshAll = () => CAT_P.forEach(catRefresh);
@@ -4988,9 +5055,20 @@ function soaCatSet(k, v) { soaCat[k] = v; if (k === 'depth') soaCat.depth = +v; 
 function soaCatTog(k, i, on) {
     const all = soaOpts[k]; let cur = soaCat[k].length ? soaCat[k].slice() : all.slice(); const v = all[i];
     cur = on ? [...new Set([...cur, v])] : cur.filter(x => x !== v);
-    soaCat[k] = (cur.length === all.length || !cur.length) ? [] : cur; soaCatSave(); refresh();
+    soaCat[k] = (cur.length === all.length || !cur.length) ? [] : cur; if (k === 'f1') soaCat.f2 = []; soaCatSave(); refresh();
 }
-function soaCatClear() { soaCat.f1 = []; soaCat.f2 = []; soaCatSave(); refresh(); }
+function soaCatClear() { selectedUnits.clear(); soaCat.f1 = []; soaCat.f2 = []; soaCatSave(); refresh(); }
+const catMajors = () => db.fleet.map(f => f.id).concat('OVERHEAD');
+function catMajorTog(i, on) {
+    const all = catMajors(), cur = new Set(selectedUnits.size ? selectedUnits : all);
+    on ? cur.add(all[i]) : cur.delete(all[i]);
+    selectedUnits.clear(); if (cur.size < all.length) cur.forEach(v => selectedUnits.add(v));
+    soaCat.f1 = []; soaCat.f2 = []; soaCatSave(); refresh();
+}
+function catPrintPicked() {
+    const none = !selectedUnits.size; if (none) catMajors().forEach(v => selectedUnits.add(v));
+    try { printCollatedStatement(); } finally { if (none) { selectedUnits.clear(); refresh(); } }
+}
 const soaOpen = new Set();
 function renderSoaCat() {
     let host = $id('soa-cat-panel');
@@ -5003,12 +5081,15 @@ function renderSoaCat() {
     const s1 = [...new Set(base.map(x => x.sub1 || ''))].sort(cmpNat);
     const s2 = [...new Set(base.filter(x => !soaCat.f1.length || soaCat.f1.includes(x.sub1 || '')).map(x => x.sub2 || ''))].sort(cmpNat);
     soaOpts = { f1: s1, f2: s2 };
+    const majors = catMajors(), picked = base.filter(catPass);
+    const sum = t => picked.filter(x => x.type === t).reduce((a, x) => a + x.amount, 0), inc = sum('REVENUE'), exp = sum('COST');
+    const majorBox = `<details class="bg-slate-50 rounded-xl" ${soaOpen.has('u') ? 'open' : ''} ontoggle="this.open ? soaOpen.add('u') : soaOpen.delete('u')"><summary class="cursor-pointer p-3 text-[10px] font-black uppercase text-slate-600 select-none">Major Category (${selectedUnits.size || majors.length}/${majors.length})</summary><div class="px-3 pb-3 max-h-48 overflow-y-auto space-y-1">${majors.map((v, i) => `<label class="flex items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" class="accent-indigo-600" ${!selectedUnits.size || selectedUnits.has(v) ? 'checked' : ''} onchange="catMajorTog(${i},this.checked)"> ${esc(v)}</label>`).join('')}</div></details>`;
     const box = (k, l, list) => {
         const sel = soaCat[k], n = sel.length || list.length;
         return `<details class="bg-slate-50 rounded-xl" ${soaOpen.has(k) ? 'open' : ''} ontoggle="this.open ? soaOpen.add('${k}') : soaOpen.delete('${k}')"><summary class="cursor-pointer p-3 text-[10px] font-black uppercase text-slate-600 select-none">${l} <span class="${sel.length ? 'text-indigo-600' : 'text-slate-400'}">(${n}/${list.length})</span></summary><div class="px-3 pb-3 max-h-48 overflow-y-auto space-y-1">${list.map((v, i) => `<label class="flex items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" class="accent-indigo-600" ${!sel.length || sel.includes(v) ? 'checked' : ''} onchange="soaCatTog('${k}',${i},this.checked)"> ${v ? esc(v) : '<i class="text-slate-400">(none)</i>'}</label>`).join('') || '<p class="text-[10px] text-slate-300 italic">No entries</p>'}</div></details>`;
     };
-    host.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-3"><div><p class="text-[10px] font-black uppercase text-indigo-700">Collated Statement &mdash; compute by Major Category / Sub-category 1 / Sub-category 2</p><p class="text-xs font-bold text-slate-500">Tick the units above, choose how deep to group, and narrow by sub-category. The printed collated SOA is computed this way.</p></div><button onclick="soaCatClear()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Clear sub-filters</button></div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start"><div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Group statement by</label><select onchange="soaCatSet('depth',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="1" ${soaCat.depth == 1 ? 'selected' : ''}>Major Category only</option><option value="2" ${soaCat.depth == 2 ? 'selected' : ''}>Major › Sub-category 1</option><option value="3" ${soaCat.depth == 3 ? 'selected' : ''}>Major › Sub 1 › Sub 2</option></select></div>${box('f1', 'Sub-category 1', s1)}${box('f2', 'Sub-category 2', s2)}</div>`;
+    host.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-3"><div><p class="text-[10px] font-black uppercase text-indigo-700">Collated Statement &mdash; compute by Major Category / Sub-category 1 / Sub-category 2</p><p class="text-xs font-bold text-slate-500">Pick Major Category, Sub-category 1 and Sub-category 2, then print the statement for that selection.</p></div><button onclick="soaCatClear()" class="text-[10px] font-black uppercase bg-slate-100 px-3 py-1.5 rounded-lg">Clear filters</button></div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-start">${majorBox}<div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Group statement by</label><select onchange="soaCatSet('depth',this.value)" class="w-full p-3 rounded-xl bg-slate-50 font-bold text-xs"><option value="1" ${soaCat.depth == 1 ? 'selected' : ''}>Major Category only</option><option value="2" ${soaCat.depth == 2 ? 'selected' : ''}>Major › Sub-category 1</option><option value="3" ${soaCat.depth == 3 ? 'selected' : ''}>Major › Sub 1 › Sub 2</option></select></div>${box('f1', 'Sub-category 1', s1)}${box('f2', 'Sub-category 2', s2)}</div><div class="flex flex-wrap items-center justify-between gap-3 mt-4"><p class="text-xs font-black">Income ${php(inc)} · Expense ${php(exp)} · Net ${php(inc - exp)} <span class="text-slate-400 font-bold">(${picked.length} entries, before personnel cost)</span></p><button onclick="catPrintPicked()" class="bg-indigo-600 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase">Print statement</button></div>`;
 }
 // rows of the collated statement at the chosen depth
 function catRows(ids, tx) {
