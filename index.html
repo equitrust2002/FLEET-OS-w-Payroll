@@ -962,6 +962,15 @@ html{-webkit-text-size-adjust:100%}
                 </div>
                 <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Remarks</label>
                 <textarea id="exp-remarks" rows="2" placeholder="Notes, payee, payment mode, justification..." class="w-full p-4 rounded-xl bg-slate-50 font-bold"></textarea></div>
+                <div class="p-4 rounded-xl bg-slate-50">
+  <label class="text-[10px] font-black text-slate-500 uppercase block mb-2">Photo records (up to 5)</label>
+  <div class="flex flex-wrap gap-2 items-center">
+    <button type="button" class="px-4 py-3 rounded-xl bg-slate-900 text-white font-black text-[10px] uppercase cursor-pointer" onclick="fosCamera('exp')">Take photo</button>
+    <label class="px-4 py-3 rounded-xl bg-white border font-black text-[10px] uppercase cursor-pointer">Choose from library<input type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0" onchange="fosPick('exp',this)"></label>
+    <select id="exp-px" class="p-3 rounded-xl bg-white border text-[10px] font-bold"><option value="1280">Standard 1280 px</option><option value="1600" selected>Clear 1600 px</option><option value="2400">Fine print 2400 px</option></select>
+  </div>
+  <div id="exp-thumbs" class="flex flex-wrap gap-2 mt-3"></div>
+</div>
                 <div class="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl mt-4">
                     <span class="text-xs font-black uppercase tracking-wider">Computed Grand Total Cost:</span>
                     <span id="exp-computed-grand-total" class="text-xl font-black">₱0.00</span>
@@ -1055,6 +1064,15 @@ html{-webkit-text-size-adjust:100%}
                 </div>
                 <div><label class="text-[10px] font-black text-slate-400 uppercase block mb-1">Remarks</label>
                 <textarea id="rev-remarks" rows="2" placeholder="Notes, payee, payment mode, justification..." class="w-full p-4 rounded-xl bg-slate-50 font-bold"></textarea></div>
+                <div class="p-4 rounded-xl bg-slate-50">
+  <label class="text-[10px] font-black text-slate-500 uppercase block mb-2">Photo records (up to 5)</label>
+  <div class="flex flex-wrap gap-2 items-center">
+    <button type="button" class="px-4 py-3 rounded-xl bg-slate-900 text-white font-black text-[10px] uppercase cursor-pointer" onclick="fosCamera('rev')">Take photo</button>
+    <label class="px-4 py-3 rounded-xl bg-white border font-black text-[10px] uppercase cursor-pointer">Choose from library<input type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0" onchange="fosPick('rev',this)"></label>
+    <select id="rev-px" class="p-3 rounded-xl bg-white border text-[10px] font-bold"><option value="1280">Standard 1280 px</option><option value="1600" selected>Clear 1600 px</option><option value="2400">Fine print 2400 px</option></select>
+  </div>
+  <div id="rev-thumbs" class="flex flex-wrap gap-2 mt-3"></div>
+</div>
                 <div class="flex justify-between items-center bg-slate-900 text-white p-4 rounded-2xl mt-4">
                     <span class="text-xs font-black uppercase tracking-wider">Computed Grand Total Income:</span>
                     <span id="rev-computed-grand-total" class="text-xl font-black">₱0.00</span>
@@ -2687,7 +2705,7 @@ global.FOS_QR={
                     </td>
                 </tr>`).reverse().join('');
 
-            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px] whitespace-nowrap">${ex.date}<span class="block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-black tracking-wider w-fit">${esc(ex.tid)}</span></td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${catLabelHtml(ex)}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs text-slate-500 font-bold min-w-[260px]">${ledgerDescHtml(ex)}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="viewTicket(${i})" title="View ticket &amp; QR" class="text-slate-600 hover:text-blue-600"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printTicket(${i})" title="Print ticket" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
+            document.getElementById('list-finance').innerHTML = db.finance.map((ex, i) => `<tr><td class="p-6 text-slate-400 font-mono text-[10px] whitespace-nowrap">${ex.date}<span class="block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-black tracking-wider w-fit">${esc(ex.tid)}</span>${ex.photos ? `<button onclick="viewTicket(${i})" class="block mt-1 text-blue-600 font-black">📷 ${ex.photos} photo(s)</button>` : ''}</td><td class="p-6 font-black uppercase text-xs italic text-blue-600">${catLabelHtml(ex)}</td><td class="p-6"><span class="px-2 py-0.5 rounded text-[9px] font-black uppercase ${ex.type === 'REVENUE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${ex.type}</span></td><td class="p-6 text-xs text-slate-500 font-bold min-w-[260px]">${ledgerDescHtml(ex)}</td><td class="p-6 text-xs font-mono text-slate-600">${esc(ex.ref) || '--'}</td><td class="p-6 text-xs text-slate-500 font-semibold max-w-[200px]">${esc(ex.remarks) || '--'}</td><td class="p-6 text-[10px] font-black uppercase text-slate-600">${esc(ex.enteredBy) || '--'}</td><td class="p-6 text-right font-black ${ex.type === 'REVENUE' ? 'text-green-600' : 'text-red-600'}">${php(ex.amount)}</td><td class="p-6 text-center no-print flex gap-2 justify-center"><button onclick="viewTicket(${i})" title="View ticket &amp; QR" class="text-slate-600 hover:text-blue-600"><i data-lucide="qr-code" class="w-4 h-4"></i></button><button onclick="printTicket(${i})" title="Print ticket" class="text-slate-600 hover:text-blue-600"><i data-lucide="printer" class="w-4 h-4"></i></button>${canEdit ? `<button onclick="prepEdit('finance', ${i})" class="text-blue-500"><i data-lucide="edit-3" class="w-4 h-4"></i></button><button onclick="removeItem('finance', ${i})" class="text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '--'}</td></tr>`).reverse().join('');
 
             document.getElementById('list-users').innerHTML = Object.keys(userDb).map(u => `<tr><td class="p-6 uppercase font-black">${u}</td><td class="p-6"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-[9px] font-black uppercase">${userDb[u].role}</span></td><td class="p-6 text-center"><button onclick="removeUser('${u}')" class="text-red-400"><i data-lucide="user-x"></i></button></td></tr>`).join('');
 
@@ -2883,7 +2901,7 @@ global.FOS_QR={
             const extra = `.reprint { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:9px; letter-spacing:1px; text-transform:uppercase; font-weight:700; padding:5px 10px; margin-bottom:12px; border-radius:4px; text-align:center; } @media print { .reprint { display:none; } }`;
             w.document.write(`<html><head><meta charset="UTF-8"><title>${attrEsc(e.ref)} - Collated SOA</title><style>${e.css} ${extra}</style></head><body><div class="reprint">Copy from ledger &middot; originally generated ${attrEsc(e.generated)} by ${attrEsc(e.user)}</div>${e.html}</body></html>`);
             w.document.close();
-            if (doPrint) setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+            if (doPrint) fosPrint(w); else fosFill(w.document);
         }
 
         function loadSoa(id) {
@@ -3118,7 +3136,7 @@ global.FOS_QR={
                     <div>Certified True and Correct<small>Name / Signature / Date</small></div>
                     <div>Approved By<small>Name / Signature / Date</small></div>
                 </div>
-                <div class="foot"><span>Ullswater Corporation &mdash; Confidential</span><span>${ref} &middot; ${ids.length} unit(s)</span></div>`;
+                <div class="foot"><span>Ullswater Corporation &mdash; Confidential</span><span>${ref} &middot; ${ids.length} unit(s)</span></div><div data-fos-photos="${db.finance.filter(x => x.photos && selectedUnits.has(x.unitId) && fallsInPeriod(x.date) && catPass(x)).map(x => x.tid).join(',')}"></div>`;
 
             if (opt && opt.build) return { css, html, rev: T.rev, exp: T.exp, net: T.net, finalBal };
             const w = window.open('', '_blank');
@@ -3134,7 +3152,7 @@ global.FOS_QR={
             });
             w.document.write(`<html><head><meta charset="UTF-8"><title>${ref} - Collated SOA</title><style>${css}</style></head><body>${html}</body></html>`);
             w.document.close();
-            setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+            fosPrint(w);
             refresh();
         }
 
@@ -3165,7 +3183,7 @@ global.FOS_QR={
                 const ms = (r.members || []).map(id => soaRecs().find(x => x.id === id)).filter(Boolean);
                 ms.forEach(soaRegen);
                 if (!ms.length) return;
-                const b = consolBuild(ms, r.ref);
+                const b = consolBuild(ms, r.ref); b.html += fosMemberPhotos(ms);
                 Object.assign(r, { units: b.units, rev: b.rev, exp: b.exp, net: b.net, finalBal: b.finalBal, css: b.css, html: b.html, periodText: `Consolidated · ${ms.length} SOA`, edited: getNow() });
                 return;
             }
@@ -3244,11 +3262,11 @@ global.FOS_QR={
             const w = window.open('', '_blank'); if (!w) return alert('Pop-up blocked. Please allow pop-ups for this page.');
             recs.forEach(soaRegen);
             const seq = soaRecs().reduce((m, e) => Math.max(m, e.seq || 0), 0) + 1, ref = 'CSOA-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(seq).padStart(4, '0');
-            const b = consolBuild(recs, ref);
+            const b = consolBuild(recs, ref); b.html += fosMemberPhotos(recs);
             soaRecs().push({ id: 'soa_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), seq, ref, kind: 'consol', members: recs.map(r => r.id), generated: getNow(), user: activeUser ? activeUser.name : '', units: b.units, from: '', to: '', periodText: `Consolidated · ${recs.length} SOA`, rev: b.rev, exp: b.exp, net: b.net, finalBal: b.finalBal, adj: { taxes: [], adds: [], deds: [], adjs: [] }, cat: { depth: 1, f1: [], f2: [] }, applied: false, css: b.css, html: b.html });
             w.document.write(`<html><head><meta charset="UTF-8"><title>${ref} - Consolidated SOA</title><style>${b.css}</style></head><body>${b.html}</body></html>`);
             w.document.close();
-            setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+            fosPrint(w);
             soaSel.clear(); refresh();
         }
 
@@ -3390,9 +3408,9 @@ global.FOS_QR={
             </div>`;
 
             const w = window.open('', '_blank');
-            w.document.write(`<html><head><title>SOA - ${unitId}</title></head><body style="padding:40px;">${html}</body></html>`);
+            w.document.write(`<html><head><title>SOA - ${unitId}</title></head><body style="padding:40px;">${html}<div data-fos-photos="${trans.filter(x => x.photos).map(x => x.tid).join(',')}"></div></body></html>`);
             w.document.close();
-            setTimeout(() => { w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+            fosPrint(w);
         }
 
         function exportCSV() {
@@ -3682,6 +3700,7 @@ global.FOS_QR={
             const fullDesc = `[${cat}] ${itemsSummary.join(', ')}`;
             const tid = genTid('EXP', date);
             db.finance.push({ date, unitId, ...catVals('exp'), type: 'COST', desc: fullDesc, amount: grandTotal, ref: document.getElementById('exp-ref').value.trim(), remarks: document.getElementById('exp-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, cat, items: itemsList });
+            fosAttach('exp', db.finance[db.finance.length - 1]);
             ['exp-ref','exp-remarks'].forEach(id => document.getElementById(id).value = ''); catClear('exp');
 
             document.querySelectorAll('#exp-items-container input').forEach(inp => inp.value = '');
@@ -3717,6 +3736,7 @@ global.FOS_QR={
             const fullDesc = itemsSummary.join(', ');
             const tid = genTid('INC', date);
             db.finance.push({ date, unitId, ...catVals('rev'), type: 'REVENUE', desc: fullDesc, amount: grandTotal, ref: document.getElementById('rev-ref').value.trim(), remarks: document.getElementById('rev-remarks').value.trim(), enteredBy: activeUser ? activeUser.name : 'unknown', tid, items: itemsList });
+            fosAttach('rev', db.finance[db.finance.length - 1]);
             ['rev-ref','rev-remarks'].forEach(id => document.getElementById(id).value = ''); catClear('rev');
 
             document.querySelectorAll('#rev-items-container input').forEach(inp => inp.value = '');
@@ -3963,6 +3983,7 @@ global.FOS_QR={
                 ${vm.remarks ? `<div style="margin-top:10px;font-size:10px;"><strong>REMARKS:</strong><div style="white-space:pre-wrap;word-break:break-word;">${esc(vm.remarks)}</div></div>` : ''}
                 ${vm.by ? `<div style="margin-top:6px;font-size:10px;"><strong>ENTERED BY:</strong> ${esc(vm.by)}</div>` : ''}
                 <div style="margin-top:34px;border-top:1px solid #000;padding-top:4px;font-size:8px;text-align:center;">AUTHORIZED SIGNATURE</div>
+                <div data-fos-photos="${esc(vm.tid)}"></div>
                 ${tktQrBlock(vm.tid, tktPayload(vm))}
             </div>`;
         }
@@ -4277,7 +4298,7 @@ global.FOS_QR={
         }
 
         // ================= GOOGLE SHEET SYNC (two-way) =================
-        const SYNC_SCRIPT = "/**\n * ULLSWATER FLEET OS  -  Google Sheet backend (two-way sync)      Script v1\n *\n * SETUP (once)\n *  1. Open your Google Sheet > Extensions > Apps Script. Delete everything, paste this file, Save.\n *  2. Change API_KEY below to your own secret word (the app will ask for the same word).\n *  3. Choose function  setupSync  > Run > Review permissions > Allow.   (creates the tabs + live-change trigger)\n *  4. Deploy > New deployment > type: Web app\n *        Execute as: Me          Who has access: Anyone\n *     Copy the Web app URL (ends with /exec).\n *  5. In the Fleet app click the \"Sheet\" button (top bar), paste the URL + the same API key, press Save & Connect.\n *\n *  After ANY later change to this script: Deploy > Manage deployments > pencil icon > Version: New version > Deploy.\n *\n * HOW IT WORKS\n *  - One tab per data set (Fleet, Inventory, Maintenance, Finance, Staff, PurchaseOrders, SOA_Ledger, Users, Settings).\n *    Row 1 = field names, each following row = one record. You may edit, add or delete rows by hand in the sheet:\n *    the app picks the change up within a few seconds. Do not rename the header row.\n *  - Every change (from the app OR typed in the sheet) bumps a revision number; the app polls that number.\n */\n\nconst API_KEY = 'CHANGE-THIS-KEY';          // <<< CONFIGURE: any secret word, must match the app\n\nconst VERSION = 1;\nconst CELL = 45000;                          // Google Sheets cell limit is 50,000 characters\nconst TABS = {\n  fleet: 'Fleet', inventory: 'Inventory', maint: 'Maintenance', finance: 'Finance', staff: 'Staff',\n  po: 'PurchaseOrders', pos: 'POS_Sales', invLedger: 'InventoryLedger', soaLedger: 'SOA_Ledger', users: 'Users', settings: 'Settings'\n};\nconst HEAD = {                                // default columns, so you can also type new rows by hand\n  fleet: ['id', 'name', 'timestamp'],\n  inventory: ['name', 'qty', 'cost', 'timestamp'],\n  maint: ['unitId', 'jobs', 'partName', 'partQty', 'date'],\n  finance: ['date', 'unitId', 'type', 'desc', 'amount'],\n  staff: ['name', 'dept', 'role', 'unitId', 'rate', 'notes', 'timestamp'],\n  po: ['date', 'vendor', 'item', 'amount', 'unitId', 'notes'],\n  soaLedger: ['id', 'seq', 'ref', 'generated', 'user', 'units', 'from', 'to', 'periodText', 'rev', 'exp', 'net', 'finalBal', 'adj', 'css', 'html'],\n  users: ['name', 'pass', 'role'],\n  settings: ['Key', 'Value']\n};\n\n/* ---------- helpers ---------- */\nfunction json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction rev_() { return PropertiesService.getScriptProperties().getProperty('rev') || '0'; }\nfunction bump_() { const r = Date.now() + '-' + Math.floor(Math.random() * 1000); PropertiesService.getScriptProperties().setProperty('rev', r); return r; }\nfunction tab_(name) { const ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName(name) || ss.insertSheet(name); }\n\n// record -> flat row (objects/arrays become JSON text, very long text is split over several columns \"name~2\", \"name~3\"...)\nfunction ser_(rec) {\n  const row = {};\n  Object.keys(rec).forEach(function (k) {\n    let v = rec[k];\n    if (v === null || v === undefined) v = '';\n    if (typeof v === 'object') v = '~J~' + JSON.stringify(v);\n    if (typeof v === 'string' && v.length > CELL) {\n      for (let i = 0, n = 1; i < v.length; i += CELL, n++) row[n === 1 ? k : k + '~' + n] = v.substr(i, CELL);\n    } else row[k] = v;\n  });\n  return row;\n}\n\n// flat row -> record (reverse of ser_)\nfunction de_(headers, row) {\n  const tz = Session.getScriptTimeZone(), o = {}, parts = {};\n  headers.forEach(function (h, c) {\n    let v = row[c];\n    if (v instanceof Date) v = Utilities.formatDate(v, tz, 'MM/dd/yyyy, hh:mm:ss a');   // same look as the app's timestamps\n    const m = /^(.*)~(\\d+)$/.exec(h);\n    if (m) { (parts[m[1]] = parts[m[1]] || {})[m[2]] = v; return; }\n    if (h) o[h] = v;\n  });\n  Object.keys(parts).forEach(function (b) {\n    let s = o[b] === undefined ? '' : String(o[b]);\n    Object.keys(parts[b]).sort(function (x, y) { return x - y; }).forEach(function (n) { s += parts[b][n]; });\n    o[b] = s;\n  });\n  Object.keys(o).forEach(function (k) {\n    if (typeof o[k] === 'string' && o[k].indexOf('~J~') === 0) { try { o[k] = JSON.parse(o[k].slice(3)); } catch (e) {} }\n  });\n  return o;\n}\n\nfunction writeTab_(key, recs) {\n  const sh = tab_(TABS[key]), rows = recs.map(ser_), headers = (HEAD[key] || []).slice();\n  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (headers.indexOf(k) < 0) headers.push(k); }); });\n  sh.clearContents();\n  if (!headers.length) return;\n  const n = rows.length;\n  if (n) headers.forEach(function (h, c) {       // text columns stay text (keeps \"01/01/2026, 08:00:00 AM\" from turning into a date)\n    const isText = rows.some(function (r) { return typeof r[h] === 'string' && r[h] !== '' && isNaN(Number(r[h])); });\n    sh.getRange(2, c + 1, n, 1).setNumberFormat(isText ? '@' : 'General');\n  });\n  const vals = [headers].concat(rows.map(function (r) { return headers.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));\n  sh.getRange(1, 1, vals.length, headers.length).setValues(vals);\n  sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n  sh.setFrozenRows(1);\n}\n\nfunction readTab_(name) {\n  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);\n  if (!sh) return null;\n  const lr = sh.getLastRow(), lc = sh.getLastColumn();\n  if (lr < 1 || lc < 1) return [];\n  const v = sh.getRange(1, 1, lr, lc).getValues(), hd = v[0].map(String), out = [];\n  for (let r = 1; r < v.length; r++) {\n    if (v[r].every(function (c) { return c === '' || c === null; })) continue;\n    out.push(de_(hd, v[r]));\n  }\n  return out;\n}\n\nfunction readAll_() {\n  const data = {}; let hasData = false;\n  Object.keys(TABS).forEach(function (k) {\n    const recs = readTab_(TABS[k]);\n    if (recs === null) return;\n    if (recs.length) hasData = true;\n    if (k === 'settings') { const s = {}; recs.forEach(function (r) { if (r.Key) s[r.Key] = r.Value; }); data[k] = s; }\n    else data[k] = recs;\n  });\n  return { data: data, hasData: hasData };\n}\n\n/* ---------- web app ---------- */\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  const init = PropertiesService.getScriptProperties().getProperty('init') === '1';\n  if (p.action === 'ping') return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init });   // tiny + fast: the app asks every few seconds\n  if (p.action === 'pull') {\n    if (String(p.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n    const all = readAll_();\n    return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init || all.hasData, data: all.data });\n  }\n  return json_({ ok: true, version: VERSION, message: 'Fleet sync script is running. Use the app to connect.' });\n}\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }\n  if (String(d.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n  if (d.action !== 'push' || !d.data) return json_({ ok: false, error: 'Unknown action' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(30000);\n  try {\n    const props = PropertiesService.getScriptProperties(), cur = rev_();\n    if (props.getProperty('init') === '1' && !d.force && d.baseRev !== cur) {       // someone changed the sheet / another device pushed first\n      return json_({ ok: false, conflict: true, rev: cur, data: readAll_().data });\n    }\n    Object.keys(TABS).forEach(function (k) {\n      const v = d.data[k];\n      if (v === undefined || v === null) return;\n      if (k === 'settings') writeTab_(k, Object.keys(v).map(function (s) { return { Key: s, Value: v[s] }; }));\n      else if (Array.isArray(v)) writeTab_(k, v);\n    });\n    props.setProperty('init', '1');\n    const r = bump_();\n    SpreadsheetApp.flush();\n    return json_({ ok: true, rev: r });\n  } finally { lock.releaseLock(); }\n}\n\n/* ---------- live detection of hand edits in the sheet ---------- */\nfunction setupSync() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  Object.keys(TABS).forEach(function (k) {\n    const sh = tab_(TABS[k]);\n    if (sh.getLastRow() === 0 && HEAD[k]) {\n      sh.getRange(1, 1, 1, HEAD[k].length).setValues([HEAD[k]]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n      sh.setFrozenRows(1);\n    }\n  });\n  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onSheetChange') ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger('onSheetChange').forSpreadsheet(ss).onChange().create();\n  bump_();\n  Logger.log('Setup complete. Now: Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).');\n}\nfunction onEdit(e) {                       // typing / pasting in the sheet\n  try { if (e.range.getSheet().getName().charAt(0) !== '_') bump_(); } catch (x) {}\n}\nfunction onSheetChange(e) {                // inserting / deleting rows or columns\n  try { bump_(); } catch (x) {}\n}\n";
+        const SYNC_SCRIPT = "/**\n * ULLSWATER FLEET OS  -  Google Sheet backend (two-way sync)      Script v2 (photo records)\n *\n * SETUP (once)\n *  1. Open your Google Sheet > Extensions > Apps Script. Delete everything, paste this file, Save.\n *  2. Change API_KEY below to your own secret word (the app will ask for the same word).\n *  3. Choose function  setupSync  > Run > Review permissions > Allow.   (creates the tabs + live-change trigger)\n *  4. Deploy > New deployment > type: Web app\n *        Execute as: Me          Who has access: Anyone\n *     Copy the Web app URL (ends with /exec).\n *  5. In the Fleet app click the \"Sheet\" button (top bar), paste the URL + the same API key, press Save & Connect.\n *\n *  After ANY later change to this script: Deploy > Manage deployments > pencil icon > Version: New version > Deploy.\n *\n * HOW IT WORKS\n *  - One tab per data set (Fleet, Inventory, Maintenance, Finance, Staff, PurchaseOrders, SOA_Ledger, Users, Settings).\n *    Row 1 = field names, each following row = one record. You may edit, add or delete rows by hand in the sheet:\n *    the app picks the change up within a few seconds. Do not rename the header row.\n *  - Every change (from the app OR typed in the sheet) bumps a revision number; the app polls that number.\n */\n\nconst API_KEY = 'CHANGE-THIS-KEY';          // <<< CONFIGURE: any secret word, must match the app\n\nconst VERSION = 2;\nconst PHOTO_FOLDER = 'FleetOS Photos';\nconst PHOTO_HEAD = ['tid', 'photo', 'fileId', 'link', 'by', 'uploaded'];\nconst CELL = 45000;                          // Google Sheets cell limit is 50,000 characters\nconst TABS = {\n  fleet: 'Fleet', inventory: 'Inventory', maint: 'Maintenance', finance: 'Finance', staff: 'Staff',\n  po: 'PurchaseOrders', pos: 'POS_Sales', invLedger: 'InventoryLedger', soaLedger: 'SOA_Ledger', users: 'Users', settings: 'Settings'\n};\nconst HEAD = {                                // default columns, so you can also type new rows by hand\n  fleet: ['id', 'name', 'timestamp'],\n  inventory: ['name', 'qty', 'cost', 'timestamp'],\n  maint: ['unitId', 'jobs', 'partName', 'partQty', 'date'],\n  finance: ['date', 'unitId', 'type', 'desc', 'amount'],\n  staff: ['name', 'dept', 'role', 'unitId', 'rate', 'notes', 'timestamp'],\n  po: ['date', 'vendor', 'item', 'amount', 'unitId', 'notes'],\n  soaLedger: ['id', 'seq', 'ref', 'generated', 'user', 'units', 'from', 'to', 'periodText', 'rev', 'exp', 'net', 'finalBal', 'adj', 'css', 'html'],\n  users: ['name', 'pass', 'role'],\n  settings: ['Key', 'Value']\n};\n\n/* ---------- helpers ---------- */\nfunction json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction rev_() { return PropertiesService.getScriptProperties().getProperty('rev') || '0'; }\nfunction bump_() { const r = Date.now() + '-' + Math.floor(Math.random() * 1000); PropertiesService.getScriptProperties().setProperty('rev', r); return r; }\nfunction tab_(name) { const ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName(name) || ss.insertSheet(name); }\n\n// record -> flat row (objects/arrays become JSON text, very long text is split over several columns \"name~2\", \"name~3\"...)\nfunction ser_(rec) {\n  const row = {};\n  Object.keys(rec).forEach(function (k) {\n    let v = rec[k];\n    if (v === null || v === undefined) v = '';\n    if (typeof v === 'object') v = '~J~' + JSON.stringify(v);\n    if (typeof v === 'string' && v.length > CELL) {\n      for (let i = 0, n = 1; i < v.length; i += CELL, n++) row[n === 1 ? k : k + '~' + n] = v.substr(i, CELL);\n    } else row[k] = v;\n  });\n  return row;\n}\n\n// flat row -> record (reverse of ser_)\nfunction de_(headers, row) {\n  const tz = Session.getScriptTimeZone(), o = {}, parts = {};\n  headers.forEach(function (h, c) {\n    let v = row[c];\n    if (v instanceof Date) v = Utilities.formatDate(v, tz, 'MM/dd/yyyy, hh:mm:ss a');   // same look as the app's timestamps\n    const m = /^(.*)~(\\d+)$/.exec(h);\n    if (m) { (parts[m[1]] = parts[m[1]] || {})[m[2]] = v; return; }\n    if (h) o[h] = v;\n  });\n  Object.keys(parts).forEach(function (b) {\n    let s = o[b] === undefined ? '' : String(o[b]);\n    Object.keys(parts[b]).sort(function (x, y) { return x - y; }).forEach(function (n) { s += parts[b][n]; });\n    o[b] = s;\n  });\n  Object.keys(o).forEach(function (k) {\n    if (typeof o[k] === 'string' && o[k].indexOf('~J~') === 0) { try { o[k] = JSON.parse(o[k].slice(3)); } catch (e) {} }\n  });\n  return o;\n}\n\nfunction writeTab_(key, recs) {\n  const sh = tab_(TABS[key]), rows = recs.map(ser_), headers = (HEAD[key] || []).slice();\n  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (headers.indexOf(k) < 0) headers.push(k); }); });\n  sh.clearContents();\n  if (!headers.length) return;\n  const n = rows.length;\n  if (n) headers.forEach(function (h, c) {       // text columns stay text (keeps \"01/01/2026, 08:00:00 AM\" from turning into a date)\n    const isText = rows.some(function (r) { return typeof r[h] === 'string' && r[h] !== '' && isNaN(Number(r[h])); });\n    sh.getRange(2, c + 1, n, 1).setNumberFormat(isText ? '@' : 'General');\n  });\n  const vals = [headers].concat(rows.map(function (r) { return headers.map(function (h) { return r[h] === undefined ? '' : r[h]; }); }));\n  sh.getRange(1, 1, vals.length, headers.length).setValues(vals);\n  sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n  sh.setFrozenRows(1);\n}\n\nfunction readTab_(name) {\n  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);\n  if (!sh) return null;\n  const lr = sh.getLastRow(), lc = sh.getLastColumn();\n  if (lr < 1 || lc < 1) return [];\n  const v = sh.getRange(1, 1, lr, lc).getValues(), hd = v[0].map(String), out = [];\n  for (let r = 1; r < v.length; r++) {\n    if (v[r].every(function (c) { return c === '' || c === null; })) continue;\n    out.push(de_(hd, v[r]));\n  }\n  return out;\n}\n\nfunction readAll_() {\n  const data = {}; let hasData = false;\n  Object.keys(TABS).forEach(function (k) {\n    const recs = readTab_(TABS[k]);\n    if (recs === null) return;\n    if (recs.length) hasData = true;\n    if (k === 'settings') { const s = {}; recs.forEach(function (r) { if (r.Key) s[r.Key] = r.Value; }); data[k] = s; }\n    else data[k] = recs;\n  });\n  return { data: data, hasData: hasData };\n}\n\n/* ---------- web app ---------- */\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  const init = PropertiesService.getScriptProperties().getProperty('init') === '1';\n  if (p.action === 'ping') return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init });   // tiny + fast: the app asks every few seconds\n  if (p.action === 'pull') {\n    if (String(p.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n    const all = readAll_();\n    return json_({ ok: true, rev: rev_(), version: VERSION, initialized: init || all.hasData, data: all.data });\n  }\n  return json_({ ok: true, version: VERSION, message: 'Fleet sync script is running. Use the app to connect.' });\n}\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }\n  if (String(d.key || '') !== API_KEY) return json_({ ok: false, error: 'Wrong API key' });\n  if (d.action === 'photo_put') return photoPut_(d);\n  if (d.action === 'photo_get') return photoGet_(d);\n  if (d.action !== 'push' || !d.data) return json_({ ok: false, error: 'Unknown action' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(30000);\n  try {\n    const props = PropertiesService.getScriptProperties(), cur = rev_();\n    if (props.getProperty('init') === '1' && !d.force && d.baseRev !== cur) {       // someone changed the sheet / another device pushed first\n      return json_({ ok: false, conflict: true, rev: cur, data: readAll_().data });\n    }\n    Object.keys(TABS).forEach(function (k) {\n      const v = d.data[k];\n      if (v === undefined || v === null) return;\n      if (k === 'settings') writeTab_(k, Object.keys(v).map(function (s) { return { Key: s, Value: v[s] }; }));\n      else if (Array.isArray(v)) writeTab_(k, v);\n    });\n    props.setProperty('init', '1');\n    const r = bump_();\n    SpreadsheetApp.flush();\n    return json_({ ok: true, rev: r });\n  } finally { lock.releaseLock(); }\n}\n\n/* ---------- photo records: files go to Google Drive, one log row each in the \"Photos\" tab ---------- */\nfunction photoRows_(tid) {\n  return (readTab_('Photos') || []).filter(function (r) { return String(r.tid) === tid; }).sort(function (a, b) { return a.photo - b.photo; });\n}\nfunction photoFolder_() {\n  const it = DriveApp.getFoldersByName(PHOTO_FOLDER);\n  return it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER);\n}\nfunction photoPut_(d) {\n  const tid = String(d.tid || ''), n = Number(d.n), m = /^data:image\\/jpeg;base64,(.+)$/.exec(String(d.data || ''));\n  if (!/^[A-Za-z0-9-]+$/.test(tid) || !(n >= 1 && n <= 5) || !m) return json_({ ok: false, error: 'Bad photo' });\n  const lock = LockService.getScriptLock();\n  lock.waitLock(30000);\n  try {\n    const old = photoRows_(tid).filter(function (r) { return Number(r.photo) === n; })[0];\n    if (old) return json_({ ok: true, link: old.link });\n    const file = photoFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', tid + '_' + n + '.jpg'));\n    const sh = tab_('Photos');\n    if (sh.getLastRow() === 0) sh.appendRow(PHOTO_HEAD);\n    sh.appendRow([tid, n, file.getId(), file.getUrl(), String(d.by || '').replace(/^[=+\\-@]/, ''), new Date()]);\n    return json_({ ok: true, link: file.getUrl() });\n  } finally { lock.releaseLock(); }\n}\nfunction photoGet_(d) {\n  const list = photoRows_(String(d.tid || '')).map(function (r) {\n    return 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(r.fileId).getBlob().getBytes());\n  });\n  return json_({ ok: true, photos: list });\n}\n\n/* ---------- live detection of hand edits in the sheet ---------- */\nfunction setupSync() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  Object.keys(TABS).forEach(function (k) {\n    const sh = tab_(TABS[k]);\n    if (sh.getLastRow() === 0 && HEAD[k]) {\n      sh.getRange(1, 1, 1, HEAD[k].length).setValues([HEAD[k]]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');\n      sh.setFrozenRows(1);\n    }\n  });\n  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onSheetChange') ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger('onSheetChange').forSpreadsheet(ss).onChange().create();\n  photoFolder_();                                       // asks for Drive permission now\n  const ph = tab_('Photos'); if (ph.getLastRow() === 0) ph.appendRow(PHOTO_HEAD);\n  bump_();\n  Logger.log('Setup complete. Now: Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).');\n}\nfunction onEdit(e) {                       // typing / pasting in the sheet\n  try { if (e.range.getSheet().getName().charAt(0) !== '_') bump_(); } catch (x) {}\n}\nfunction onSheetChange(e) {                // inserting / deleting rows or columns\n  try { bump_(); } catch (x) {}\n}\n";
         const SYNC_CFG_KEY = 'ULLSWATER_SYNC_CFG', SYNC_BASE_KEY = 'ULLSWATER_SYNC_BASE';
         const SYNC_COLLS = ['fleet', 'inventory', 'maint', 'finance', 'staff', 'po', 'pos', 'invLedger'];
         let syncCfg = (() => { try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY)) || {}; } catch (e) { return {}; } })();
@@ -4902,7 +4923,7 @@ function rcptPrint(html, fmt) {
     const page = fmt === 'a4' ? '@page{size:A4;margin:12mm}' : '@page{size:58mm auto;margin:0}';
     w.document.write(`<html><head><meta charset="UTF-8"><title>${fmt === 'a4' ? 'A4' : 'POS 58mm'} Receipt</title><style>@media print{.no-print{display:none!important}}body{margin:0;font-family:sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}svg{display:block}${page}${RCPT_CSS}</style></head><body class="fmt-${fmt}"><div class="no-print" style="position:sticky;top:0;z-index:9;background:#0f172a;color:#fff;padding:8px;text-align:center;font:700 12px sans-serif"><button onclick="window.print()" style="padding:10px 18px;font-weight:700;border-radius:8px;border:0;background:#2563eb;color:#fff">Print</button> <button onclick="window.close()" style="padding:10px 18px;border-radius:8px;border:0">Close</button></div>${html}</body></html>`);
     w.document.close();
-    setTimeout(() => { w.focus(); w.print(); if (!window.IS_MOBILE) w.close(); }, 500);
+    fosPrint(w);
 }
 // small chooser dialog: A4 or POS 58mm
 function rcptChoose(cb) {
@@ -6225,6 +6246,154 @@ function fosRouteScan(raw) {
     return false;
 }
 
+</script>
+<style>#modal-exp>div,#modal-rev>div{max-height:94vh;overflow-y:auto}</style>
+<script>
+// ---------- photo records (kept in IndexedDB, keyed by ticket number) ----------
+const FOS_PEND = { exp: [], rev: [] };
+function fosIdb(mode, fn) {
+    return new Promise((ok, no) => {
+        const o = indexedDB.open('FOS_PHOTOS', 1);
+        o.onupgradeneeded = () => o.result.createObjectStore('p');
+        o.onerror = () => no(o.error);
+        o.onsuccess = () => { const d = o.result, t = d.transaction('p', mode), r = fn(t.objectStore('p')); t.oncomplete = () => { d.close(); ok(r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
+    });
+}
+function fosThumbs(p) {
+    document.getElementById(p + '-thumbs').innerHTML = FOS_PEND[p].map((u, i) => `<div class="relative"><img src="${u}" class="w-20 h-20 object-cover rounded-lg border"><button type="button" aria-label="Remove photo" onclick="FOS_PEND.${p}.splice(${i},1);fosThumbs('${p}')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white font-black">×</button></div>`).join('');
+}
+async function fosPick(p, input) {
+    const files = [...input.files], max = +document.getElementById(p + '-px').value;
+    input.value = '';
+    for (const f of files) {
+        if (FOS_PEND[p].length >= 5) { alert('Only 5 photos are allowed per entry.'); break; }
+        const url = URL.createObjectURL(f);
+        try {
+            const img = new Image(); img.src = url; await img.decode();
+            const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+            if (FOS_PEND[p].length < 5) FOS_PEND[p].push(c.toDataURL('image/jpeg', 0.85));
+        } catch (e) { alert('Could not read ' + f.name + '. Please use a JPG or PNG photo.'); }
+        URL.revokeObjectURL(url);
+    }
+    fosThumbs(p);
+}
+async function fosCamera(p) {
+    if (FOS_PEND[p].length >= 5) return alert('Only 5 photos are allowed per entry.');
+    if (document.getElementById('fos-cam')) return;
+    const box = document.createElement('div'); box.id = 'fos-cam';
+    box.style.cssText = 'position:fixed;inset:0;z-index:500;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)';
+    const btn = 'padding:16px 20px;border-radius:14px;font-weight:900;font-size:13px;';
+    box.innerHTML = `<p data-m style="margin:0;padding:12px;text-align:center;font-weight:700;font-size:13px">Starting camera…</p>
+        <video autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain"></video>
+        <div style="display:flex;gap:8px;justify-content:center;padding:14px;flex-wrap:wrap">
+            <button type="button" data-a="flip" style="${btn}background:#334155">Flip</button>
+            <button type="button" data-a="snap" disabled style="${btn}background:#dc2626">Capture</button>
+            <button type="button" data-a="done" style="${btn}background:#fff;color:#000">Done</button>
+        </div>`;
+    document.body.appendChild(box);
+    const video = box.querySelector('video'), msg = box.querySelector('[data-m]'), snap = box.querySelector('[data-a=snap]');
+    let stream = null, facing = 'environment', turn = 0;
+    const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+    const start = async () => {
+        const mine = ++turn; stop(); snap.disabled = true;
+        try {
+            const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
+            if (mine !== turn || !box.isConnected) return st.getTracks().forEach(t => t.stop());
+            stream = st; video.srcObject = st; await video.play();
+            snap.disabled = false; msg.textContent = FOS_PEND[p].length + ' of 5 photos';
+        } catch (e) {
+            if (mine !== turn) return;
+            msg.textContent = !window.isSecureContext || !navigator.mediaDevices ? 'The camera is blocked because this page was not opened from a secure (https) address. Open it from an https link, or take the picture with your camera app and use Choose from library.'
+                : e.name === 'NotAllowedError' ? 'Camera permission is blocked. Allow Camera for this page in your browser settings, then tap Take photo again.'
+                : 'The camera could not start (' + e.name + '). Close other apps using the camera and try again.';
+        }
+    };
+    box.onclick = ev => {
+        const a = ev.target.getAttribute('data-a');
+        if (a === 'done') { turn++; stop(); box.remove(); }
+        if (a === 'flip') { facing = facing === 'environment' ? 'user' : 'environment'; start(); }
+        if (a === 'snap' && video.videoWidth && FOS_PEND[p].length < 5) {
+            const max = +document.getElementById(p + '-px').value, k = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
+            const c = document.createElement('canvas'); c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
+            c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+            FOS_PEND[p].push(c.toDataURL('image/jpeg', 0.9)); fosThumbs(p);
+            msg.textContent = 'Saved. ' + FOS_PEND[p].length + ' of 5 photos';
+            if (FOS_PEND[p].length >= 5) { turn++; stop(); box.remove(); }
+        }
+    };
+    start();
+}
+function fosAttach(p, entry) {
+    const list = FOS_PEND[p].slice(); if (!list.length) return;
+    entry.photos = list.length; FOS_PEND[p] = []; fosThumbs(p);
+    fosIdb('readwrite', s => s.put(list, entry.tid)).then(() => setTimeout(fosUpload, 500)).catch(() => {
+        FOS_PEND[p] = list; fosThumbs(p);
+        alert('Entry ' + entry.tid + ' was posted but its photos could NOT be saved (storage full or blocked). Keep the original photos.');
+    });
+}
+const fosPost = async b => (await fetch(syncCfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: syncCfg.key, ...b }) })).json();
+async function fosLoad(tid, e) {
+    let list = await fosIdb('readonly', s => s.get(tid)).catch(() => null);
+    if (list || !e || !e.photos || !syncCfg.url) return list || null;
+    try {
+        const j = await fosPost({ action: 'photo_get', tid });
+        if (!j.ok || j.photos.length < e.photos) return null;
+        await fosIdb('readwrite', s => s.put(j.photos, tid)).catch(() => {});
+        return j.photos;
+    } catch (x) { return null; }
+}
+let fosBusy = false, fosWarned = false;
+async function fosUpload() {
+    if (fosBusy || !syncCfg.url || !syncCfg.key || !activeUser) return;
+    fosBusy = true;
+    try {
+        for (const tid of db.finance.filter(x => x.photos && !x.photoLinks).map(x => x.tid)) {
+            const list = await fosIdb('readonly', s => s.get(tid));
+            if (!list) continue;   // taken on another device: that device uploads them
+            const links = [];
+            for (let i = 0; i < list.length; i++) {
+                const j = await fosPost({ action: 'photo_put', tid, n: i + 1, data: list[i], by: activeUser.name });
+                if (!j.ok) {
+                    if (!fosWarned) syncToast(j.error === 'Unknown action' ? 'Photos not uploaded: update the Apps Script (Sheet button > Copy Script) and deploy a New version.' : 'Photo upload failed: ' + j.error, true);
+                    fosWarned = true; return;
+                }
+                links.push(j.link);
+            }
+            const e = db.finance.find(x => x.tid === tid);   // look up again: a sync may have replaced the record
+            if (e) { e.photoLinks = links.join('  '); refresh(); syncToast(links.length + ' photo(s) of ' + tid + ' saved to Google Drive.'); }
+        }
+    } catch (x) { /* offline: retried automatically */ }
+    finally { fosBusy = false; }
+}
+setInterval(fosUpload, 15000);
+window.addEventListener('online', fosUpload);
+async function fosFill(doc) {
+    for (const box of doc.querySelectorAll('[data-fos-photos]:not([data-done])')) {
+        box.setAttribute('data-done', '1');
+        const receipt = !!box.closest('.receipt-print-only');
+        let html = '';
+        for (const tid of box.getAttribute('data-fos-photos').split(',').filter(Boolean)) {
+            const e = db.finance.find(x => x.tid === tid);
+            const list = await fosLoad(tid, e);
+            if (!list) { if (e && e.photos) html += `<p style="font-size:9px">${tid}: ${e.photos} photo(s) not available yet. Check Google Sheet sync, then reopen.</p>`; continue; }
+            html += list.map((u, i) => `<figure style="margin:0 0 8px;break-inside:avoid;text-align:center;${receipt ? '' : 'display:inline-block;vertical-align:top;width:49%;'}"><img src="${u}" style="max-width:100%;max-height:${receipt ? '150mm' : '110mm'};border:1px solid #999"><figcaption style="font-size:9px">${tid} · photo ${i + 1} of ${list.length}</figcaption></figure>`).join(' ');
+        }
+        if (html) box.innerHTML = `<div style="margin-top:12px;${receipt ? '' : 'break-before:page;'}"><h3 style="font-size:12px">PHOTO RECORDS</h3>${html}</div>`;
+    }
+}
+async function fosPrint(w) {
+    await new Promise(r => setTimeout(r, 300));
+    await fosFill(w.document);
+    await Promise.all([...w.document.images].map(i => i.decode().catch(() => {})));
+    w.focus(); w.print(); if (!window.IS_MOBILE) w.close();
+}
+function fosMemberPhotos(recs) {
+    const ids = recs.flatMap(r => [...String(r.html || '').matchAll(/data-fos-photos="([^"]*)"/g)].flatMap(m => m[1].split(',')));
+    return `<div data-fos-photos="${[...new Set(ids.filter(Boolean))].join(',')}"></div>`;
+}
+(() => { const v = document.getElementById('ticket-view'); new MutationObserver(() => fosFill(v)).observe(v, { childList: true, subtree: true }); })();
 </script>
 </body>
 </html>
